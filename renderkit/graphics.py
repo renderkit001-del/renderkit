@@ -337,7 +337,7 @@ def publish_graphic_to_github(
     prefix = f"media/graphics/{meta['id']}"
     slide_entries: list[dict[str, Any]] = []
     for slide in meta.get("slides", []):
-        src = media_dir / slide["file"]
+        src = media_dir / "slides" / slide["file"]
         if not src.exists():
             continue
         put(f"{prefix}/{slide['file']}", src.read_bytes(), f"graphic: {meta['id']} {slide['file']}")

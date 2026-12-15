@@ -117,20 +117,6 @@ jobs:
           )
           PY
 
-      - name: InstaBox preview (optional)
-        continue-on-error: true
-        run: |
-          rm -f instabox.json instabox.tmp.json
-          if [ -z "$INSTABOX_API_KEY" ]; then echo "no InstaBox key"; exit 0; fi
-          if renderkit instabox upload --video out/preview.mp4 \
-            --title "${{ steps.meta.outputs.title }}" --ttl 1 > instabox.tmp.json; then
-            mv instabox.tmp.json instabox.json
-            cat instabox.json
-          else
-            rm -f instabox.tmp.json
-            exit 0
-          fi
-
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
