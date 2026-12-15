@@ -32,6 +32,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.2,<2"]
+sfx = ["torch>=2.5", "torchaudio>=2.5", "stable-audio-tools==0.0.19"]
 dev = ["pytest>=8.0"]
 all = ["mcp>=1.2,<2", "pytest>=8.0"]
 

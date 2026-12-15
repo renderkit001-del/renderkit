@@ -179,6 +179,7 @@ An agent workflow (this is the whole product):
 4. `renderkit_render_status` → `renderkit_get_video` → returns the gallery/player/release URLs.
 
 Full tool reference, worker deployment and agent playbook: [docs/MCP.md](docs/MCP.md).
+Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](docs/GRAPHICS.md)
 
 ## Gallery
 
@@ -254,6 +255,7 @@ renderkit instabox cleanup --max-age 6
 | `examples/code-loop.json` | 1920x1080 | 4 | Typographic code explainer, no images, fast first render |
 | `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
 | `examples/sfx-demo.json` | 1920x1080 | 3 | Procedural SFX mixed under narration |
+| `examples/graphics/*.json` | 1080x1350 / 1280x720 / 2560x1440 / 1080x1080 | 1-3 | Carousel, single post, thumbnail, banner, logo |
 | `examples/graphics/*.json` | various | 1-3 | Carousel, thumbnail, banner, logo, single post |
 
 Render one:

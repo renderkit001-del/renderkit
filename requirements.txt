@@ -12,3 +12,8 @@ kokoro-onnx>=0.6
 mcp>=1.2,<2
 pynacl>=1.5
 pytest>=8.0
+
+# Optional AI SFX (gated Hugging Face models; procedural is the default):
+# torch>=2.5
+# torchaudio>=2.5
+# stable-audio-tools==0.0.19
