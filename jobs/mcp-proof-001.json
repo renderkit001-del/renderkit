@@ -1,0 +1,31 @@
+{
+  "id": "mcp-render-proof",
+  "title": "Rendered from the MCP URL",
+  "description": "Proof that the public MCP endpoint can turn a spec into a published 60fps video.",
+  "tags": [
+    "mcp",
+    "proof",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_nicole"
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 6,
+    "max_chars": 44,
+    "html": "<div class=\"rk-caption\">{{words}}</div>"
+  },
+  "scenes": [
+    {
+      "id": "proof",
+      "narration": "This video was requested through a URL and rendered by the RenderKit MCP endpoint.",
+      "html": "<div class='s'><div class='k'>MCP → GITHUB ACTIONS → 60FPS</div><h1>Requested from a URL.</h1><div class='sub'>renderkit_render_video</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2a,#05070c 65%);color:#fff;font-family:system-ui}.k{position:absolute;top:14%;width:100%;text-align:center;color:#67e8f9;font:600 20px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;top:36%;width:100%;text-align:center;margin:0;font:800 92px/1.05 system-ui;letter-spacing:-.02em}.sub{position:absolute;top:56%;width:100%;text-align:center;font:400 30px/1.4 ui-monospace,monospace;color:#94a3b8}"
+    }
+  ]
+}

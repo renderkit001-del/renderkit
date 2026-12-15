@@ -1,0 +1,17 @@
+{
+  "id": "mcp-graphic-proof",
+  "title": "Rendered from MCP",
+  "description": "Graphic pack proof.",
+  "tags": [
+    "mcp",
+    "proof"
+  ],
+  "kind": "youtube_thumbnail",
+  "slides": [
+    {
+      "id": "one",
+      "html": "<div class='s'><div class='k'>MCP → ACTIONS → GRAPHICS</div><h1>GRAPHIC FROM A URL</h1></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2a,#05070c 65%);color:#fff;font-family:system-ui}.k{position:absolute;top:18%;width:100%;text-align:center;color:#67e8f9;font:600 20px/1.4 system-ui;letter-spacing:.25em}h1{position:absolute;top:38%;width:100%;text-align:center;margin:0;font:800 82px/1.05 system-ui}"
+    }
+  ]
+}

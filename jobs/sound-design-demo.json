@@ -1,0 +1,84 @@
+{
+  "id": "sound-design-demo",
+  "title": "Sound Design, in Code",
+  "description": "A short demonstration of RenderKit SFX: procedural whooshes, impacts and risers mixed under Kokoro narration.",
+  "tags": [
+    "sfx",
+    "sound-design",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_bella",
+    "speed": 1.02
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 6,
+    "max_chars": 44,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;padding:.3em .7em;border-radius:.16em;background:rgba(4,8,16,.66);color:#fff;font:600 44px/1.34 system-ui,sans-serif;text-align:center}.rk-caption .rk-w{white-space:pre}.rk-caption .rk-active{color:#fbbf24}"
+  },
+  "sfx": [
+    {
+      "name": "opening-whoosh",
+      "prompt": "cinematic opening whoosh with airy tail",
+      "start": 0.05,
+      "duration": 1.8,
+      "volume": 0.65
+    },
+    {
+      "name": "impact-one",
+      "prompt": "deep cinematic impact hit with sub boom",
+      "start": 2.6,
+      "duration": 1.2,
+      "volume": 0.8
+    },
+    {
+      "name": "riser-two",
+      "prompt": "rising tension riser into a transition",
+      "start": 5.1,
+      "duration": 1.6,
+      "volume": 0.55
+    },
+    {
+      "name": "impact-two",
+      "prompt": "wide cinematic boom after a riser",
+      "start": 6.7,
+      "duration": 1.4,
+      "volume": 0.85
+    },
+    {
+      "name": "closing-whoosh",
+      "prompt": "soft closing whoosh fade",
+      "start": 9.6,
+      "duration": 1.8,
+      "volume": 0.5
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sound",
+      "narration": "Sound is half of the picture. A cut is only as strong as the silence around it.",
+      "html": "<div class=\"s1\"><div class=\"eyebrow\">SOUND DESIGN · IN CODE</div><h1>SOUND IS<br><span>HALF THE PICTURE</span></h1><div class=\"wave\" id=\"wave\"></div><div class=\"foot\">RENDERKIT · PROCEDURAL SFX</div></div>",
+      "css": ".s1{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#0b1a2a,#05070c 68%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 19px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:30%;margin:0;font:800 118px/.94 system-ui;letter-spacing:-.04em}h1 span{color:#fbbf24}.wave{position:absolute;left:8%;right:8%;bottom:22%;height:120px;display:flex;align-items:center;gap:8px}.wave i{flex:1;height:12px;border-radius:6px;background:linear-gradient(180deg,#67e8f9,#0e7490)}.foot{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 system-ui;letter-spacing:.26em}",
+      "js": "const w=document.getElementById('wave');const bars=[];for(let i=0;i<48;i++){const b=document.createElement('i');w.appendChild(b);bars.push(b)}requestAnimationFrame(function loop(){const t=rk.t;bars.forEach((b,i)=>{const h=8+Math.abs(Math.sin(t*3+i*0.5))*110;b.style.height=h+'px'});requestAnimationFrame(loop)});"
+    },
+    {
+      "id": "cut",
+      "narration": "A whoosh is a promise. An impact is the receipt. A riser is the hold on your breath.",
+      "html": "<div class=\"s2\"><div class=\"eyebrow\">THE GRAMMAR OF IMPACT</div><div class=\"row\"><span>01</span><strong>WHOOSH</strong><em>movement</em></div><div class=\"row\"><span>02</span><strong>IMPACT</strong><em>weight</em></div><div class=\"row\"><span>03</span><strong>RISER</strong><em>tension</em></div><div class=\"foot\">SFX → TIMELINE → MIX</div></div>",
+      "css": ".s2{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#101024,#05070c 68%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}.eyebrow{position:absolute;left:8%;top:10%;color:#c4b5fd;font:600 19px/1.4 system-ui;letter-spacing:.3em}.row{position:absolute;left:8%;right:8%;display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #1e293b;padding:22px 4px}.row:nth-of-type(1){top:22%}.row:nth-of-type(2){top:36%}.row:nth-of-type(3){top:50%}.row span{color:#64748b;font:600 15px/1.4 ui-monospace,monospace}.row strong{font:800 52px/1.1 system-ui;letter-spacing:.02em;min-width:280px}.row em{color:#94a3b8;font:400 20px/1.4 system-ui}.foot{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 ui-monospace,monospace;letter-spacing:.2em}",
+      "js": "const rows=[...document.querySelectorAll('.row')];requestAnimationFrame(function loop(){rows.forEach((r,i)=>{const a=0.3+0.7*Math.max(0,Math.sin(rk.t*2.2-i*0.8));r.style.opacity=a.toFixed(2)});requestAnimationFrame(loop)});"
+    },
+    {
+      "id": "mix",
+      "narration": "Write the sound in code, place it on the timeline, and let the mix do the rest.",
+      "html": "<div class=\"s3\"><div class=\"eyebrow\">THE MIX</div><h1>WRITE IT.<br><span>PLACE IT.</span></h1><div class=\"line\"></div><div class=\"foot\">RENDERKIT · KOKORO · PROCEDURAL SFX</div></div>",
+      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a1030,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 19px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:32%;margin:0;font:800 124px/.94 system-ui;letter-spacing:-.04em}h1 span{color:#a78bfa}.line{position:absolute;left:8%;top:64%;width:0;height:2px;background:#7c3aed;animation:grow 1.3s .5s ease-out forwards}.foot{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 system-ui;letter-spacing:.26em}@keyframes grow{to{width:44%}}"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "discipline-carousel",
+  "title": "Discipline Is a System",
+  "description": "A three-slide Instagram carousel about building a discipline system.",
+  "tags": [
+    "discipline",
+    "instagram",
+    "carousel"
+  ],
+  "kind": "instagram_carousel",
+  "slides": [
+    {
+      "id": "cover",
+      "capture_time": 2.4,
+      "background": "#05070c",
+      "html": "<div class=\"s1\">\n  <div class=\"orbit\"></div><div class=\"orbit two\"></div>\n  <div class=\"eyebrow\">FIELD NOTES · 01</div>\n  <h1>DISCIPLINE<br><span>IS A SYSTEM</span></h1>\n  <div class=\"sub\">Not a mood. A design for the days you do not feel like it.</div>\n  <div class=\"foot\">A 3-SLIDE FIELD GUIDE</div>\n</div>",
+      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 30%,#0b1b2a,#05070c 68%);color:#fff;font-family:system-ui,sans-serif}\n.orbit{position:absolute;left:50%;top:28%;width:680px;height:680px;margin-left:-340px;border:1px solid rgba(103,232,249,.18);border-radius:50%;animation:spin 18s linear infinite}\n.orbit.two{width:520px;height:520px;margin-left:-260px;top:32%;border-color:rgba(251,191,36,.16);animation-direction:reverse}\n.eyebrow{position:absolute;left:10%;top:12%;color:#7dd3fc;font:600 20px/1.4 system-ui;letter-spacing:.32em}\nh1{position:absolute;left:10%;top:30%;margin:0;font:800 112px/.94 system-ui;letter-spacing:-.04em}\nh1 span{color:#fbbf24}\n.sub{position:absolute;left:10%;top:58%;width:78%;font:400 28px/1.5 system-ui;color:#94a3b8}\n.foot{position:absolute;left:10%;bottom:10%;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em}\n@keyframes spin{to{transform:rotate(360deg)}}"
+    },
+    {
+      "id": "small",
+      "capture_time": 2.4,
+      "background": "#070b12",
+      "html": "<div class=\"s2\">\n  <div class=\"eyebrow\">THE DOWNGRADE</div>\n  <div class=\"big\">2:00</div>\n  <div class=\"line\">one page · one push-up · one honest paragraph</div>\n  <div class=\"bars\"><span></span><span></span><span></span></div>\n  <div class=\"quote\">Start smaller than your ego wants.</div>\n  <div class=\"foot\">02 / 03</div>\n</div>",
+      "css": ".s2{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#0b1626,#070b12 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;left:10%;top:13%;color:#38bdf8;font:600 19px/1.4 system-ui;letter-spacing:.3em}\n.big{position:absolute;left:10%;top:22%;font:800 210px/.9 system-ui;letter-spacing:-.05em}\n.line{position:absolute;left:10%;top:44%;width:80%;font:400 27px/1.55 system-ui;color:#94a3b8}\n.bars{position:absolute;left:10%;top:58%;display:flex;gap:16px;width:80%}\n.bars span{flex:1;height:10px;border-radius:5px;background:#1e293b;overflow:hidden}\n.bars span::after{content:'';display:block;height:100%;width:100%;background:#38bdf8;transform-origin:left;animation:grow 1.4s ease-out forwards}\n.bars span:nth-child(2)::after{background:#22d3ee;animation-delay:.2s}\n.bars span:nth-child(3)::after{background:#fbbf24;animation-delay:.4s}\n.quote{position:absolute;left:10%;bottom:17%;width:80%;font:italic 500 38px/1.4 Georgia,serif;color:#e2e8f0}\n.foot{position:absolute;left:10%;bottom:10%;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em}\n@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
+    },
+    {
+      "id": "streak",
+      "capture_time": 2.6,
+      "background": "#05070c",
+      "html": "<div class=\"s3\">\n  <div class=\"eyebrow\">THE COMPOUNDING</div>\n  <div class=\"dots\" id=\"dots\"></div>\n  <div class=\"count\"><span>35</span><small>SMALL WINS</small></div>\n  <div class=\"quote\">“Consistency beats intensity.”</div>\n  <div class=\"foot\">03 / 03</div>\n</div>",
+      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,#0b1220,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;left:10%;top:13%;color:#7dd3fc;font:600 19px/1.4 system-ui;letter-spacing:.3em}\n.dots{position:absolute;left:10%;top:25%;display:grid;grid-template-columns:repeat(7,58px);gap:18px}\n.dots i{width:58px;height:58px;border-radius:50%;background:#1e293b;opacity:0;transform:scale(.5);animation:pop .5s cubic-bezier(.2,.7,.2,1) forwards}\n@keyframes pop{to{opacity:1;transform:none}}\n.count{position:absolute;left:10%;top:62%;display:flex;align-items:baseline;gap:18px}\n.count span{font:800 150px/.9 system-ui;letter-spacing:-.05em;color:#22d3ee}\n.count small{font:700 18px/1.4 system-ui;letter-spacing:.26em;color:#94a3b8}\n.quote{position:absolute;left:10%;bottom:16%;font:italic 500 34px/1.4 Georgia,serif;color:#cbd5e1}\n.foot{position:absolute;left:10%;bottom:10%;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em}",
+      "js": "const d=document.getElementById('dots');\nfor(let i=0;i<35;i++){const el=document.createElement('i');el.style.animationDelay=(i*0.035)+'s';d.appendChild(el)}"
+    }
+  ]
+}

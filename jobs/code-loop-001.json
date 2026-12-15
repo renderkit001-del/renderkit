@@ -1,0 +1,56 @@
+{
+  "id": "how-a-loop-works",
+  "title": "How a Loop Works",
+  "description": "A code explainer about promises, conditions and the discipline to keep repeating.",
+  "tags": [
+    "code",
+    "programming",
+    "explainer",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_bella",
+    "speed": 1.04
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 6,
+    "max_chars": 42,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;\npadding:.26em .7em;border-radius:.16em;background:rgba(2,6,12,.72);color:#e2e8f0;\nfont:500 40px/1.45 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}\n.rk-caption .rk-w{white-space:pre}\n.rk-caption .rk-active{color:#4ade80}"
+  },
+  "scenes": [
+    {
+      "id": "promise",
+      "narration": "A loop is a promise you keep until it becomes true.",
+      "html": "<div class=\"s1\">\n  <div class=\"bar\"><span>while.js</span><span class=\"dot\"></span></div>\n  <pre class=\"code\"><span id=\"typed\"></span><span class=\"caret\">▌</span></pre>\n  <div class=\"note\">a promise, repeated</div>\n</div>",
+      "css": ".s1{position:absolute;inset:0;background:#05070c;color:#e2e8f0;font-family:ui-monospace,Menlo,monospace;overflow:hidden}\n.bar{position:absolute;left:7%;top:8%;right:7%;height:54px;border:1px solid #1e293b;border-radius:10px;background:#0b1220;display:flex;align-items:center;gap:12px;padding:0 20px;color:#64748b;font-size:20px}\n.dot{width:10px;height:10px;border-radius:50%;background:#4ade80}\n.code{position:absolute;left:7%;top:28%;margin:0;font:500 84px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#a5f3fc;text-shadow:0 0 40px rgba(34,211,238,.18)}\n.caret{color:#22d3ee;animation:blink 1s steps(2,end) infinite}\n.note{position:absolute;right:7%;top:14%;text-align:right;color:#64748b;font:italic 400 26px/1.4 Georgia,serif}\n@keyframes blink{50%{opacity:0}}",
+      "js": "const el=document.getElementById('typed');\nconst code='while (!done) {\\n  showUp();\\n  rest();\\n  repeat();\\n}';\nrequestAnimationFrame(function loop(){\n  const n=Math.min(code.length,Math.floor(rk.t*16));\n  el.textContent=code.slice(0,n);\n  requestAnimationFrame(loop);\n});"
+    },
+    {
+      "id": "condition",
+      "narration": "The condition is the question you ask before every repetition.",
+      "html": "<div class=\"s2\">\n  <div class=\"eyebrow\">THE CONTRACT</div>\n  <div class=\"flow\">\n    <div class=\"node\" id=\"n0\"><span>01</span><strong>QUESTION</strong><em>is it true?</em></div>\n    <div class=\"node\" id=\"n1\"><span>02</span><strong>REPEAT</strong><em>do the work</em></div>\n    <div class=\"node\" id=\"n2\"><span>03</span><strong>CHANGE</strong><em>move closer</em></div>\n  </div>\n  <div class=\"hint\" id=\"hint\">ask → act → change</div>\n</div>",
+      "css": ".s2{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#0a1526,#05070c 65%);color:#e2e8f0;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 20px/1.4 system-ui;letter-spacing:.3em}\n.flow{position:absolute;left:6%;right:6%;top:32%;display:flex;gap:18px;align-items:stretch}\n.node{flex:1 1 0;min-width:0;border:1px solid #1e293b;border-radius:16px;padding:36px 30px;background:#0b1220;overflow:hidden;opacity:0;transform:translateY(40px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}\n.node:nth-child(2){animation-delay:.18s}\n.node:nth-child(3){animation-delay:.36s}\n.node span{display:block;color:#475569;font:600 18px/1.4 ui-monospace,monospace;letter-spacing:.2em}\n.node strong{display:block;margin-top:10px;font:800 44px/1.1 system-ui;letter-spacing:.02em}\n.node em{display:block;margin-top:10px;color:#64748b;font:400 22px/1.4 system-ui;font-style:normal}\n.node.hi{border-color:#22d3ee;background:#082f49;box-shadow:0 0 50px rgba(34,211,238,.15)}\n.node.hi strong{color:#67e8f9}\n.hint{position:absolute;left:8%;top:16%;color:#475569;font:500 22px/1.4 ui-monospace,monospace;letter-spacing:.12em}\n@keyframes rise{to{opacity:1;transform:none}}",
+      "js": "const nodes=[document.getElementById('n0'),document.getElementById('n1'),document.getElementById('n2')];\nconst hint=document.getElementById('hint');\nrequestAnimationFrame(function loop(){\n  const i=Math.floor(rk.t*0.9)%3;\n  nodes.forEach((n,j)=>n.classList.toggle('hi',j===i));\n  hint.textContent=['ask → act → change','ask → act → change','ask → act → change'][0];\n  requestAnimationFrame(loop);\n});"
+    },
+    {
+      "id": "system",
+      "narration": "Discipline is just a loop with a condition you refuse to break.",
+      "html": "<div class=\"s3\">\n  <pre class=\"code\"><span class=\"ln\" id=\"l1\">while (discipline &lt; goal) {</span>\n<span class=\"ln\" id=\"l2\">  showUp();  <i>// even when tired</i></span>\n<span class=\"ln\" id=\"l3\">  rest();    <i>// without guilt</i></span>\n<span class=\"ln\" id=\"l4\">}</span></pre>\n  <div class=\"side\">a condition<br>you refuse<br>to break</div>\n</div>",
+      "css": ".s3{position:absolute;inset:0;background:#05070c;color:#e2e8f0;font-family:ui-monospace,Menlo,monospace;overflow:hidden}\n.code{position:absolute;left:7%;top:20%;margin:0;font:500 58px/1.65 ui-monospace,Menlo,monospace;white-space:pre}\n.ln{display:block;opacity:0;transform:translateY(24px);animation:rise .5s ease-out forwards}\n#l2{animation-delay:.25s}\n#l3{animation-delay:.5s}\n#l4{animation-delay:.75s;color:#fbbf24}\n.code i{color:#475569;font-style:italic}\n.side{position:absolute;right:7%;top:38%;text-align:right;font:italic 500 34px/1.5 Georgia,serif;color:#94a3b8}\n@keyframes rise{to{opacity:1;transform:none}}",
+      "js": ""
+    },
+    {
+      "id": "outro",
+      "narration": "Keep the loop. Break the excuses.",
+      "html": "<div class=\"s4\">\n  <div class=\"eyebrow\">END OF LOOP</div>\n  <h2>KEEP THE LOOP</h2>\n  <div class=\"sub\">break the excuses</div>\n  <div class=\"foot\">RENDERKIT · CODE EXPLAINER · 60FPS</div>\n</div>",
+      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2e,#05070c 68%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:20%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh2{position:absolute;top:34%;width:100%;text-align:center;margin:0;font:800 108px/1 system-ui;letter-spacing:-.02em;opacity:0;transform:scale(.97);animation:pop 1.1s .3s cubic-bezier(.2,.7,.2,1) forwards}\n.sub{position:absolute;top:49%;width:100%;text-align:center;font:italic 400 38px/1.3 Georgia,serif;color:#94a3b8;opacity:0;animation:fade 1s .9s forwards}\n.foot{position:absolute;bottom:8%;width:100%;text-align:center;color:#475569;font:600 15px/1.4 ui-monospace,monospace;letter-spacing:.3em;opacity:0;animation:fade 1s 1.4s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}",
+      "js": ""
+    }
+  ]
+}
