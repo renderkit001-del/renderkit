@@ -36,7 +36,9 @@ async function gh(env: Env, path: string, init: RequestInit = {}): Promise<Respo
 async function ghJson<T = any>(env: Env, path: string, init: RequestInit = {}): Promise<T> {
   const r = await gh(env, path, init);
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  if (r.status === 204 || Number(r.headers.get("content-length") || 0) === 0) return null as T;
+  if (r.status === 204) return null as T;
+  const length = r.headers.get("content-length");
+  if (length !== null && Number(length) === 0) return null as T;
   return r.json() as Promise<T>;
 }
 
