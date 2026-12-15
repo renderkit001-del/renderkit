@@ -1,0 +1,31 @@
+1
+00:00:00,150 --> 00:00:01,610
+An AI agent is a loop
+
+2
+00:00:01,650 --> 00:00:02,350
+with a goal.
+
+3
+00:00:02,917 --> 00:00:04,477
+It calls tools, reads the result
+
+4
+00:00:04,517 --> 00:00:05,417
+and tries again.
+
+5
+00:00:06,167 --> 00:00:07,567
+It writes down what worked, so
+
+6
+00:00:07,607 --> 00:00:08,587
+tomorrow costs less.
+
+7
+00:00:09,400 --> 00:00:10,560
+Your job is to give it
+
+8
+00:00:10,600 --> 00:00:11,940
+a goal worth looping for.

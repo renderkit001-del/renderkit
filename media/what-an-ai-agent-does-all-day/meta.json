@@ -1,0 +1,97 @@
+{
+  "id": "what-an-ai-agent-does-all-day",
+  "title": "What an AI Agent Does All Day",
+  "description": "A 40-second look at the loop behind every agent: goal, tools, memory, repeat.",
+  "tags": [
+    "ai",
+    "agents",
+    "automation",
+    "vertical",
+    "60fps"
+  ],
+  "orientation": "vertical",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60.0,
+  "frames": 750,
+  "duration": 12.5,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "loop",
+      "duration": 2.767,
+      "frames": 166,
+      "voice": "kokoro"
+    },
+    {
+      "id": "tools",
+      "duration": 3.25,
+      "frames": 195,
+      "voice": "kokoro"
+    },
+    {
+      "id": "memory",
+      "duration": 3.233,
+      "frames": 194,
+      "voice": "kokoro"
+    },
+    {
+      "id": "care",
+      "duration": 3.25,
+      "frames": 195,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_adam",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {
+    "placeholder": 1
+  },
+  "whisper_model": "base.en",
+  "caption_cues": 8,
+  "caption_modes": {
+    "loop": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "tools": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "memory": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "care": {
+      "mode": "whisper",
+      "cues": 2
+    }
+  },
+  "placeholders": 1,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "loop",
+        "tools",
+        "memory",
+        "care"
+      ],
+      "frames": 750,
+      "duration": 12.5
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T16:09:39Z",
+  "prepare_ms": 13209,
+  "bytes": 1021911,
+  "sha256": "e88a3bc1d3982eddf886a8aad82590db21b849205512c121e85204d70f4e16c7",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T16:14:29Z",
+  "join_ms": 1205,
+  "fits_pages": true
+}
