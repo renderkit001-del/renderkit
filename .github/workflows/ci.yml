@@ -37,12 +37,16 @@ jobs:
 
       - uses: actions/cache@v4
         with:
-          path: |
-            ~/.cache/ms-playwright
-            ~/.cache/renderkit
-          key: ci-${{ runner.os }}-${{ hashFiles('requirements.txt', 'pyproject.toml') }}
+          path: ~/.cache/renderkit
+          key: renderkit-models-${{ runner.os }}-v1
           restore-keys: |
-            ci-${{ runner.os }}-
+            renderkit-Linux-
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: renderkit-chromium-${{ runner.os }}-v1
+          restore-keys: |
+            renderkit-Linux-
 
       - name: Install FFmpeg
         run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
