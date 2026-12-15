@@ -121,6 +121,12 @@
       "narration": "The craft is a loop: name, delete, test, refactor, ship. Then do it again with a little more care. There is no final draft, only a next promise kept. Write the next line so the person who inherits it can keep going.",
       "html": "<div class='s'><div class='k'>EPILOGUE</div><pre class='c'>while (care) {\n  name();\n  delete();\n  test();\n  ship();\n}</pre><div class='f'>THE CRAFT · 60FPS · CODE ONLY</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 40% 30%,#0a1526,#05070c 70%);color:#a5f3fc;font-family:ui-monospace}.k{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.c{position:absolute;left:8%;top:28%;margin:0;font:500 58px/1.5 ui-monospace}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.2em}"
+    },
+    {
+      "id": "next-line",
+      "narration": "The next line is a promise. Not a masterpiece, not a legacy, just one more honest step in a direction you chose. Keep it small enough to finish, clear enough to read, and useful enough to justify the next one. The craft is not the code you show; it is the code you keep. Write the next line, run it, learn from it, and then write the one after that. That loop, repeated with care, is the whole career.",
+      "html": "<div class='s'><div class='k'>THE NEXT LINE</div><pre class='c'>write();\nrun();\nlearn();\nrepeat();</pre><div class='line'></div><div class='f'>THE CRAFT · 60FPS · CODE ONLY</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2e,#05070c 68%);color:#a5f3cf;font-family:ui-monospace}.k{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.c{position:absolute;left:50%;top:30%;transform:translateX(-50%);margin:0;font:500 72px/1.45 ui-monospace;text-align:center}.line{position:absolute;left:50%;bottom:22%;width:0;height:2px;background:#22d3ee;animation:grow 1.4s .6s ease-out forwards}.f{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.2em}@keyframes grow{to{width:24%}}"
     }
   ]
 }
