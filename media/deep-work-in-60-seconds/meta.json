@@ -84,5 +84,8 @@
   ],
   "music": false,
   "created_at": "2026-12-15T16:29:46Z",
-  "prepare_ms": 12053
+  "prepare_ms": 12053,
+  "bytes": 1154346,
+  "sha256": "1e821bfd4a8b1927a52173d9bec3728f1910a2ddb359f957c03c438299fd2cc8",
+  "rendered_at": "2026-12-15T16:29:46Z"
 }
