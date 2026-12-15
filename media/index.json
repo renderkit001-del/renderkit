@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T17:05:36Z",
+  "updated_at": "2026-12-15T17:09:56Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -80,13 +80,13 @@
       "fps": 60,
       "duration": 27.05,
       "duration_label": "0:27",
-      "created_at": "2026-12-15T16:29:48Z",
+      "created_at": "2026-12-15T16:56:58Z",
       "scene_count": 5,
       "voice": "af_heart",
       "model": "auto",
       "render_ms": 0,
-      "bytes": 2438653,
-      "sha256": "24c2a078b6f70cb19b5825fd2167feb6acffb0ce4d7af6e702afc116acd3136b",
+      "bytes": 3700966,
+      "sha256": "c31cc585f4872e9dfdb926da8eaca88495120daf74c58318ad3540ae8de7d208",
       "poster": "media/how-to-build-discipline/poster.jpg",
       "video_url": "media/how-to-build-discipline/video.mp4",
       "captions_url": "media/how-to-build-discipline/captions.vtt",
