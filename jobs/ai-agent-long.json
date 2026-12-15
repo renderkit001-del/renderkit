@@ -33,33 +33,33 @@
       "prompt": "cinematic whoosh",
       "start": 0.1,
       "duration": 1.6,
-      "volume": 0.55
+      "volume": 0.5
     },
     {
       "name": "impact",
       "prompt": "deep cinematic impact",
-      "start": 18.0,
+      "start": 22.0,
       "duration": 1.3,
-      "volume": 0.65
+      "volume": 0.6
     },
     {
       "name": "riser",
       "prompt": "tension riser",
-      "start": 38.0,
+      "start": 44.0,
       "duration": 1.4,
       "volume": 0.5
     },
     {
       "name": "boom",
       "prompt": "wide cinematic boom",
-      "start": 56.0,
+      "start": 66.0,
       "duration": 1.4,
-      "volume": 0.65
+      "volume": 0.6
     },
     {
       "name": "close",
       "prompt": "soft closing whoosh",
-      "start": 78.0,
+      "start": 110.0,
       "duration": 1.6,
       "volume": 0.45
     }
@@ -76,42 +76,42 @@
   "scenes": [
     {
       "id": "loop",
-      "narration": "An AI agent is a loop with a goal. It observes, acts, reads the result, and tries again.",
+      "narration": "An AI agent is a loop with a goal. It observes, acts, reads the result, and tries again. The loop is not magic. It is a decision repeated in a changing world. The quality of the loop depends on what it can see, what it can do, and what it remembers.",
       "html": "<div class=\"s\"><div class=\"k\">AI AGENTS · 101</div><h1>AGENT<br><span>= LOOP</span></h1><div class=\"orbit\"><i></i><i></i><i></i></div><div class=\"f\">01 · THE LOOP</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#151027,#05070c 68%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#c4b5fd;font:600 18px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:28%;margin:0;font:800 120px/.94 system-ui;letter-spacing:-.04em}h1 span{color:#a78bfa}.orbit{position:absolute;left:50%;top:58%;width:620px;height:620px;margin-left:-310px}.orbit i{position:absolute;left:50%;top:50%;width:90%;height:90%;margin:-45% 0 0 -45%;border:1px solid rgba(167,139,250,.25);border-radius:50%;animation:spin 12s linear infinite}.orbit i:nth-child(2){animation-direction:reverse;animation-duration:16s;border-color:rgba(103,232,249,.2)}.orbit i:nth-child(3){animation-duration:8s;border-style:dashed;border-color:rgba(251,191,36,.2)}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.25em}@keyframes spin{to{transform:rotate(360deg)}}",
       "js": ""
     },
     {
       "id": "tools",
-      "narration": "Tools are hands. A tool call is not magic; it is a request with a shape and a result.",
+      "narration": "Tools are hands. A tool call is not magic; it is a request with a shape and a result. A good agent does not collect tools. It chooses the smallest tool that answers the question, then reads the answer honestly enough to change its next move.",
       "html": "<div class=\"s\"><div class=\"k\">02 · THE TOOLS</div><div class=\"row\"><b>REQUEST</b><span>→</span><b>TOOL</b><span>→</span><b>RESULT</b></div><div class=\"cards\"><div>search</div><div>code</div><div>memory</div><div>http</div></div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(135deg,#101024,#05070c);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:11%;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}.row{position:absolute;left:8%;right:8%;top:30%;display:flex;align-items:center;gap:22px}.row b{font:800 52px/1.1 system-ui;letter-spacing:.02em}.row span{color:#a78bfa;font:800 40px/1 system-ui}.cards{position:absolute;left:8%;top:48%;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:84%}.cards div{border:1px solid #24304a;border-radius:14px;padding:28px;background:rgba(15,23,42,.75);font:700 24px/1.3 ui-monospace;letter-spacing:.08em;text-align:center;color:#67e8f9}",
       "js": ""
     },
     {
       "id": "memory",
-      "narration": "Memory is a notebook. What worked yesterday should cost less today.",
+      "narration": "Memory is a notebook. What worked yesterday should cost less today. A useful memory is not a transcript of everything. It is a short list of lessons that survived contact with the task. Write down what worked, and let the rest go.",
       "html": "<div class=\"s\"><div class=\"k\">03 · THE MEMORY</div><div class=\"grid\" id=\"mem\"></div><div class=\"quote\">“what worked, kept.”</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:11%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.grid{position:absolute;left:8%;top:25%;display:grid;grid-template-columns:repeat(8,86px);gap:14px}.grid i{height:86px;border-radius:12px;background:#101b2c;border:1px solid #1e2f45}.grid i.on{background:linear-gradient(135deg,#0e7490,#7c3aed)}.quote{position:absolute;left:8%;bottom:14%;font:italic 500 32px/1.4 Georgia;color:#94a3b8}",
       "js": "const g=document.getElementById('mem');const c=[];for(let i=0;i<24;i++){const d=document.createElement('i');g.appendChild(d);c.push(d)}requestAnimationFrame(function l(){const n=Math.min(24,Math.floor(rk.t*4));c.forEach((x,i)=>x.classList.toggle('on',i<n));requestAnimationFrame(l)});"
     },
     {
       "id": "error",
-      "narration": "An error is not a failure. It is the world returning a more accurate map.",
+      "narration": "An error is not a failure. It is the world returning a more accurate map. A good agent reads the error, changes one variable, and tries again. A great agent notices the pattern across errors and stops repeating the same mistake.",
       "html": "<div class=\"s\"><div class=\"k\">04 · THE ERROR</div><div class=\"big\">ERR</div><div class=\"line\">retry with better context</div><div class=\"arrow\">↻</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(160deg,#1a1010,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:11%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.big{position:absolute;left:8%;top:25%;font:800 210px/.9 ui-monospace;color:#f43f5e}.line{position:absolute;left:8%;top:55%;font:500 30px/1.4 ui-monospace;color:#94a3b8}.arrow{position:absolute;right:12%;top:40%;font:800 140px/1 system-ui;color:#fbbf24;animation:spin 5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}",
       "js": ""
     },
     {
       "id": "guard",
-      "narration": "Guardrails are not cages. They are the edges that let an agent move fast without falling.",
+      "narration": "Guardrails are not cages. They are the edges that let an agent move fast without falling. Make the boundaries visible, make the consequences reversible, and give the loop a way to stop. Speed without edges is just a faster way to get lost.",
       "html": "<div class=\"s\"><div class=\"k\">05 · GUARDRAILS</div><div class=\"lane\"><i></i><i></i><i></i></div><div class=\"quote\">“Edges make speed possible.”</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:11%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.lane{position:absolute;left:8%;right:8%;top:35%;height:220px;border-left:3px solid #38bdf8;border-right:3px solid #38bdf8;display:flex;align-items:center;justify-content:center;gap:18px}.lane i{width:64px;height:64px;border-radius:50%;background:#a78bfa}.lane i:nth-child(2){background:#67e8f9}.lane i:nth-child(3){background:#fbbf24}.quote{position:absolute;left:8%;bottom:14%;font:italic 500 32px/1.4 Georgia;color:#e2e8f0}",
       "js": ""
     },
     {
       "id": "goal",
-      "narration": "Your job is to give it a goal worth looping for.",
+      "narration": "Your job is to give it a goal worth looping for. The agent can search, write, test, and retry. Only you can decide what deserves the effort. A clear goal is a compass; a vague goal is a treadmill. Choose the direction, then let the loop run.",
       "html": "<div class=\"s\"><div class=\"k\">06 · THE GOAL</div><h1>GIVE IT A<br><span>GOAL</span><br>WORTH THE LOOP</h1><div class=\"f\">RENDERKIT · AI AGENTS · 60FPS</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a1030,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:28%;margin:0;font:800 108px/1.02 system-ui;letter-spacing:-.03em}h1 span{color:#a78bfa}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.22em}",
       "js": ""
