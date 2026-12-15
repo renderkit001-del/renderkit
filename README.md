@@ -214,6 +214,7 @@ renderkit instabox cleanup --max-age 6
 | `examples/focus-vertical.json` | 1080x1920 | 4 | Vertical storytelling, big type, SVG dial, karaoke captions |
 | `examples/night-city.json` | 1920x1080 | 4 | Noir stills, typewriter text, monospace captions |
 | `examples/code-loop.json` | 1920x1080 | 4 | Typographic code explainer, no images, fast first render |
+| `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
 
 Render one:
 

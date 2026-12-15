@@ -116,17 +116,52 @@ class GH:
         )
 
     def publish_ui(self, branch: str, gallery_dir: Path) -> None:
-        self.ensure_branch(branch)
+        """Create a clean orphan gh-pages branch containing only the gallery."""
+        files: dict[str, bytes] = {}
         for name in GALLERY_FILES:
             src = gallery_dir / name
             if src.exists():
-                self.put_file(name, src.read_bytes(), branch, f"gallery: publish {name}")
+                files[name] = src.read_bytes()
         index = {
             "updated_at": "2026-01-01T00:00:00Z",
             "videos": [],
             "stats": {"count": 0, "total_seconds": 0},
         }
-        self.put_file("media/index.json", json.dumps(index, indent=2).encode(), branch, "gallery: init index")
+        files["media/index.json"] = json.dumps(index, indent=2).encode()
+        blobs: dict[str, str] = {}
+        for path, content in files.items():
+            sha = self.json(
+                "POST",
+                f"/repos/{self.repo}/git/blobs",
+                json={"content": base64.b64encode(content).decode(), "encoding": "base64"},
+            )["sha"]
+            blobs[path] = sha
+        tree = self.json(
+            "POST",
+            f"/repos/{self.repo}/git/trees",
+            json={"tree": [
+                {"path": p, "mode": "100644", "type": "blob", "sha": sha}
+                for p, sha in blobs.items()
+            ]},
+        )
+        commit = self.json(
+            "POST",
+            f"/repos/{self.repo}/git/commits",
+            json={"message": "gallery: init", "tree": tree["sha"], "parents": []},
+        )
+        existing = self.req("GET", f"/repos/{self.repo}/git/ref/heads/{branch}", ok=(200, 404))
+        if existing.status_code == 200:
+            self.req(
+                "PATCH",
+                f"/repos/{self.repo}/git/refs/heads/{branch}",
+                json={"sha": commit["sha"], "force": True},
+            )
+        else:
+            self.req(
+                "POST",
+                f"/repos/{self.repo}/git/refs",
+                json={"ref": f"refs/heads/{branch}", "sha": commit["sha"]},
+            )
 
 
 def main() -> int:

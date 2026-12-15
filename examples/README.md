@@ -8,6 +8,7 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, AI ima
 | `focus-vertical.json` | Deep Work in 60 Seconds | 1080x1920 60fps | 4 | bf_emma | Vertical typography, SVG progress ring, karaoke captions |
 | `night-city.json` | Neon District | 1920x1080 60fps | 4 | am_michael | Noir story, typewriter text, monospace captions |
 | `code-loop.json` | How a Loop Works | 1920x1080 60fps | 4 | af_bella | Typographic code explainer, no images, fastest first render |
+| `ai-agent-day.json` | What an AI Agent Does All Day | 1080x1920 60fps | 4 | am_adam | Vertical AI explainer, orbit rings, memory grid, violet captions |
 
 ## Render one locally
 
