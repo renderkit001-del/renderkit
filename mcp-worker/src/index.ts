@@ -361,6 +361,52 @@ export class RenderKitMCP extends McpAgent<Env> {
     );
 
     this.server.tool(
+      "renderkit_create_graphic",
+      "Render a social graphic pack (Instagram carousel/single, YouTube thumbnail/banner, transparent logo) from a GraphicProject spec. Commits to render-jobs and dispatches the graphics workflow. wait=true polls up to 90s.",
+      { project: z.object({}).passthrough(), graphic_id: z.string().optional(), wait: z.boolean().optional() },
+      async ({ project, graphic_id, wait }) => {
+        try {
+          if (!project || !Array.isArray((project as any).slides) || !(project as any).slides.length) {
+            return text({ ok: false, error: "project.slides must be a non-empty array" });
+          }
+          const id = (graphic_id || String((project as any).id || "graphic")).toLowerCase();
+          await ensureBranch(this.getEnv(), "render-jobs");
+          await putFile(this.getEnv(), `graphics/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `graphic: ${id}`);
+          const since = Date.now();
+          await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
+            method: "POST",
+            body: JSON.stringify({ event_type: "graphics.request", client_payload: { graphic_id: id, project_path: `graphics/${id}.json`, project_branch: "render-jobs" } }),
+          });
+          const run = await findRun(this.getEnv(), since);
+          const out: Json = { ok: true, graphic_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
+          if (wait && run) {
+            const deadline = Date.now() + 90000;
+            while (Date.now() < deadline) {
+              const current = await getRun(this.getEnv(), run.id);
+              if (current.status === "completed") { out.status = current.status; out.conclusion = current.conclusion; break; }
+              await new Promise((r) => setTimeout(r, 5000));
+            }
+          }
+          return text(out);
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool("renderkit_list_graphics", "List every graphic pack in the public gallery.", {}, async () => text(await graphicsIndex(this.getEnv())));
+
+    this.server.tool(
+      "renderkit_get_graphic",
+      "Get one graphic pack by id.",
+      { graphic_id: z.string() },
+      async ({ graphic_id }) => {
+        const entry = ((await graphicsIndex(this.getEnv())).graphics || []).find((g: any) => g.id === graphic_id);
+        return text(entry || { ok: false, error: `graphic '${graphic_id}' not found` });
+      },
+    );
+
+    this.server.tool(
       "renderkit_generate_sfx",
       "Generate a sound effect and publish it as a release asset. Uses RenderKit procedural synthesis by default (no key); stable-audio requires HF_TOKEN in the workflow.",
       { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["procedural", "stable-audio", "auto"]).default("procedural") },
