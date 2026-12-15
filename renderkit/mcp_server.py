@@ -292,7 +292,7 @@ _PAGE_CACHE: dict[int, dict[str, Any]] = {}
 _GRAPHICS_CACHE: dict[str, Any] = {"ts": 0.0, "data": {"graphics": []}}
 
 
-def _gallery_index() -> dict[str, Any]:
+def _gallery_manifest() -> dict[str, Any]:
     import requests
 
     from .github import repo_from_env
@@ -300,19 +300,49 @@ def _gallery_index() -> dict[str, Any]:
     now = time.time()
     if now - _INDEX_CACHE["ts"] < 20:
         return _INDEX_CACHE["data"]
-    repo = repo_from_env()
-    url = f"https://raw.githubusercontent.com/{repo}/gh-pages/media/index.json"
+    url = f"https://raw.githubusercontent.com/{repo_from_env()}/gh-pages/media/index.json"
     try:
         r = requests.get(url, timeout=(10, 30), headers={"Cache-Control": "no-cache"})
-        if r.status_code == 200:
-            data = r.json()
-        else:
-            data = {"videos": [], "error": f"HTTP {r.status_code}"}
+        data = r.json() if r.status_code == 200 else {"videos": [], "error": f"HTTP {r.status_code}"}
     except Exception as e:  # noqa: BLE001
         data = {"videos": [], "error": str(e)}
     _INDEX_CACHE["ts"] = now
     _INDEX_CACHE["data"] = data
     return data
+
+
+def _gallery_page(n: int, manifest: dict[str, Any] | None = None) -> dict[str, Any]:
+    import requests
+
+    from .github import repo_from_env
+
+    if n in _PAGE_CACHE:
+        return _PAGE_CACHE[n]
+    manifest = manifest or _gallery_manifest()
+    pages = manifest.get("pages") or []
+    meta = pages[n - 1] if 1 <= n <= len(pages) else None
+    if not meta:
+        return {"videos": []}
+    url = f"https://raw.githubusercontent.com/{repo_from_env()}/gh-pages/{meta['file']}"
+    try:
+        data = requests.get(url, timeout=(10, 30), headers={"Cache-Control": "no-cache"}).json()
+    except Exception:  # noqa: BLE001
+        data = {"videos": []}
+    _PAGE_CACHE[n] = data
+    return data
+
+
+def _gallery_index() -> dict[str, Any]:
+    manifest = _gallery_manifest()
+    if manifest.get("version") == 2 and manifest.get("pages"):
+        first = _gallery_page(1, manifest)
+        return {
+            **manifest,
+            "videos": first.get("videos", []),
+            "page": 1,
+            "note": f"page 1 of {manifest.get('page_count', 1)}; load more pages for older videos",
+        }
+    return manifest
 
 
 def _graphics_index() -> dict[str, Any]:

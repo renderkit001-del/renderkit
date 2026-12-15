@@ -100,3 +100,8 @@ Actions → **render** → Run workflow, with:
 ## Self-hosted runners
 
 Replace `runs-on: ubuntu-latest` with your runner label(s). The workflow only needs Python 3.12, FFmpeg, Chromium (Playwright) and network access to Cloudflare/Hugging Face/GitHub. Chunk jobs are embarrassingly parallel and need no shared state beyond artifacts.
+
+
+## Cache strategy
+
+Model weights (Kokoro + Whisper) and Chromium are cached separately with stable keys (`renderkit-models-<os>-v1`, `renderkit-chromium-<os>-v1`) so a dependency or version bump does not force a 500MB model download. The cache restore keys fall back to the old combined cache. FFmpeg is installed with a fast apt path and falls back to an apt update only if the preinstalled lists are missing.

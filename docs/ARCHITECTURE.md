@@ -95,3 +95,16 @@ Join: concat demuxer with `-c copy` (re-encode fallback), mux `-c:a aac -b:a 192
 - **Captions**: replace `captions.transcribe_words` to use a different aligner (e.g. WhisperX) while keeping cue building.
 - **Publish**: `gallery.add_video` is the single entry point for a new gallery item.
 - **Preview**: `instabox.create_preview` is one call; swap in another sandbox provider.
+
+
+## Graphics
+
+A `GraphicProject` reuses the same stage builder and image pipeline but renders single slides at platform-exact sizes. Each slide is captured at `capture_time` (CSS animations paused and seeked), written as PNG/JPEG with platform size limits, and previewed as a 60fps MP4 (2s per slide). Carousels are zipped. `graphics.py` publishes packs through the Contents API into `media/graphics/<id>/` and `media/graphics.json`.
+
+## Sound effects
+
+`SfxEvent` entries are generated in `prepare` (procedural DSP by default, optional Stable Audio through `stable-audio-tools`) and mixed into the 24kHz narration track with numpy at their global `start` times. FFmpeg muxes the result as AAC 48kHz. If Stable Audio is gated or unavailable, the procedural synthesizer is used, so audio never blocks a render.
+
+## Scalable index
+
+`media/index.json` is a manifest; `media/pages/0001.json` holds up to 100 entries. `gallery_index.insert_entry` inserts at the front, cascades overflow into later pages, and maintains stats incrementally. The UI loads page 1 and fetches more pages only while scrolling, so a 100k-video gallery does not ship a huge JSON payload.
