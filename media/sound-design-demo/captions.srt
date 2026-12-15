@@ -1,0 +1,39 @@
+1
+00:00:00,150 --> 00:00:01,450
+Sound is half of the picture.
+
+2
+00:00:02,170 --> 00:00:03,310
+A cut is only as strong
+
+3
+00:00:03,350 --> 00:00:04,790
+as the silence around it.
+
+4
+00:00:05,433 --> 00:00:07,033
+A whoosh is a promise. An
+
+5
+00:00:07,073 --> 00:00:09,333
+impact is the receipt. A riser
+
+6
+00:00:09,373 --> 00:00:10,433
+is the hold on your breath.
+
+7
+00:00:11,267 --> 00:00:13,087
+Write the sound in code, place
+
+8
+00:00:13,127 --> 00:00:13,827
+it on the timeline,
+
+9
+00:00:14,547 --> 00:00:15,287
+and let the mix do the
+
+10
+00:00:15,327 --> 00:00:16,027
+rest.
