@@ -1,6 +1,30 @@
 {
   "graphics": [
     {
+      "id": "loop-thumbnail",
+      "title": "A Loop Is a Promise",
+      "description": "YouTube thumbnail for the code-loop explainer.",
+      "tags": [
+        "youtube",
+        "thumbnail",
+        "code"
+      ],
+      "kind": "youtube_thumbnail",
+      "kind_label": "YouTube thumbnail",
+      "width": 1280,
+      "height": 720,
+      "orientation": "horizontal",
+      "slides": [],
+      "slide_count": 0,
+      "preview": "media/graphics/loop-thumbnail/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-loop-thumbnail/preview.mp4",
+      "bytes": 325391,
+      "created_at": "2026-12-15T18:35:56Z",
+      "render_ms": 1934,
+      "instabox": null
+    },
+    {
       "id": "focus-single",
       "title": "Deep Work Is a Door",
       "description": "1080x1350 Instagram single post.",
@@ -50,11 +74,11 @@
     }
   ],
   "stats": {
-    "count": 2,
+    "count": 3,
     "carousels": 1,
-    "thumbnails": 0,
+    "thumbnails": 1,
     "banners": 0,
     "logos": 0
   },
-  "updated_at": "2026-12-15T18:36:12Z"
+  "updated_at": "2026-12-15T18:36:35Z"
 }
