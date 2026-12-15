@@ -6,7 +6,7 @@
 
 **v2:** social graphics (Instagram carousels/posts, exact YouTube banner/thumbnail, transparent logos), procedural + Stable Audio SFX, a paginated gallery built for 100k videos, richer MCP tools and self-deleting InstaBox previews.
 
-RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the image prompts and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, illustrates them with Cloudflare Workers AI images, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
+RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the image prompts and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, builds them entirely from code, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
 
 Everything is controllable from a URL through an MCP endpoint, and every render runs in parallel on GitHub Actions.
 
@@ -19,7 +19,8 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 
 - **Full creative unlock**: every frame is your own HTML, CSS and JavaScript. No template, no preset, no lock-in.
 - **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are byte-identical.
-- **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840) with matching AI images.
+- **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840), with code-only visuals and optional URL assets.
+- **Code-first visuals**: every demo is pure HTML/CSS/JS. Optional image URLs are supported, but no AI image generation is used in the default pipeline or the gallery.
 - **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
 - **Sound design**: procedural SFX synthesis (whooshes, impacts, risers, rain, drones...) with no model and no key, or optional Stable Audio Open Small / Stable Audio 3 Small SFX through `stable-audio-tools` (Hugging Face gated; set `HF_TOKEN`). Effects are placed on the timeline and mixed under narration.
 - **Social graphics**: Instagram carousels and single posts, exact 2560x1440 YouTube banners with the 1546x423 safe area respected, 1280x720 thumbnails and transparent logo packs. Every slide is HTML/CSS/JS, rendered by Chromium and published to the Graphics tab.
@@ -93,7 +94,7 @@ Every scene can also use `js` (executed at load with a virtual clock), `data` (a
 
 ### Render pipeline
 
-1. **Images** — Cloudflare Workers AI (`@cf/leonardo/lucid-origin` first, then FLUX.2 Klein, Phoenix and FLUX.1 schnell), requested at the project resolution, cached by prompt+size.
+1. **Assets** — optional URL images/files are copied into the bundle; demos are code-only.
 2. **Voice** — Kokoro v1.0 ONNX, sentence-chunked for long text, 24kHz mono WAV.
 3. **Timeline** — scene duration = `lead_in + narration + tail` (or explicit `duration`), snapped to exact frames at `fps`.
 4. **Captions** — faster-whisper transcribes the generated narration at 16kHz and returns word timestamps; cues are grouped and offset into global time. Silent scenes fall back to deterministic linear timing.
@@ -109,7 +110,7 @@ Required repository secrets (set once with `scripts/bootstrap.py`):
 
 | Secret | Purpose |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Workers AI image generation |
+| `CLOUDFLARE_API_TOKEN` | Worker deployment + optional URL image fetching |
 | `CF_ACCOUNT_ID` | Cloudflare account id |
 | `INSTABOX_API_KEY` | Optional preview sandboxes |
 | `GH_PAT` | MCP worker dispatch + job spec pruning |
@@ -169,7 +170,7 @@ A public endpoint is deployed as a Cloudflare Worker:
 https://renderkit-mcp.renderkit-mcp.workers.dev/mcp
 ```
 
-Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_generate_image`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, `renderkit_capabilities`, plus the `gallery://index` resource.
+Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, `renderkit_capabilities`, plus the `gallery://index` resource.
 
 An agent workflow (this is the whole product):
 
@@ -243,13 +244,13 @@ renderkit instabox cleanup --max-age 6
 | InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. Previews also self-delete at TTL. |
 | Stable Audio SFX is not used | The model is gated on Hugging Face. Set `HF_TOKEN` and accept the model license; otherwise the procedural engine is used (it always works). |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
-| Images are abstract gradients | Cloudflare Workers AI free tier has a daily neuron quota (10,000). It resets at 00:00 UTC; re-render with `--force-images` (or `RENDERKIT_FORCE_IMAGES=1`) to regenerate real images. The engine always renders; it never blocks a video on a provider outage. |
+| Optional image URL missing | The engine falls back to a designed gradient and keeps rendering; demos are code-only. |
 
 ## Examples
 
 | Project | Format | Scenes | What it shows |
 | --- | --- | --- | --- |
-| `examples/discipline.json` | 1920x1080 | 5 | Cinematic typography, AI images, streak animation, custom captions |
+| `examples/discipline.json` | 1920x1080 | 5 | Cinematic typography, code-only visuals, streak animation, custom captions |
 | `examples/focus-vertical.json` | 1080x1920 | 4 | Vertical storytelling, big type, SVG dial, karaoke captions |
 | `examples/night-city.json` | 1920x1080 | 4 | Noir stills, typewriter text, monospace captions |
 | `examples/code-loop.json` | 1920x1080 | 4 | Typographic code explainer, no images, fast first render |

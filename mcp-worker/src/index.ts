@@ -481,7 +481,7 @@ export class RenderKitMCP extends McpAgent<Env> {
       {},
       async () => text({
         creative: "Every video/graphic is authored in HTML/CSS/JS; no templates or presets.",
-        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "Cloudflare Workers AI", sfx: "procedural or Stable Audio (HF_TOKEN)" },
+        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "procedural or Stable Audio (HF_TOKEN)" },
         graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"],
         mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
       }),

@@ -11,7 +11,7 @@ examples/project.json
         |
         v
 +------------------- prepare (one job) -------------------+
-| images      Cloudflare Workers AI (multi-provider)       |
+| images      optional URL assets (demos are code-only)       |
 | assets      project files (fonts, JS frameworks)         |
 | voice       Kokoro v1.0 ONNX -> audio/scenes/*.wav        |
 | timeline    scene durations -> exact frame counts         |

@@ -16,7 +16,7 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | `renderkit_capabilities()` | Describe the pipeline and creative contract. |
 | `renderkit_list_videos()` | Full gallery index. |
 | `renderkit_get_video(video_id)` | One gallery entry (video, poster, captions, InstaBox). |
-| `renderkit_generate_image(prompt, width, height)` | Cloudflare Workers AI image; returns a local path (Python server) or image content (Worker). |
+| `renderkit_generate_image` | Optional legacy image tool; demos are code-only. |
 | `renderkit_generate_voice(text, voice, speed)` | Local Kokoro WAV (Python server only). |
 | `renderkit_transcribe(audio_path, model)` | faster-whisper word timestamps (Python server only). |
 | `renderkit_instabox_upload(video_path_or_url, title, ttl_hours)` | Temporary public watch sandbox. |

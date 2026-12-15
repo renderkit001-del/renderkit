@@ -276,23 +276,36 @@ def publish_entry_to_github(
         download_url=release_url or video_url,
         instabox=instabox,
     )
-    legacy_index, _ = get_json("media/index.json")
-    manifest, pages_to_upload = ensure_manifest(legacy_index)
-    if pages_to_upload:
-        for page in pages_to_upload:
-            put_json(page_path(page["page"]), page, "gallery: migrate page")
-        put_json("media/index.json", manifest, "gallery: migrate index")
+    import time as _time
 
-    manifest = insert_entry(
-        manifest,
-        entry,
-        lambda path: (get_json(path)[0] or {}),
-        lambda path, value: put_json(path, value, "gallery: page"),
-    )
-    put_json("media/index.json", manifest, f"gallery: {meta['id']}")
-    return {
-        "ok": True,
-        "entry": entry,
-        "count": manifest["stats"]["count"],
-        "page_count": manifest.get("page_count", 1),
-    }
+    last_error: Exception | None = None
+    for attempt in range(8):
+        try:
+            legacy_index, _ = get_json("media/index.json")
+            manifest, pages_to_upload = ensure_manifest(legacy_index)
+            if pages_to_upload:
+                for page in pages_to_upload:
+                    put_json(page_path(page["page"]), page, "gallery: migrate page")
+                put_json("media/index.json", manifest, "gallery: migrate index")
+
+            manifest = insert_entry(
+                manifest,
+                entry,
+                lambda path: (get_json(path)[0] or {}),
+                lambda path, value: put_json(path, value, "gallery: page"),
+            )
+            put_json("media/index.json", manifest, f"gallery: {meta['id']}")
+            return {
+                "ok": True,
+                "entry": entry,
+                "count": manifest["stats"]["count"],
+                "page_count": manifest.get("page_count", 1),
+            }
+        except g.GitHubError as e:
+            last_error = e
+            if e.status == 409 and attempt < 7:
+                _time.sleep(2 + attempt)
+                continue
+            raise
+    raise RuntimeError(f"could not update gallery index: {last_error}")
+

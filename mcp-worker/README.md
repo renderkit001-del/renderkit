@@ -21,9 +21,9 @@ Any MCP client can connect with just the URL (optionally a bearer token):
 
 ## Tools
 
-`renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_generate_image`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_voices`, `renderkit_validate_spec`, `renderkit_gallery_stats`, `renderkit_capabilities`, resource `gallery://index`.
+`renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_voices`, `renderkit_validate_spec`, `renderkit_gallery_stats`, `renderkit_capabilities`, resource `gallery://index`.
 
-The Worker delegates rendering to GitHub Actions (parallel chunks, gallery, release) and Cloudflare Workers AI (images). It does not synthesize voice; `renderkit_generate_voice` exists only in the local Python MCP server.
+The Worker delegates rendering to GitHub Actions (parallel chunks, gallery, release) and optional URL assets (demos are code-only). It does not synthesize voice; `renderkit_generate_voice` exists only in the local Python MCP server.
 
 ## Deploy
 
