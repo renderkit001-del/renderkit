@@ -1,0 +1,127 @@
+{
+  "id": "code-craft-long",
+  "title": "The Craft of Code",
+  "description": "A two-minute visual essay on naming, deleting, testing and shipping code that another human can read.",
+  "tags": [
+    "code",
+    "programming",
+    "craft",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1750,
+  "duration": 29.167,
+  "scene_count": 6,
+  "scenes": [
+    {
+      "id": "promise",
+      "duration": 5.533,
+      "frames": 332,
+      "voice": "kokoro"
+    },
+    {
+      "id": "names",
+      "duration": 5.75,
+      "frames": 345,
+      "voice": "kokoro"
+    },
+    {
+      "id": "delete",
+      "duration": 4.317,
+      "frames": 259,
+      "voice": "kokoro"
+    },
+    {
+      "id": "tests",
+      "duration": 4.133,
+      "frames": 248,
+      "voice": "kokoro"
+    },
+    {
+      "id": "refactor",
+      "duration": 5.2,
+      "frames": 312,
+      "voice": "kokoro"
+    },
+    {
+      "id": "ship",
+      "duration": 4.233,
+      "frames": 254,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_bella",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 17,
+  "caption_modes": {
+    "promise": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "names": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "delete": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "tests": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "refactor": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "ship": {
+      "mode": "whisper",
+      "cues": 2
+    }
+  },
+  "placeholders": 0,
+  "chunks": 2,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "promise",
+        "names",
+        "delete",
+        "tests"
+      ],
+      "frames": 1184,
+      "duration": 19.73
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "refactor",
+        "ship"
+      ],
+      "frames": 566,
+      "duration": 9.43
+    }
+  ],
+  "music": false,
+  "sfx_count": 5,
+  "created_at": "2026-12-15T19:52:18Z",
+  "started_at": "2026-12-15T19:52:18Z",
+  "prepare_ms": 18881,
+  "bytes": 2259169,
+  "render_ms": 162997,
+  "total_ms": 162997,
+  "sha256": "53be64d551d8d23a83953bf57ba51bfa67d08016a9d2ea1929a0ae7275c8efe9",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T19:55:00Z",
+  "join_ms": 1333,
+  "fits_pages": true
+}
