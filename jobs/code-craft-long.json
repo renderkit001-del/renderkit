@@ -1,0 +1,120 @@
+{
+  "id": "code-craft-long",
+  "title": "The Craft of Code",
+  "description": "A two-minute visual essay on naming, deleting, testing and shipping code that another human can read.",
+  "tags": [
+    "code",
+    "programming",
+    "craft",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_bella",
+    "speed": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 7,
+    "max_chars": 48,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;padding:.28em .7em;border-radius:.16em;background:rgba(4,8,14,.62);color:#fff;font:600 44px/1.32 system-ui;text-align:center}\n.rk-caption .rk-w{white-space:pre}.rk-caption .rk-active{color:#fbbf24}"
+  },
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.6,
+      "volume": 0.55
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 18.0,
+      "duration": 1.3,
+      "volume": 0.65
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 38.0,
+      "duration": 1.4,
+      "volume": 0.5
+    },
+    {
+      "name": "boom",
+      "prompt": "wide cinematic boom",
+      "start": 56.0,
+      "duration": 1.4,
+      "volume": 0.65
+    },
+    {
+      "name": "close",
+      "prompt": "soft closing whoosh",
+      "start": 78.0,
+      "duration": 1.6,
+      "volume": 0.45
+    }
+  ],
+  "render": {
+    "screenshot_format": "jpeg",
+    "jpeg_quality": 92,
+    "encoder_preset": "veryfast",
+    "crf": 21,
+    "maxrate_mbps": 5,
+    "max_chunk_seconds": 20,
+    "max_chunks": 16
+  },
+  "scenes": [
+    {
+      "id": "promise",
+      "narration": "Code is a promise you keep until it becomes true. Every line is a small contract.",
+      "html": "<div class=\"s\"><div class=\"k\">THE CRAFT</div><pre class=\"code\"><span id=\"typed\"></span><span class=\"caret\">▌</span></pre><div class=\"f\">A PROMISE, REPEATED</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 40% 30%,#0a1526,#05070c 70%);color:#e2e8f0;font-family:ui-monospace}.k{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.code{position:absolute;left:8%;top:27%;margin:0;font:500 82px/1.35 ui-monospace;color:#a5f3fc;white-space:pre-wrap}.caret{color:#22d3ee;animation:blink 1s steps(2,end) infinite}.f{position:absolute;left:8%;bottom:10%;color:#64748b;font:400 24px/1.4 Georgia;font-style:italic}@keyframes blink{50%{opacity:0}}",
+      "js": "const e=document.getElementById('typed'),c='while (!done) {\\n  showUp();\\n  simplify();\\n  test();\\n  ship();\\n}';requestAnimationFrame(function l(){e.textContent=c.slice(0,Math.min(c.length,Math.floor(rk.t*20)));requestAnimationFrame(l)});"
+    },
+    {
+      "id": "names",
+      "narration": "Name things for the person who reads them at 2 a.m. A name is a small mercy.",
+      "html": "<div class=\"s\"><div class=\"k\">01 · NAMING</div><div class=\"list\"><div class=\"bad\">tmp</div><div class=\"good\">minutesUntilMidnight</div><div class=\"bad\">data2</div><div class=\"good\">lastLoginAt</div></div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(135deg,#0b1220,#05070c);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.list{position:absolute;left:8%;top:27%;display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;width:84%}.list div{font:600 34px/1.4 ui-monospace;padding:18px 22px;border-radius:10px;border:1px solid #1e293b}.bad{color:#f43f5e;background:rgba(127,29,29,.25)}.good{color:#22d3ee;background:rgba(14,116,144,.22)}",
+      "js": ""
+    },
+    {
+      "id": "delete",
+      "narration": "The best code is the code you did not write. Delete before you add.",
+      "html": "<div class=\"s\"><div class=\"k\">02 · DELETE</div><div class=\"big\">−</div><div class=\"line\">less code, fewer places to be wrong</div><div class=\"f\">SIMPLICITY IS A FEATURE</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 40% 30%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.big{position:absolute;left:8%;top:24%;font:800 260px/.9 system-ui;color:#fbbf24}.line{position:absolute;left:8%;top:55%;font:400 32px/1.5 system-ui;color:#94a3b8}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 system-ui;letter-spacing:.22em}",
+      "js": ""
+    },
+    {
+      "id": "tests",
+      "narration": "Tests are not proof. They are a way to be wrong in a smaller room.",
+      "html": "<div class=\"s\"><div class=\"k\">03 · TESTS</div><div class=\"grid\" id=\"tests\"></div><div class=\"quote\">“Make the room smaller.”</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(160deg,#101024,#05070c);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}.grid{position:absolute;left:8%;top:26%;display:grid;grid-template-columns:repeat(5,120px);gap:16px}.grid i{height:72px;border-radius:10px;background:#101b2c;border:1px solid #1e2f45}.grid i.ok{background:linear-gradient(135deg,#0e7490,#22d3ee)}.quote{position:absolute;left:8%;bottom:14%;font:italic 500 32px/1.4 Georgia;color:#e2e8f0}",
+      "js": "const g=document.getElementById('tests'),c=[];for(let i=0;i<15;i++){const d=document.createElement('i');g.appendChild(d);c.push(d)}requestAnimationFrame(function l(){const n=Math.min(15,Math.floor(rk.t*5));c.forEach((x,i)=>x.classList.toggle('ok',i<n));requestAnimationFrame(l)});"
+    },
+    {
+      "id": "refactor",
+      "narration": "Refactoring is not decoration. It is paying down the interest on a shortcut.",
+      "html": "<div class=\"s\"><div class=\"k\">04 · REFACTOR</div><div class=\"two\"><pre>if (a) { ... }</pre><pre>if (a) { ... }</pre></div><div class=\"arrow\">→</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}.two{position:absolute;left:8%;right:8%;top:27%;display:flex;gap:30px}.two pre{flex:1;margin:0;padding:26px;border-radius:12px;background:#0b1220;border:1px solid #1e293b;font:500 28px/1.6 ui-monospace;color:#94a3b8}.two pre:last-child{border-color:#22d3ee;color:#a5f3fc}.arrow{position:absolute;right:10%;top:50%;font:800 90px/1 system-ui;color:#fbbf24}",
+      "js": ""
+    },
+    {
+      "id": "ship",
+      "narration": "Ship the loop. Break the excuses. Then make the next one better.",
+      "html": "<div class=\"s\"><div class=\"k\">05 · SHIP</div><h1>SHIP THE LOOP</h1><div class=\"sub\">break the excuses</div><div class=\"f\">RENDERKIT · CODE EXPLAINER · 60FPS</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2e,#05070c 68%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:16%;transform:translateX(-50%);color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:0;top:34%;width:100%;text-align:center;margin:0;font:800 110px/1 system-ui;letter-spacing:-.02em}h1{opacity:0;animation:pop 1s .2s cubic-bezier(.2,.7,.2,1) forwards}.sub{position:absolute;left:0;top:50%;width:100%;text-align:center;font:italic 400 38px/1.3 Georgia;color:#94a3b8}.f{position:absolute;left:0;bottom:10%;width:100%;text-align:center;color:#475569;font:600 14px/1.4 ui-monospace;letter-spacing:.22em}@keyframes pop{to{opacity:1}}",
+      "js": ""
+    }
+  ]
+}
