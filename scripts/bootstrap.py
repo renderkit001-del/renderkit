@@ -99,7 +99,11 @@ class GH:
         print(f"  secret {name}: set ({len(value)} chars)")
 
     def set_var(self, name: str, value: str) -> None:
-        self.req("PATCH", f"/repos/{self.repo}/actions/variables/{name}", json={"name": name, "value": value}, ok=(200, 201, 204))
+        existing = self.req("GET", f"/repos/{self.repo}/actions/variables/{name}", ok=(200, 404))
+        if existing.status_code == 404:
+            self.req("POST", f"/repos/{self.repo}/actions/variables", json={"name": name, "value": value}, ok=(200, 201, 204))
+        else:
+            self.req("PATCH", f"/repos/{self.repo}/actions/variables/{name}", json={"name": name, "value": value}, ok=(200, 204))
 
     def enable_pages(self, branch: str) -> dict:
         r = self.req("GET", f"/repos/{self.repo}/pages", ok=(200, 404))

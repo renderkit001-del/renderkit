@@ -159,7 +159,7 @@ renderkit mcp --http --host 0.0.0.0 --port 8000 --path /mcp --token "$MCP_TOKEN"
 A public endpoint is deployed as a Cloudflare Worker:
 
 ```
-https://renderkit-mcp.<your-subdomain>.workers.dev/mcp
+https://renderkit-mcp.renderkit-mcp.workers.dev/mcp
 ```
 
 Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_generate_image`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_instabox_upload`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, plus the `gallery://index` resource.

@@ -67,7 +67,7 @@ printf '%s' "$INSTABOX_API_KEY" | npx wrangler secret put INSTABOX_API_KEY
 printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | npx wrangler secret put CF_ACCOUNT_ID
 ```
 
-Endpoint: `https://renderkit-mcp.<your-subdomain>.workers.dev/mcp`.
+Endpoint: `https://renderkit-mcp.renderkit-mcp.workers.dev/mcp`.
 
 The deploy workflow does this automatically on pushes to `mcp-worker/**` when the secrets are set. Optional `MCP_TOKEN` secret enables bearer auth; without it the endpoint is public by design, so anyone with the URL can render.
 

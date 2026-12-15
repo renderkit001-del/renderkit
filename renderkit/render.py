@@ -161,18 +161,18 @@ def _resolve_music(source: str, audio_dir: Path) -> Path | None:
 
 
 def render_chunk(
-    bundle: Path,
+    bundle: Path | str,
     chunk_index: int,
-    out_path: Path,
+    out_path: Path | str,
     progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    return render_browser_chunk(bundle, chunk_index, out_path, progress=progress)
+    return render_browser_chunk(Path(bundle), chunk_index, Path(out_path), progress=progress)
 
 
 def join(
-    bundle: Path,
-    segments_dir: Path,
-    out_dir: Path,
+    bundle: Path | str,
+    segments_dir: Path | str,
+    out_dir: Path | str,
     *,
     release_tag: str = "",
     instabox: dict[str, Any] | None = None,
@@ -180,6 +180,9 @@ def join(
 ) -> dict[str, Any]:
     """Concat chunks, mux narration, extract poster, write report + gallery meta."""
     t0 = time.time()
+    bundle = Path(bundle)
+    segments_dir = Path(segments_dir)
+    out_dir = Path(out_dir)
     project = load_project(bundle / "project.json")
     meta = json.loads((bundle / "meta.json").read_text(encoding="utf-8"))
     chunks = json.loads((bundle / "chunks.json").read_text(encoding="utf-8"))["chunks"]

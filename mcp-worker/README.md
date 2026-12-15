@@ -3,7 +3,7 @@
 Public MCP endpoint for RenderKit, deployed on Cloudflare Workers with a Durable Object for MCP sessions.
 
 ```
-https://renderkit-mcp.<your-subdomain>.workers.dev/mcp
+https://renderkit-mcp.renderkit-mcp.workers.dev/mcp
 ```
 
 Any MCP client can connect with just the URL (optionally a bearer token):
@@ -12,7 +12,7 @@ Any MCP client can connect with just the URL (optionally a bearer token):
 {
   "mcpServers": {
     "renderkit": {
-      "url": "https://renderkit-mcp.<your-subdomain>.workers.dev/mcp",
+      "url": "https://renderkit-mcp.renderkit-mcp.workers.dev/mcp",
       "headers": { "Authorization": "Bearer <MCP_TOKEN>" }
     }
   }
