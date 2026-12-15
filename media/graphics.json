@@ -1,0 +1,36 @@
+{
+  "graphics": [
+    {
+      "id": "discipline-carousel",
+      "title": "Discipline Is a System",
+      "description": "A three-slide Instagram carousel about building a discipline system.",
+      "tags": [
+        "discipline",
+        "instagram",
+        "carousel"
+      ],
+      "kind": "instagram_carousel",
+      "kind_label": "Instagram carousel",
+      "width": 1080,
+      "height": 1350,
+      "orientation": "vertical",
+      "slides": [],
+      "slide_count": 0,
+      "preview": "media/graphics/discipline-carousel/preview.mp4",
+      "zip": "media/graphics/discipline-carousel/carousel.zip",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-discipline-carousel/carousel.zip",
+      "bytes": 1159714,
+      "created_at": "2026-12-15T18:35:04Z",
+      "render_ms": 3159,
+      "instabox": null
+    }
+  ],
+  "stats": {
+    "count": 1,
+    "carousels": 1,
+    "thumbnails": 0,
+    "banners": 0,
+    "logos": 0
+  },
+  "updated_at": "2026-12-15T18:35:46Z"
+}
