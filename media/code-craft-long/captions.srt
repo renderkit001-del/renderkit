@@ -1,9 +1,9 @@
 1
-00:00:00,150 --> 00:00:01,830
+00:00:00,150 --> 00:00:01,870
 Code is a promise you keep until
 
 2
-00:00:01,870 --> 00:00:02,670
+00:00:01,910 --> 00:00:02,670
 it becomes true.
 
 3
@@ -23,257 +23,301 @@ The compiler checks the shape, but only
 a human can check the meaning.
 
 7
-00:00:11,290 --> 00:00:12,710
+00:00:11,290 --> 00:00:12,730
 Write for the person who will inherit
 
 8
-00:00:12,750 --> 00:00:14,610
+00:00:12,770 --> 00:00:14,610
 this at 2 a.m.
 
 9
-00:00:15,267 --> 00:00:16,867
+00:00:15,267 --> 00:00:16,887
 Name things for the person who reads
 
 10
-00:00:16,907 --> 00:00:19,827
-them at 2A. M. A name is
+00:00:16,927 --> 00:00:17,947
+them at 2 a.
 
 11
-00:00:19,867 --> 00:00:20,687
-a small mercy.
+00:00:18,827 --> 00:00:20,707
+M. A name is a small mercy.
 
 12
-00:00:21,567 --> 00:00:24,107
-Avoid clever abbreviations. Avoid temporary
+00:00:21,547 --> 00:00:24,087
+Avoid clever abbreviations, avoid temporary
 
 13
-00:00:24,147 --> 00:00:24,847
-lies.
+00:00:24,127 --> 00:00:26,667
+lies, and let the vocabulary of the
 
 14
-00:00:25,327 --> 00:00:26,907
-And let the vocabulary of the domain
+00:00:26,707 --> 00:00:27,707
+domain do the work.
 
 15
-00:00:26,947 --> 00:00:27,707
-do the work.
-
-16
 00:00:28,687 --> 00:00:30,947
 Clear names are the cheapest documentation you
 
-17
+16
 00:00:30,987 --> 00:00:31,687
 will ever write.
 
-18
+17
 00:00:32,400 --> 00:00:33,860
 The best code is the code you
 
-19
+18
 00:00:33,900 --> 00:00:34,600
 did not write.
 
-20
-00:00:35,460 --> 00:00:36,340
+19
+00:00:35,460 --> 00:00:36,320
 Delete before you add.
 
-21
+20
 00:00:37,180 --> 00:00:38,960
 Every abstraction is a promise to maintain
 
-22
+21
 00:00:39,000 --> 00:00:39,700
 a distinction.
 
-23
-00:00:40,500 --> 00:00:42,400
+22
+00:00:40,540 --> 00:00:42,400
 If the distinction does not matter yet,
 
+23
+00:00:42,740 --> 00:00:43,540
+do not encode it.
+
 24
-00:00:42,740 --> 00:00:45,140
-do not encode it. Simplicity is not
+00:00:44,260 --> 00:00:46,300
+Simplicity is not a style. It is
 
 25
-00:00:45,180 --> 00:00:46,760
-a style. It is a way of
+00:00:46,340 --> 00:00:47,300
+a way of leaving room.
 
 26
-00:00:46,800 --> 00:00:47,500
-leaving room.
-
-27
 00:00:48,167 --> 00:00:49,167
 Tests are not proof.
 
-28
+27
 00:00:49,887 --> 00:00:50,747
 They are a way to be wrong
 
-29
+28
 00:00:50,787 --> 00:00:52,987
 in a smaller room. A test that
 
-30
-00:00:53,027 --> 00:00:55,187
+29
+00:00:53,027 --> 00:00:55,147
 fails teaches you where the boundary is.
 
-31
+30
 00:00:55,807 --> 00:00:57,567
 A test that passes only tells you
 
-32
+31
 00:00:57,607 --> 00:00:58,667
 that one path survived.
 
-33
+32
 00:00:59,647 --> 00:01:00,767
 Write the test that would have caught
 
-34
+33
 00:01:00,807 --> 00:01:02,247
 the bug you are afraid of.
 
-35
+34
 00:01:02,917 --> 00:01:04,217
 Refactoring is not decoration.
 
-36
+35
 00:01:05,237 --> 00:01:06,637
 It is paying down the interest on
 
-37
+36
 00:01:06,677 --> 00:01:07,377
 a shortcut.
 
-38
+37
 00:01:07,857 --> 00:01:09,157
 Do it while the code is still
 
-39
+38
 00:01:09,197 --> 00:01:10,717
 warm and the tests are green.
 
-40
+39
 00:01:11,597 --> 00:01:13,977
 Rename one thing, delete one branch, and
 
-41
+40
 00:01:14,017 --> 00:01:15,797
 make the next change easier than the
 
-42
+41
 00:01:15,837 --> 00:01:16,537
 last.
 
-43
+42
 00:01:16,950 --> 00:01:18,590
 Ship the loop, break the excuses,
 
-44
-00:01:19,570 --> 00:01:20,830
+43
+00:01:19,590 --> 00:01:20,850
 then make the next one better.
 
-45
+44
 00:01:21,630 --> 00:01:23,650
 A finished small thing teaches more than
 
-46
+45
 00:01:23,690 --> 00:01:26,330
 a perfect large plan. The craft is
 
-47
+46
 00:01:26,370 --> 00:01:28,130
 not in the code you show, it
 
-48
+47
 00:01:28,170 --> 00:01:29,650
 is in the promises you keep when
 
-49
+48
 00:01:29,690 --> 00:01:30,670
 nobody is watching.
 
+49
+00:01:31,550 --> 00:01:33,710
+The craft is a loop. Name, delete,
+
 50
-00:01:31,550 --> 00:01:32,390
-The craft is a loop.
+00:01:33,910 --> 00:01:35,490
+test, refactor, ship.
 
 51
-00:01:33,090 --> 00:01:35,490
-Name, delete, test, refactor, ship.
-
-52
 00:01:36,250 --> 00:01:37,230
 Then do it again with a little
 
-53
+52
 00:01:37,270 --> 00:01:37,970
 more care.
 
-54
-00:01:38,550 --> 00:01:40,430
+53
+00:01:38,510 --> 00:01:40,430
 There is no final draft, only a
 
-55
+54
 00:01:40,470 --> 00:01:41,350
 next promise kept.
 
-56
-00:01:42,090 --> 00:01:43,370
+55
+00:01:42,070 --> 00:01:43,370
 Write the next line so the person
 
-57
+56
 00:01:43,410 --> 00:01:45,050
 who inherits it can keep going.
 
-58
+57
 00:01:45,850 --> 00:01:47,530
 The next line is a promise, not
 
-59
+58
 00:01:47,570 --> 00:01:49,250
 a masterpiece, not a legacy.
 
-60
+59
 00:01:50,030 --> 00:01:51,590
 Just one more honest step in a
 
-61
+60
 00:01:51,630 --> 00:01:53,850
 direction you chose. Keep it small enough
 
-62
+61
 00:01:53,890 --> 00:01:54,590
 to finish.
 
-63
+62
 00:01:55,210 --> 00:01:57,050
 Clear enough to read, and useful enough
 
-64
+63
 00:01:57,090 --> 00:01:59,150
 to justify the next one. The craft
 
-65
+64
 00:01:59,190 --> 00:02:01,030
 is not the code you show. It
 
-66
+65
 00:02:01,070 --> 00:02:02,590
 is the code you keep. Write the
 
-67
+66
 00:02:02,630 --> 00:02:04,890
 next line, run it, learn from it,
 
-68
+67
 00:02:05,050 --> 00:02:06,610
 and then write the one after that.
 
-69
-00:02:06,910 --> 00:02:08,670
+68
+00:02:06,930 --> 00:02:08,670
 That loop repeated with care is the
 
-70
+69
 00:02:08,710 --> 00:02:09,410
 whole career.
+
+70
+00:02:10,017 --> 00:02:11,497
+One more pass. Read it like a
+
+71
+00:02:11,537 --> 00:02:12,237
+stranger.
+
+72
+00:02:12,677 --> 00:02:13,757
+Then read it like the person who
+
+73
+00:02:13,797 --> 00:02:15,577
+will fix it at 2 a. M.
+
+74
+00:02:15,877 --> 00:02:17,837
+Ask what can be removed. What can
+
+75
+00:02:17,877 --> 00:02:19,477
+be named better. And what will still
+
+76
+00:02:19,517 --> 00:02:21,897
+make sense when the requirements change. A
+
+77
+00:02:21,937 --> 00:02:23,837
+good review is not a gate. It
+
+78
+00:02:23,877 --> 00:02:25,877
+is a conversation with the future. Leave
+
+79
+00:02:25,917 --> 00:02:27,297
+the code a little clearer than you
+
+80
+00:02:27,337 --> 00:02:29,237
+found it. And the next person a
+
+81
+00:02:29,277 --> 00:02:29,977
+little freer.
