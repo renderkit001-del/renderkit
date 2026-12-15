@@ -109,6 +109,7 @@ Reference with `{{asset:name}}`, e.g. `<script src="{{asset:gsap.min.js}}">` or 
 | `css` | string | default style | Full control; `.rk-active` marks the current word. |
 | `language` | string | `null` | Whisper language hint. |
 | `model` | string | `null` | Whisper model override (e.g. `small.en`). |
+| `js` | string | `""` | Optional caption JS. Define `window.__rkCaptionHook(markup, activeWordIndex)` for custom caption motion. |
 
 ## Render settings
 

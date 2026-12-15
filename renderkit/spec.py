@@ -99,6 +99,7 @@ class Captions(StrictModel):
     css: str = Field(default=DEFAULT_CAPTION_CSS, description="Caption CSS (full control)")
     language: str | None = Field(default=None, description="Whisper language hint, e.g. en, es, hi")
     model: str | None = Field(default=None, description="Whisper model override, e.g. small.en")
+    js: str = Field(default="", description="Optional caption JS. Define window.__rkCaptionHook(markup, activeWord) for custom caption motion.")
 
 
 class Voice(StrictModel):

@@ -99,14 +99,18 @@ CLOCK_JS = r"""
     pauseCssAnimations(t);
     return RK.t;
   };
+  window.__rkCaptionMarkup = '';
   window.__rkSetCaption = (markup) => {
+    window.__rkCaptionMarkup = markup || '';
     const el = document.getElementById('rk-caption-layer');
-    if (el) el.innerHTML = markup || '';
+    if (el) el.innerHTML = window.__rkCaptionMarkup;
   };
   window.__rkSetActiveWord = (idx) => {
     const el = document.getElementById('rk-caption-layer');
-    if (!el) return;
-    el.querySelectorAll('.rk-w').forEach((w, i) => w.classList.toggle('rk-active', i === idx));
+    if (el) el.querySelectorAll('.rk-w').forEach((w, i) => w.classList.toggle('rk-active', i === idx));
+    if (typeof window.__rkCaptionHook === 'function') {
+      try { window.__rkCaptionHook(window.__rkCaptionMarkup, idx); } catch (e) { console.error(e); }
+    }
   };
   window.rk = {
     t: 0, frame: 0, fps: RK.fps, duration: RK.duration,
@@ -146,6 +150,7 @@ STAGE_HTML = """<!doctype html>
 <div id="rk-scene">{scene_html}</div>
 <div id="rk-caption-layer"></div>
 <script src="stages/{sid}/scene.js"></script>
+<script src="stages/{sid}/caption.js"></script>
 <script src="stages/{sid}/boot.js"></script>
 </body>
 </html>
@@ -199,6 +204,7 @@ def build_stage(
     scene_js = apply_tokens(scene.js, project, scene, manifest, asset_manifest)
 
     (stage_dir / "scene.js").write_text(scene_js, encoding="utf-8")
+    (stage_dir / "caption.js").write_text(project.captions.js, encoding="utf-8")
     (stage_dir / "boot.js").write_text(BOOT_JS, encoding="utf-8")
     html_doc = STAGE_HTML.format(
         title=html.escape(project.title),
