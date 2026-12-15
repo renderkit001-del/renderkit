@@ -12,9 +12,9 @@
   "width": 1080,
   "height": 1920,
   "fps": 60.0,
-  "frames": 4739,
-  "duration": 78.983,
-  "scene_count": 6,
+  "frames": 6551,
+  "duration": 109.183,
+  "scene_count": 8,
   "scenes": [
     {
       "id": "asset",
@@ -51,6 +51,18 @@
       "duration": 12.383,
       "frames": 743,
       "voice": "kokoro"
+    },
+    {
+      "id": "epilogue",
+      "duration": 12.4,
+      "frames": 744,
+      "voice": "kokoro"
+    },
+    {
+      "id": "next-door",
+      "duration": 17.8,
+      "frames": 1068,
+      "voice": "kokoro"
     }
   ],
   "voice": "bf_emma",
@@ -58,7 +70,7 @@
   "model": "auto",
   "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 48,
+  "caption_cues": 64,
   "caption_modes": {
     "asset": {
       "mode": "whisper",
@@ -83,10 +95,18 @@
     "close": {
       "mode": "whisper",
       "cues": 7
+    },
+    "epilogue": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "next-door": {
+      "mode": "whisper",
+      "cues": 9
     }
   },
   "placeholders": 0,
-  "chunks": 6,
+  "chunks": 8,
   "chunk_plan": [
     {
       "index": 0,
@@ -135,21 +155,37 @@
       ],
       "frames": 743,
       "duration": 12.38
+    },
+    {
+      "index": 6,
+      "scenes": [
+        "epilogue"
+      ],
+      "frames": 744,
+      "duration": 12.4
+    },
+    {
+      "index": 7,
+      "scenes": [
+        "next-door"
+      ],
+      "frames": 1068,
+      "duration": 17.8
     }
   ],
   "music": false,
   "sfx_count": 5,
-  "created_at": "2026-12-15T20:03:25Z",
-  "started_at": "2026-12-15T20:03:25Z",
-  "prepare_ms": 31655,
-  "bytes": 5091770,
-  "render_ms": 151216,
-  "total_ms": 151216,
-  "sha256": "8cf360be90993665e75daf26bae2b2d480ba8f0fb73981040eec9dc24ec81dda",
+  "created_at": "2026-12-15T20:46:22Z",
+  "started_at": "2026-12-15T20:46:22Z",
+  "prepare_ms": 65699,
+  "bytes": 6910552,
+  "render_ms": 169068,
+  "total_ms": 169068,
+  "sha256": "16b6f51255c82b156b32f61eefcdf7cb918019c743091a6463cfab2a8bbd5180",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T20:05:56Z",
-  "join_ms": 2245,
+  "rendered_at": "2026-12-15T20:49:11Z",
+  "join_ms": 3312,
   "fits_pages": true
 }
