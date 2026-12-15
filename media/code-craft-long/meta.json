@@ -12,9 +12,9 @@
   "width": 1920,
   "height": 1080,
   "fps": 60.0,
-  "frames": 7792,
-  "duration": 129.867,
-  "scene_count": 8,
+  "frames": 9026,
+  "duration": 150.433,
+  "scene_count": 9,
   "scenes": [
     {
       "id": "promise",
@@ -63,6 +63,12 @@
       "duration": 24.167,
       "frames": 1450,
       "voice": "kokoro"
+    },
+    {
+      "id": "review",
+      "duration": 20.567,
+      "frames": 1234,
+      "voice": "kokoro"
     }
   ],
   "voice": "af_bella",
@@ -70,7 +76,7 @@
   "model": "auto",
   "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 70,
+  "caption_cues": 81,
   "caption_modes": {
     "promise": {
       "mode": "whisper",
@@ -78,7 +84,7 @@
     },
     "names": {
       "mode": "whisper",
-      "cues": 9
+      "cues": 8
     },
     "delete": {
       "mode": "whisper",
@@ -103,6 +109,10 @@
     "next-line": {
       "mode": "whisper",
       "cues": 13
+    },
+    "review": {
+      "mode": "whisper",
+      "cues": 12
     }
   },
   "placeholders": 0,
@@ -143,21 +153,14 @@
     {
       "index": 4,
       "scenes": [
-        "refactor"
+        "refactor",
+        "ship"
       ],
-      "frames": 842,
-      "duration": 14.03
+      "frames": 1718,
+      "duration": 28.63
     },
     {
       "index": 5,
-      "scenes": [
-        "ship"
-      ],
-      "frames": 876,
-      "duration": 14.6
-    },
-    {
-      "index": 6,
       "scenes": [
         "epilogue"
       ],
@@ -165,27 +168,35 @@
       "duration": 14.3
     },
     {
-      "index": 7,
+      "index": 6,
       "scenes": [
         "next-line"
       ],
       "frames": 1450,
       "duration": 24.17
+    },
+    {
+      "index": 7,
+      "scenes": [
+        "review"
+      ],
+      "frames": 1234,
+      "duration": 20.57
     }
   ],
   "music": false,
   "sfx_count": 5,
-  "created_at": "2026-12-15T20:37:37Z",
-  "started_at": "2026-12-15T20:37:37Z",
-  "prepare_ms": 93268,
-  "bytes": 7059412,
-  "render_ms": 212212,
-  "total_ms": 212212,
-  "sha256": "87ca92dbc165a240a6d1c284055d137bc6589aef05d476b7e21819fd581d202c",
+  "created_at": "2026-12-15T20:56:11Z",
+  "started_at": "2026-12-15T20:56:11Z",
+  "prepare_ms": 68324,
+  "bytes": 8147234,
+  "render_ms": 190453,
+  "total_ms": 190453,
+  "sha256": "8f02b885920e752518d0bef27de1eb128f9f9fd3d73702f5bdc39a2c09c26ea7",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T20:41:09Z",
-  "join_ms": 3158,
+  "rendered_at": "2026-12-15T20:59:21Z",
+  "join_ms": 4785,
   "fits_pages": true
 }
