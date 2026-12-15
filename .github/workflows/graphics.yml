@@ -131,6 +131,7 @@ jobs:
             out/slides/*
             out/preview.mp4
             out/graphic.json
+            out/carousel.zip
           fail_on_unmatched_files: false
 
       - name: Publish to gallery
