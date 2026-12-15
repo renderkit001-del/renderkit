@@ -173,3 +173,109 @@ def stats(index: dict[str, Any]) -> dict[str, Any]:
         "vertical": sum(1 for v in videos if v.get("orientation") == "vertical"),
         "horizontal": sum(1 for v in videos if v.get("orientation") == "horizontal"),
     }
+
+
+def publish_entry_to_github(
+    repo: str,
+    token: str,
+    meta: dict[str, Any],
+    media_dir: Path,
+    release_url: str,
+    instabox: dict[str, Any] | None = None,
+    *,
+    ui_dir: Path | None = None,
+    max_video_mb: float = MAX_VIDEO_MB,
+) -> dict[str, Any]:
+    """Publish a rendered video straight to the gh-pages branch through the GitHub API.
+
+    No git checkout, no force push: every file is a Contents API PUT and the
+    index update is a read-merge-write with retries, so concurrent renders merge
+    instead of overwriting each other.
+    """
+    import base64
+
+    from . import github as g
+
+    media_dir = Path(media_dir)
+    g.ensure_branch(repo, "gh-pages", token)
+
+    def get(path: str):
+        return g._request("GET", f"/repos/{repo}/contents/{path}?ref=gh-pages", token=token, ok_statuses=(200, 404))
+
+    def put(path: str, data: bytes, message: str) -> None:
+        body: dict[str, Any] = {"message": message, "content": base64.b64encode(data).decode(), "branch": "gh-pages"}
+        for attempt in range(6):
+            existing = get(path)
+            if existing.status_code == 200:
+                body["sha"] = existing.json()["sha"]
+            try:
+                g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
+                return
+            except g.GitHubError as e:
+                if e.status == 409 and attempt < 5:
+                    continue
+                raise
+
+    if ui_dir:
+        for name in ("index.html", "style.css", "app.js", "favicon.svg"):
+            src = Path(ui_dir) / name
+            if src.exists():
+                put(name, src.read_bytes(), f"gallery: update {name}")
+
+    media_prefix = f"media/{meta['id']}"
+    video_path = media_dir / "video.mp4"
+    video_url = release_url
+    if video_path.exists() and video_path.stat().st_size <= max_video_mb * 1e6:
+        put(f"{media_prefix}/video.mp4", video_path.read_bytes(), f"gallery: video {meta['id']}")
+        video_url = f"{media_prefix}/video.mp4"
+    for name, filename in (("poster.jpg", "poster.jpg"), ("captions.vtt", "captions.vtt"), ("captions.srt", "captions.srt")):
+        src = media_dir / filename
+        if src.exists():
+            put(f"{media_prefix}/{filename}", src.read_bytes(), f"gallery: {filename} {meta['id']}")
+    meta_src = media_dir / "meta.json"
+    if meta_src.exists():
+        put(f"{media_prefix}/meta.json", meta_src.read_bytes(), f"gallery: meta {meta['id']}")
+
+    entry = entry_from_meta(
+        meta,
+        poster=f"{media_prefix}/poster.jpg",
+        video_url=video_url,
+        captions_url=f"{media_prefix}/captions.vtt",
+        srt_url=f"{media_prefix}/captions.srt",
+        download_url=release_url or video_url,
+        instabox=instabox,
+    )
+    last_error: Exception | None = None
+    for attempt in range(6):
+        existing = get("media/index.json")
+        if existing.status_code == 200:
+            info = existing.json()
+            import json as _json
+
+            index = _json.loads(base64.b64decode(info["content"]).decode("utf-8"))
+            sha = info["sha"]
+        else:
+            index = {"videos": [], "stats": {}}
+            sha = None
+        index["videos"] = [v for v in index.get("videos", []) if v.get("id") != entry["id"]]
+        index["videos"].append(entry)
+        videos = sorted(index["videos"], key=lambda v: v.get("created_at", ""), reverse=True)
+        index["videos"] = videos
+        index["stats"] = {"count": len(videos), "total_seconds": round(sum(float(v.get("duration") or 0) for v in videos), 2)}
+        index["updated_at"] = now_iso()
+        body: dict[str, Any] = {
+            "message": f"gallery: {meta['id']}",
+            "content": base64.b64encode(json.dumps(index, ensure_ascii=False, indent=2).encode("utf-8")).decode(),
+            "branch": "gh-pages",
+        }
+        if sha:
+            body["sha"] = sha
+        try:
+            g._request("PUT", f"/repos/{repo}/contents/media/index.json", token=token, json_body=body)
+            return {"ok": True, "entry": entry, "count": len(videos)}
+        except g.GitHubError as e:
+            last_error = e
+            if e.status == 409 and attempt < 5:
+                continue
+            raise
+    raise RuntimeError(f"could not update gallery index: {last_error}")

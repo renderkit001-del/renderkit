@@ -276,41 +276,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config --global user.name "renderkit-bot"
-          git config --global user.email "renderkit-bot@users.noreply.github.com"
-          try_publish() (
-            set -e
-            cd "$GITHUB_WORKSPACE"
-            rm -rf pages
-            git worktree prune
-            if git fetch origin gh-pages:refs/remotes/origin/gh-pages --depth=1 2>/dev/null; then
-              git worktree add --detach pages origin/gh-pages
-            else
-              mkdir -p pages
-              git -C pages init -b gh-pages
-              git -C pages remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
-              git -C pages config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-            fi
-            rm -f pages/.gitignore
-            renderkit gallery-init --pages pages --gallery-src gallery
-            if [ -f instabox.json ]; then IB=instabox.json; else IB=""; fi
-            renderkit gallery-add --pages pages --meta out/meta.json --dir out \
-              --release-url "https://github.com/${{ github.repository }}/releases/download/render-${{ needs.prepare.outputs.render_id }}/video.mp4" \
-              --instabox "$IB"
-            cd pages
-            git add -A
-            git commit -m "gallery: ${{ needs.prepare.outputs.render_id }}" || echo "no changes"
-            git push origin HEAD:gh-pages
-          )
-          published=0
-          for attempt in 1 2 3 4 5; do
-            if try_publish; then published=1; break; fi
-            echo "gallery publish attempt $attempt failed (likely a concurrent render); retrying"
-            git worktree remove --force pages 2>/dev/null || true
-            rm -rf pages
-            sleep 15
-          done
-          [ "$published" = "1" ]
+          if [ -f instabox.json ]; then IB=instabox.json; else IB=""; fi
+          renderkit gallery-publish --meta out/meta.json --dir out \
+            --release-url "https://github.com/${{ github.repository }}/releases/download/render-${{ needs.prepare.outputs.render_id }}/video.mp4" \
+            --instabox "$IB" --gallery-src gallery
 
       - name: Summary
         run: |

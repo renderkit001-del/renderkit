@@ -188,6 +188,25 @@ def _cmd_gallery_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_gallery_publish(args: argparse.Namespace) -> int:
+    from .gallery import publish_entry_to_github
+    from .github import _token, repo_from_env
+
+    meta = json.loads(Path(args.meta).read_text(encoding="utf-8"))
+    instabox = _read_optional_json(args.instabox)
+    entry = publish_entry_to_github(
+        args.repo or repo_from_env(),
+        args.token or _token(),
+        meta,
+        Path(args.dir),
+        args.release_url,
+        instabox,
+        ui_dir=Path(args.gallery_src),
+    )
+    print(json.dumps({"ok": True, **entry}, indent=2))
+    return 0
+
+
 def _cmd_gallery_init(args: argparse.Namespace) -> int:
     from .gallery import init_pages
 
@@ -288,6 +307,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--release-url", default="")
     p.add_argument("--instabox", default="")
     p.set_defaults(func=_cmd_gallery_add)
+
+    p = sub.add_parser("gallery-publish", help="publish a rendered video to gh-pages via the GitHub API")
+    p.add_argument("--meta", required=True)
+    p.add_argument("--dir", required=True)
+    p.add_argument("--release-url", required=True)
+    p.add_argument("--instabox", default="")
+    p.add_argument("--gallery-src", default="gallery")
+    p.add_argument("--repo", default="")
+    p.add_argument("--token", default="")
+    p.set_defaults(func=_cmd_gallery_publish)
 
     p = sub.add_parser("gallery-init", help="initialize a Pages gallery")
     p.add_argument("--pages", required=True)
