@@ -1,0 +1,33 @@
+{
+  "id": "focus-single",
+  "title": "Deep Work Is a Door",
+  "description": "1080x1350 Instagram single post.",
+  "tags": [
+    "focus",
+    "instagram",
+    "single"
+  ],
+  "kind": "instagram_single",
+  "kind_label": "Instagram post",
+  "width": 1080,
+  "height": 1350,
+  "orientation": "vertical",
+  "transparent": false,
+  "slides": [
+    {
+      "id": "single",
+      "file": "01-single.png",
+      "path": "out/slides/01-single.png",
+      "bytes": 442274,
+      "width": 1080,
+      "height": 1350
+    }
+  ],
+  "slide_count": 1,
+  "preview": "preview.mp4",
+  "preview_duration": 2.0,
+  "zip": null,
+  "bytes": 442274,
+  "created_at": "2026-12-15T18:35:33Z",
+  "render_ms": 1819
+}
