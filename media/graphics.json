@@ -1,6 +1,38 @@
 {
   "graphics": [
     {
+      "id": "mcp-graphic-proof",
+      "title": "Rendered from MCP",
+      "description": "Graphic pack proof.",
+      "tags": [
+        "mcp",
+        "proof"
+      ],
+      "kind": "youtube_thumbnail",
+      "kind_label": "YouTube thumbnail",
+      "width": 1280,
+      "height": 720,
+      "orientation": "horizontal",
+      "slides": [
+        {
+          "id": "one",
+          "file": "01-one.png",
+          "url": "media/graphics/mcp-graphic-proof/01-one.png",
+          "bytes": 273911,
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "slide_count": 1,
+      "preview": "media/graphics/mcp-graphic-proof/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-mcp-graphic-proof/preview.mp4",
+      "bytes": 273911,
+      "created_at": "2026-12-15T19:13:43Z",
+      "render_ms": 1947,
+      "instabox": null
+    },
+    {
       "id": "renderkit-logo",
       "title": "RenderKit Logo",
       "description": "Transparent 1080x1080 logo lockup for profile or single post.",
@@ -182,11 +214,11 @@
     }
   ],
   "stats": {
-    "count": 5,
+    "count": 6,
     "carousels": 1,
-    "thumbnails": 1,
+    "thumbnails": 2,
     "banners": 1,
     "logos": 1
   },
-  "updated_at": "2026-12-15T18:40:57Z"
+  "updated_at": "2026-12-15T19:13:54Z"
 }
