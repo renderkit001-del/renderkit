@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T17:04:19Z",
+  "updated_at": "2026-12-15T17:05:36Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -34,6 +34,37 @@
       "release_tag": ""
     },
     {
+      "id": "deep-work-in-60-seconds",
+      "title": "Deep Work in 60 Seconds",
+      "description": "A vertical field guide to attention, doors and the first noisy hour.",
+      "tags": [
+        "focus",
+        "deep-work",
+        "vertical",
+        "60fps"
+      ],
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "duration": 13.27,
+      "duration_label": "0:13",
+      "created_at": "2026-12-15T16:56:58Z",
+      "scene_count": 4,
+      "voice": "bf_emma",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 2110390,
+      "sha256": "a7c0ea266aa095d449595c996de7d8da91c103d8819d17b34ae98e6fc8cbc319",
+      "poster": "media/deep-work-in-60-seconds/poster.jpg",
+      "video_url": "media/deep-work-in-60-seconds/video.mp4",
+      "captions_url": "media/deep-work-in-60-seconds/captions.vtt",
+      "srt_url": "media/deep-work-in-60-seconds/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-deep-work-in-60-seconds/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "how-to-build-discipline",
       "title": "How to Build Discipline",
       "description": "A cinematic field note on building a system for the days motivation disappears.",
@@ -61,37 +92,6 @@
       "captions_url": "media/how-to-build-discipline/captions.vtt",
       "srt_url": "media/how-to-build-discipline/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-to-build-discipline/video.mp4",
-      "instabox": null,
-      "release_tag": ""
-    },
-    {
-      "id": "deep-work-in-60-seconds",
-      "title": "Deep Work in 60 Seconds",
-      "description": "A vertical field guide to attention, doors and the first noisy hour.",
-      "tags": [
-        "focus",
-        "deep-work",
-        "vertical",
-        "60fps"
-      ],
-      "orientation": "vertical",
-      "width": 1080,
-      "height": 1920,
-      "fps": 60,
-      "duration": 13.27,
-      "duration_label": "0:13",
-      "created_at": "2026-12-15T16:29:46Z",
-      "scene_count": 4,
-      "voice": "bf_emma",
-      "model": "auto",
-      "render_ms": 0,
-      "bytes": 1154346,
-      "sha256": "1e821bfd4a8b1927a52173d9bec3728f1910a2ddb359f957c03c438299fd2cc8",
-      "poster": "media/deep-work-in-60-seconds/poster.jpg",
-      "video_url": "media/deep-work-in-60-seconds/video.mp4",
-      "captions_url": "media/deep-work-in-60-seconds/captions.vtt",
-      "srt_url": "media/deep-work-in-60-seconds/captions.srt",
-      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-deep-work-in-60-seconds/video.mp4",
       "instabox": null,
       "release_tag": ""
     },
