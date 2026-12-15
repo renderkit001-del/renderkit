@@ -2,6 +2,37 @@
   "page": 1,
   "videos": [
     {
+      "id": "discipline-system-long",
+      "title": "The Discipline System",
+      "description": "A two-minute field guide to building a discipline system that survives the days you do not feel like it.",
+      "tags": [
+        "discipline",
+        "habits",
+        "mindset",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 139.73,
+      "duration_label": "2:20",
+      "created_at": "2026-12-15T20:04:41Z",
+      "scene_count": 10,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 216848,
+      "bytes": 7861413,
+      "sha256": "00d8e31fe0d4916c260bb75049fd74358c702857a7001f0afe59ecfd2917a851",
+      "poster": "media/discipline-system-long/poster.jpg",
+      "video_url": "media/discipline-system-long/video.mp4",
+      "captions_url": "media/discipline-system-long/captions.vtt",
+      "srt_url": "media/discipline-system-long/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-discipline-system-long/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "deep-work-long",
       "title": "Deep Work: The Door",
       "description": "A two-minute vertical field guide to attention, doors and the first noisy hour.",
