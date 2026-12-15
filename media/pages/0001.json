@@ -2,6 +2,37 @@
   "page": 1,
   "videos": [
     {
+      "id": "code-craft-long",
+      "title": "The Craft of Code",
+      "description": "A two-minute visual essay on naming, deleting, testing and shipping code that another human can read.",
+      "tags": [
+        "code",
+        "programming",
+        "craft",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 29.17,
+      "duration_label": "0:29",
+      "created_at": "2026-12-15T19:52:18Z",
+      "scene_count": 6,
+      "voice": "af_bella",
+      "model": "auto",
+      "render_ms": 162997,
+      "bytes": 2259169,
+      "sha256": "53be64d551d8d23a83953bf57ba51bfa67d08016a9d2ea1929a0ae7275c8efe9",
+      "poster": "media/code-craft-long/poster.jpg",
+      "video_url": "media/code-craft-long/video.mp4",
+      "captions_url": "media/code-craft-long/captions.vtt",
+      "srt_url": "media/code-craft-long/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-code-craft-long/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "sound-design-demo",
       "title": "Sound Design, in Code",
       "description": "A short demonstration of RenderKit SFX: procedural whooshes, impacts and risers mixed under Kokoro narration.",
