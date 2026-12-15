@@ -1,0 +1,155 @@
+{
+  "id": "deep-work-long",
+  "title": "Deep Work: The Door",
+  "description": "A two-minute vertical field guide to attention, doors and the first noisy hour.",
+  "tags": [
+    "focus",
+    "deep-work",
+    "vertical",
+    "60fps"
+  ],
+  "orientation": "vertical",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60.0,
+  "frames": 4739,
+  "duration": 78.983,
+  "scene_count": 6,
+  "scenes": [
+    {
+      "id": "asset",
+      "duration": 14.05,
+      "frames": 843,
+      "voice": "kokoro"
+    },
+    {
+      "id": "door",
+      "duration": 13.6,
+      "frames": 816,
+      "voice": "kokoro"
+    },
+    {
+      "id": "hour",
+      "duration": 12.917,
+      "frames": 775,
+      "voice": "kokoro"
+    },
+    {
+      "id": "noise",
+      "duration": 14.267,
+      "frames": 856,
+      "voice": "kokoro"
+    },
+    {
+      "id": "return",
+      "duration": 11.767,
+      "frames": 706,
+      "voice": "kokoro"
+    },
+    {
+      "id": "close",
+      "duration": 12.383,
+      "frames": 743,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "bf_emma",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 48,
+  "caption_modes": {
+    "asset": {
+      "mode": "whisper",
+      "cues": 9
+    },
+    "door": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "hour": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "noise": {
+      "mode": "whisper",
+      "cues": 9
+    },
+    "return": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "close": {
+      "mode": "whisper",
+      "cues": 7
+    }
+  },
+  "placeholders": 0,
+  "chunks": 6,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "asset"
+      ],
+      "frames": 843,
+      "duration": 14.05
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "door"
+      ],
+      "frames": 816,
+      "duration": 13.6
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "hour"
+      ],
+      "frames": 775,
+      "duration": 12.92
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "noise"
+      ],
+      "frames": 856,
+      "duration": 14.27
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "return"
+      ],
+      "frames": 706,
+      "duration": 11.77
+    },
+    {
+      "index": 5,
+      "scenes": [
+        "close"
+      ],
+      "frames": 743,
+      "duration": 12.38
+    }
+  ],
+  "music": false,
+  "sfx_count": 5,
+  "created_at": "2026-12-15T20:03:25Z",
+  "started_at": "2026-12-15T20:03:25Z",
+  "prepare_ms": 31655,
+  "bytes": 5091770,
+  "render_ms": 151216,
+  "total_ms": 151216,
+  "sha256": "8cf360be90993665e75daf26bae2b2d480ba8f0fb73981040eec9dc24ec81dda",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T20:05:56Z",
+  "join_ms": 2245,
+  "fits_pages": true
+}
