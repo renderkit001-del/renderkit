@@ -1,0 +1,113 @@
+{
+  "id": "neon-night-long",
+  "title": "Neon District: Night Stories",
+  "description": "A two-minute noir about the hour when the city stops pretending. Rain, windows, trains, and the people still awake.",
+  "tags": [
+    "story",
+    "cinematic",
+    "night",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 7,
+    "max_chars": 48,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;padding:.28em .7em;border-radius:.16em;background:rgba(4,8,14,.62);color:#fff;font:600 44px/1.32 system-ui;text-align:center}\n.rk-caption .rk-w{white-space:pre}.rk-caption .rk-active{color:#fbbf24}"
+  },
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.6,
+      "volume": 0.55
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 18.0,
+      "duration": 1.3,
+      "volume": 0.65
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 38.0,
+      "duration": 1.4,
+      "volume": 0.5
+    },
+    {
+      "name": "boom",
+      "prompt": "wide cinematic boom",
+      "start": 56.0,
+      "duration": 1.4,
+      "volume": 0.65
+    },
+    {
+      "name": "close",
+      "prompt": "soft closing whoosh",
+      "start": 78.0,
+      "duration": 1.6,
+      "volume": 0.45
+    }
+  ],
+  "render": {
+    "screenshot_format": "jpeg",
+    "jpeg_quality": 92,
+    "encoder_preset": "veryfast",
+    "crf": 21,
+    "maxrate_mbps": 5,
+    "max_chunk_seconds": 20,
+    "max_chunks": 16
+  },
+  "scenes": [
+    {
+      "id": "two",
+      "narration": "At two in the morning, the city finally stops pretending. The signs get honest.",
+      "html": "<div class=\"s\"><div class=\"k\">NEON DISTRICT</div><div class=\"clock\">02:12<span>:</span>44</div><div class=\"grid\"></div><div class=\"sub\">the hour the masks come off</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#160b12,#05070c 70%);color:#fff;font-family:system-ui;overflow:hidden}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 18px/1.4 system-ui;letter-spacing:.3em}.clock{position:absolute;left:8%;top:31%;font:800 190px/.9 ui-monospace;color:#fff;text-shadow:0 0 60px rgba(244,63,94,.35)}.clock span{color:#f43f5e;animation:blink 1.2s steps(2,end) infinite}.grid{position:absolute;right:-10%;top:-10%;width:60%;height:120%;background:repeating-linear-gradient(0deg,rgba(251,113,133,.06) 0 1px,transparent 1px 40px);transform:rotate(-8deg)}.sub{position:absolute;left:8%;bottom:11%;font:italic 400 27px/1.4 Georgia;color:#94a3b8}@keyframes blink{50%{opacity:0}}",
+      "js": ""
+    },
+    {
+      "id": "rain",
+      "narration": "Rain rewrites every sign until the whole street becomes a confession.",
+      "html": "<div class=\"s\"><div class=\"k\">02 · THE RAIN</div><div class=\"rain\" id=\"rain\"></div><div class=\"quote\" id=\"q\"></div><div class=\"f\">NEON DISTRICT · 02:19</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#0b0b14,#05070c);color:#fff;font-family:system-ui;overflow:hidden}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.rain{position:absolute;inset:0}.rain i{position:absolute;top:-10%;width:2px;height:18%;background:linear-gradient(180deg,transparent,rgba(103,232,249,.5));animation:fall 1.2s linear infinite}.quote{position:absolute;left:10%;right:10%;top:38%;font:italic 500 62px/1.3 Georgia;text-shadow:0 6px 30px rgba(0,0,0,.7)}.f{position:absolute;left:10%;bottom:10%;color:#475569;font:600 14px/1.4 ui-monospace;letter-spacing:.25em}@keyframes fall{to{transform:translateY(120vh)}}",
+      "js": "const r=document.getElementById('rain');for(let i=0;i<40;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.animationDelay=(Math.random()*1.2)+'s';r.appendChild(d)}const q=document.getElementById('q'),t='the rain rewrites every sign until the street becomes a confession';requestAnimationFrame(function l(){q.textContent=t.slice(0,Math.min(t.length,Math.floor(rk.t*28)));requestAnimationFrame(l)});"
+    },
+    {
+      "id": "window",
+      "narration": "One window stays lit. Someone is building something the daylight will never understand.",
+      "html": "<div class=\"s\"><div class=\"k\">03 · THE WINDOW</div><div class=\"win\"><i></i></div><div class=\"lines\"><span>ONE</span><span>WINDOW</span><span>LIT</span></div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(90deg,#0b0b14,#05070c);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.win{position:absolute;right:12%;top:20%;width:560px;height:560px;border:4px solid #1e293b;background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(9,9,12,.9));position:relative}.win i{position:absolute;left:0;top:0;width:100%;height:100%;box-shadow:inset 0 0 120px rgba(251,191,36,.35);animation:flicker 4s steps(2,end) infinite}.lines{position:absolute;left:8%;top:32%;display:flex;flex-direction:column;gap:8px}.lines span{font:800 100px/.95 system-ui;letter-spacing:-.03em;opacity:0;transform:translateX(-40px);animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}.lines span:nth-child(2){animation-delay:.18s;color:#fbbf24}.lines span:nth-child(3){animation-delay:.36s}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.2em}@keyframes rise{to{opacity:1;transform:none}}@keyframes flicker{50%{opacity:.85}}",
+      "js": ""
+    },
+    {
+      "id": "train",
+      "narration": "A train passes like a sentence you cannot finish. The platform remembers the wind.",
+      "html": "<div class=\"s\"><div class=\"k\">04 · THE TRAIN</div><div class=\"tracks\"></div><div class=\"train\"><i></i><i></i><i></i></div><div class=\"quote\">“the city confesses only to the awake.”</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#0b0b14,#05070c);color:#fff;font-family:system-ui;overflow:hidden}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.tracks{position:absolute;left:0;right:0;bottom:26%;height:2px;background:linear-gradient(90deg,transparent,#f43f5e,transparent)}.train{position:absolute;left:-40%;top:34%;width:180%;display:flex;gap:18px;animation:pass 2.6s linear infinite}.train i{flex:1;height:150px;border-radius:10px;background:linear-gradient(90deg,#1e1b4b,#0e7490);border:1px solid #22d3ee;opacity:.9}.quote{position:absolute;left:8%;bottom:13%;font:italic 500 32px/1.4 Georgia;color:#e2e8f0}@keyframes pass{to{transform:translateX(40%)}}",
+      "js": ""
+    },
+    {
+      "id": "dawn",
+      "narration": "Then the rain stops, the signs go dark, and the city puts its mask back on.",
+      "html": "<div class=\"s\"><div class=\"k\">05 · DAWN</div><div class=\"sun\"></div><h1>THE CITY<br>PUTS ITS MASK<br><span>BACK ON</span></h1><div class=\"f\">NEON DISTRICT · A RENDERKIT SHORT</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#1a1020,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.sun{position:absolute;right:12%;top:18%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#fbbf24,#f43f5e 50%,transparent 70%);filter:blur(4px);opacity:.75}h1{position:absolute;left:8%;top:30%;margin:0;font:800 100px/1.02 system-ui;letter-spacing:-.03em}h1 span{color:#fbbf24}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.22em}",
+      "js": ""
+    }
+  ]
+}
