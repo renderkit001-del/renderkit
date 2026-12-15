@@ -1,0 +1,155 @@
+{
+  "id": "ai-agent-long",
+  "title": "How an AI Agent Thinks",
+  "description": "A two-minute visual essay on the loop behind every AI agent: goal, tools, memory, error, retry.",
+  "tags": [
+    "ai",
+    "agents",
+    "automation",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 5200,
+  "duration": 86.667,
+  "scene_count": 6,
+  "scenes": [
+    {
+      "id": "loop",
+      "duration": 15.183,
+      "frames": 911,
+      "voice": "kokoro"
+    },
+    {
+      "id": "tools",
+      "duration": 14.983,
+      "frames": 899,
+      "voice": "kokoro"
+    },
+    {
+      "id": "memory",
+      "duration": 13.617,
+      "frames": 817,
+      "voice": "kokoro"
+    },
+    {
+      "id": "error",
+      "duration": 14.15,
+      "frames": 849,
+      "voice": "kokoro"
+    },
+    {
+      "id": "guard",
+      "duration": 14.617,
+      "frames": 877,
+      "voice": "kokoro"
+    },
+    {
+      "id": "goal",
+      "duration": 14.117,
+      "frames": 847,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_adam",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 45,
+  "caption_modes": {
+    "loop": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "tools": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "memory": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "error": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "guard": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "goal": {
+      "mode": "whisper",
+      "cues": 7
+    }
+  },
+  "placeholders": 0,
+  "chunks": 6,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "loop"
+      ],
+      "frames": 911,
+      "duration": 15.18
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "tools"
+      ],
+      "frames": 899,
+      "duration": 14.98
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "memory"
+      ],
+      "frames": 817,
+      "duration": 13.62
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "error"
+      ],
+      "frames": 849,
+      "duration": 14.15
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "guard"
+      ],
+      "frames": 877,
+      "duration": 14.62
+    },
+    {
+      "index": 5,
+      "scenes": [
+        "goal"
+      ],
+      "frames": 847,
+      "duration": 14.12
+    }
+  ],
+  "music": false,
+  "sfx_count": 5,
+  "created_at": "2026-12-15T20:15:22Z",
+  "started_at": "2026-12-15T20:15:22Z",
+  "prepare_ms": 30650,
+  "bytes": 5381224,
+  "render_ms": 167350,
+  "total_ms": 167350,
+  "sha256": "ba0e62e12eea6d91764023da3709a33a1c2bfc73300afde93ab172f448d33f3b",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T20:18:09Z",
+  "join_ms": 2744,
+  "fits_pages": true
+}
