@@ -29,46 +29,39 @@
   },
   "sfx": [
     {
-      "name": "whoosh-1",
-      "prompt": "cinematic opening whoosh",
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
       "start": 0.1,
       "duration": 1.6,
-      "volume": 0.55
+      "volume": 0.5
     },
     {
-      "name": "impact-1",
+      "name": "impact",
       "prompt": "deep cinematic impact",
-      "start": 10.5,
-      "duration": 1.2,
-      "volume": 0.7
-    },
-    {
-      "name": "whoosh-2",
-      "prompt": "soft transition whoosh",
-      "start": 21.0,
-      "duration": 1.4,
-      "volume": 0.45
-    },
-    {
-      "name": "impact-2",
-      "prompt": "wide boom after riser",
-      "start": 32.0,
+      "start": 13.2,
       "duration": 1.3,
-      "volume": 0.7
+      "volume": 0.6
     },
     {
       "name": "riser",
       "prompt": "tension riser",
-      "start": 53.0,
-      "duration": 1.5,
+      "start": 26.4,
+      "duration": 1.4,
       "volume": 0.5
     },
     {
-      "name": "impact-3",
-      "prompt": "deep closing impact",
-      "start": 64.5,
+      "name": "boom",
+      "prompt": "wide cinematic boom",
+      "start": 39.6,
       "duration": 1.4,
-      "volume": 0.65
+      "volume": 0.6
+    },
+    {
+      "name": "close",
+      "prompt": "soft closing whoosh",
+      "start": 118.8,
+      "duration": 1.6,
+      "volume": 0.45
     }
   ],
   "render": {
@@ -83,70 +76,70 @@
   "scenes": [
     {
       "id": "hook",
-      "narration": "Discipline is not a feeling. It is a system you build for the days you do not feel like it.",
+      "narration": "Discipline is not a feeling you wait for. It is a system you design on purpose, for the days when motivation disappears. Build the system once, then let it carry you when you do not feel like showing up.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">FIELD NOTES · 01</div><h1>DISCIPLINE<br><span>IS A SYSTEM</span></h1><div class=\"rule\"></div><div class=\"sub\">Not a mood. A design.</div><div class=\"grid\"></div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui;overflow:hidden}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 19px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:30%;margin:0;font:800 118px/.94 system-ui;letter-spacing:-.04em}h1 span{color:#fbbf24}.rule{position:absolute;left:8%;top:62%;width:0;height:2px;background:#38bdf8;animation:grow 1.2s .4s ease-out forwards}.sub{position:absolute;left:8%;top:67%;color:#94a3b8;font:400 29px/1.4 system-ui}.grid{position:absolute;right:-10%;top:-10%;width:60%;height:120%;background:repeating-linear-gradient(90deg,rgba(103,232,249,.06) 0 1px,transparent 1px 60px);transform:rotate(12deg)}@keyframes grow{to{width:36%}}",
       "js": ""
     },
     {
       "id": "promise",
-      "narration": "A system is a promise you make on a good day, so it can keep itself on a bad one.",
+      "narration": "Code is a promise you keep until it becomes true. Every line is a small contract with the future reader. The compiler checks the shape, but only a human can check the meaning. Write for the person who will inherit this at 2 a.m.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE PROMISE</div><div class=\"card\"><div class=\"k\">GOOD DAY</div><div class=\"line\">I will show up at 7.</div></div><div class=\"arrow\">→</div><div class=\"card alt\"><div class=\"k\">BAD DAY</div><div class=\"line\">The system remembers.</div></div><div class=\"foot\">DESIGN > WILLPOWER</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(135deg,#0b1220,#05070c 65%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:12%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.card{position:absolute;top:36%;left:9%;width:34%;padding:34px;border:1px solid #1e293b;border-radius:18px;background:rgba(15,23,42,.8);animation:rise .8s .1s cubic-bezier(.2,.7,.2,1) forwards}.card.alt{left:55%;border-color:#38bdf8;background:rgba(14,116,144,.25);animation-delay:.35s}.k{color:#64748b;font:600 13px/1.4 ui-monospace;letter-spacing:.2em}.line{margin-top:12px;font:700 30px/1.3 system-ui}.arrow{position:absolute;left:44%;top:47%;font:800 60px/1 system-ui;color:#fbbf24}.foot{position:absolute;left:9%;bottom:10%;color:#475569;font:600 15px/1.4 ui-monospace;letter-spacing:.2em}@keyframes rise{to{opacity:1;transform:none}}",
       "js": ""
     },
     {
       "id": "small",
-      "narration": "Start smaller than your ego wants. Two minutes. One page. One honest paragraph.",
+      "narration": "Start smaller than your ego wants. Two minutes. One page. One honest paragraph. The goal is not to impress anyone; it is to make the next rep so small that refusal feels ridiculous. Small is not weak. Small is repeatable.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE DOWNGRADE</div><div class=\"big\">2:00</div><div class=\"line\">one page · one push-up · one honest paragraph</div><div class=\"bars\"><span></span><span></span><span></span></div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#0e1a2b,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:12%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.big{position:absolute;left:8%;top:27%;font:800 220px/.9 system-ui;letter-spacing:-.05em}.line{position:absolute;left:8%;top:52%;font:400 30px/1.5 system-ui;color:#94a3b8}.bars{position:absolute;left:8%;top:65%;display:flex;gap:16px;width:70%}.bars span{flex:1;height:10px;background:#1e293b;border-radius:5px;overflow:hidden}.bars span::after{content:'';display:block;height:100%;background:#38bdf8;transform-origin:left;animation:grow 1.4s ease-out forwards}.bars span:nth-child(2)::after{background:#22d3ee;animation-delay:.2s}.bars span:nth-child(3)::after{background:#fbbf24;animation-delay:.4s}@keyframes grow{to{transform:scaleX(1)}}",
       "js": ""
     },
     {
       "id": "streak",
-      "narration": "Consistency beats intensity. A small daily streak rewires your identity faster than any heroic all-nighter.",
+      "narration": "Consistency beats intensity. A small daily streak rewires your identity faster than any heroic all-nighter. You are not chasing a perfect day. You are proving to yourself that you are the kind of person who returns.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE COMPOUNDING</div><div class=\"dots\" id=\"dots\"></div><div class=\"count\"><span id=\"n\">0</span><small>DAYS</small></div><div class=\"quote\">“Consistency beats intensity.”</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#0b1220,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.dots{position:absolute;left:8%;top:24%;display:grid;grid-template-columns:repeat(12,24px);gap:14px}.dots i{width:24px;height:24px;border-radius:50%;background:#1e293b}.dots i.on{background:#22d3ee;box-shadow:0 0 16px rgba(34,211,238,.5)}.count{position:absolute;right:8%;bottom:15%;display:flex;align-items:baseline;gap:16px}.count span{font:800 240px/.8 system-ui;letter-spacing:-.06em}.count small{font:700 24px/1 system-ui;letter-spacing:.28em;color:#38bdf8}.quote{position:absolute;left:8%;bottom:10%;font:italic 500 33px/1.4 Georgia;color:#94a3b8}",
       "js": "const w=document.getElementById('dots');const c=[];for(let i=0;i<35;i++){const d=document.createElement('i');w.appendChild(d);c.push(d)}const n=document.getElementById('n');requestAnimationFrame(function loop(){const k=Math.min(35,Math.floor(rk.t*6));c.forEach((x,i)=>x.classList.toggle('on',i<k));n.textContent=k;requestAnimationFrame(loop)});"
     },
     {
       "id": "environment",
-      "narration": "Design the room, not the will. Put the book on the pillow and the phone in another room.",
+      "narration": "Design the room, not the will. Put the book on the pillow and the phone in another room. Make the cue obvious, the action easy, and the reward immediate. Environment is the quiet engine behind every disciplined person.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE ROOM</div><div class=\"shelf\"><div class=\"obj book\">BOOK</div><div class=\"obj lamp\">LAMP</div><div class=\"obj chair\">CHAIR</div><div class=\"obj phone\">PHONE</div></div><div class=\"note\">Make the right thing visible.<br>Make the wrong thing invisible.</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(160deg,#0a1520,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:11%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.shelf{position:absolute;left:8%;right:8%;top:28%;height:42%;display:flex;gap:22px;align-items:flex-end;border-bottom:3px solid #1e293b;padding:0 20px}.obj{flex:1;border:1px solid #24304a;border-radius:12px;padding:20px;text-align:center;font:700 18px/1.3 system-ui;letter-spacing:.1em;background:rgba(15,23,42,.7)}.book{height:150px;color:#fbbf24}.lamp{height:100px;color:#67e8f9}.chair{height:120px;color:#94a3b8}.phone{height:60px;color:#475569;opacity:.55}.note{position:absolute;left:8%;bottom:15%;font:500 34px/1.5 system-ui;color:#e2e8f0}",
       "js": ""
     },
     {
       "id": "friction",
-      "narration": "Make the right thing easy and the wrong thing invisible. Friction is a design decision.",
+      "narration": "Make the right thing easy and the wrong thing invisible. Friction is a design decision. Every extra step is a tax on your future attention. Remove the steps that serve the habit you want, and add steps in front of the habit you do not.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">FRICTION</div><div class=\"slider good\"><span>GOOD</span><i></i></div><div class=\"slider bad\"><span>BAD</span><i></i></div><div class=\"quote\">“Make it obvious.<br>Make it easy.”</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,#101024,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:11%;color:#c4b5fd;font:600 18px/1.4 system-ui;letter-spacing:.3em}.slider{position:absolute;left:12%;right:12%;height:18px;border-radius:9px;background:#1e293b}.good{top:38%}.bad{top:54%}.slider i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#0e7490);transform-origin:left;animation:grow 1.4s ease-out forwards}.bad i{background:linear-gradient(90deg,#f43f5e,#7f1d1d);animation-delay:.3s}.slider span{position:absolute;left:0;top:-38px;color:#64748b;font:600 14px/1.4 ui-monospace;letter-spacing:.2em}.quote{position:absolute;left:12%;bottom:14%;font:italic 500 34px/1.5 Georgia;color:#e2e8f0}@keyframes grow{to{transform:scaleX(1)}}",
       "js": ""
     },
     {
       "id": "identity",
-      "narration": "You do not rise to your goals. You fall to the level of your systems.",
+      "narration": "You do not rise to your goals. You fall to the level of your systems. Goals are wishes. Systems are the daily evidence of who you are becoming. When the system survives a bad week, identity gets one more vote.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">IDENTITY</div><div class=\"layers\"><div class=\"l\"><b>GOALS</b><em>the wish</em></div><div class=\"l\"><b>SYSTEMS</b><em>the design</em></div><div class=\"l hi\"><b>IDENTITY</b><em>the result</em></div></div><div class=\"foot\">FALL TO THE SYSTEM</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#0a1520,#05070c);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.layers{position:absolute;left:8%;right:8%;top:27%;display:flex;flex-direction:column;gap:18px}.l{border:1px solid #1e293b;background:rgba(15,23,42,.8);border-radius:14px;padding:24px 30px;display:flex;justify-content:space-between;align-items:center;opacity:0;transform:translateX(-40px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}.l:nth-child(2){animation-delay:.15s}.l:nth-child(3){animation-delay:.3s}.l.hi{border-color:#38bdf8;background:rgba(14,116,144,.25)}.l b{font:800 50px/1.1 system-ui;letter-spacing:.04em}.l.hi b{color:#67e8f9}.l em{font:400 22px/1.4 system-ui;color:#64748b}.foot{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 ui-monospace;letter-spacing:.22em}@keyframes rise{to{opacity:1;transform:none}}",
       "js": ""
     },
     {
       "id": "boredom",
-      "narration": "The work is boring in the middle. That is not a sign you are doing it wrong.",
+      "narration": "The work is boring in the middle. That is not a sign you are doing it wrong. Boredom is the price of depth. The people who last are not the ones who feel inspired every day; they are the ones who can stay interested past the novelty.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE MIDDLE</div><svg class=\"curve\" viewBox=\"0 0 900 420\"><path d=\"M40 380 C240 380 260 120 450 120 S660 380 860 380\" fill=\"none\" stroke=\"#22d3ee\" stroke-width=\"6\"/><circle cx=\"450\" cy=\"120\" r=\"10\" fill=\"#fbbf24\"/></svg><div class=\"note\">BOREDOM IS THE PRICE OF DEPTH</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:10%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.curve{position:absolute;left:50%;top:30%;width:1000px;margin-left:-500px}.note{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);color:#475569;font:600 15px/1.4 ui-monospace;letter-spacing:.25em}",
       "js": ""
     },
     {
       "id": "repair",
-      "narration": "A missed day is data, not a verdict. Repair the system before you blame the person.",
+      "narration": "A missed day is data, not a verdict. Repair the system before you blame the person. Ask what made the miss easy, then change the room, the cue, or the promise. The rule is simple: never miss twice in the same way.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">REPAIR</div><div class=\"broken\" id=\"dots\"></div><div class=\"quote\">“Never miss twice.”</div><div class=\"foot\">DATA · NOT VERDICT</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(135deg,#101024,#05070c 70%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:8%;top:11%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}.broken{position:absolute;left:8%;top:28%;display:flex;gap:12px;flex-wrap:wrap;width:60%}.broken i{width:28px;height:28px;border-radius:50%;background:#22d3ee}.broken i.miss{background:#1e293b;border:2px dashed #f43f5e}.broken i.fixed{background:#fbbf24}.quote{position:absolute;left:8%;bottom:18%;font:italic 500 38px/1.4 Georgia;color:#e2e8f0}.foot{position:absolute;left:8%;bottom:10%;color:#475569;font:600 15px/1.4 ui-monospace;letter-spacing:.2em}",
       "js": "const w=document.getElementById('dots');for(let i=0;i<18;i++){const d=document.createElement('i');d.className=i===10?'miss':(i===11?'fixed':'');w.appendChild(d)}"
     },
     {
       "id": "close",
-      "narration": "Build the system, show up daily, and let the streak speak for itself.",
+      "narration": "The door is not a metaphor. It is a habit with a handle. Put the handle where your hand expects it. Protect the first hour. Let the rest of the day be loud. You will be surprised how much one quiet room can change.",
       "html": "<div class=\"s\"><div class=\"eyebrow\">THE PRACTICE</div><h2>BUILD THE SYSTEM</h2><div class=\"sub\">show up daily</div><div class=\"line\"></div><div class=\"foot\">RENDERKIT · 60FPS · CODE ONLY</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0d1b2a,#05070c 65%);color:#fff;font-family:system-ui}.eyebrow{position:absolute;left:50%;top:18%;transform:translateX(-50%);color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}h2{position:absolute;left:0;top:34%;width:100%;text-align:center;margin:0;font:800 112px/1 system-ui;letter-spacing:-.03em}h2{opacity:0;animation:pop 1.1s .2s cubic-bezier(.2,.7,.2,1) forwards}.sub{position:absolute;left:0;top:50%;width:100%;text-align:center;font:400 34px/1.4 system-ui;color:#94a3b8}.line{position:absolute;left:50%;top:60%;width:0;height:2px;background:#38bdf8;animation:grow 1.3s .9s ease-out forwards}.foot{position:absolute;left:0;bottom:10%;width:100%;text-align:center;color:#475569;font:600 14px/1.4 ui-monospace;letter-spacing:.22em}@keyframes pop{to{opacity:1}}@keyframes grow{to{width:24%}}",
       "js": ""
