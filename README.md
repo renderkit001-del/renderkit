@@ -6,7 +6,7 @@
 
 **v2:** social graphics (Instagram carousels/posts, exact YouTube banner/thumbnail, transparent logos), procedural + Stable Audio SFX, a paginated gallery built for 100k videos, richer MCP tools and self-deleting InstaBox previews.
 
-RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the image prompts and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, builds them entirely from code, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
+RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, builds them entirely from code, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
 
 Everything is controllable from a URL through an MCP endpoint, and every render runs in parallel on GitHub Actions.
 
@@ -110,7 +110,7 @@ Required repository secrets (set once with `scripts/bootstrap.py`):
 
 | Secret | Purpose |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Worker deployment + optional URL image fetching |
+| `CLOUDFLARE_API_TOKEN` | Worker deployment (optional URL image fetching) |
 | `CF_ACCOUNT_ID` | Cloudflare account id |
 | `INSTABOX_API_KEY` | Optional preview sandboxes |
 | `GH_PAT` | MCP worker dispatch + job spec pruning |
@@ -175,7 +175,7 @@ Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_vide
 An agent workflow (this is the whole product):
 
 1. Ask the agent for a topic, e.g. *"make a video on how to build discipline"*.
-2. The agent writes a script, then a project spec: scene HTML/CSS/JS, narration, image prompts, caption style.
+2. The agent writes a script, then a project spec: scene HTML/CSS/JS, narration, optional URL assets, caption style.
 3. `renderkit_validate_spec` → `renderkit_render_video` (dispatches the parallel render).
 4. `renderkit_render_status` → `renderkit_get_video` → returns the gallery/player/release URLs.
 
@@ -257,6 +257,7 @@ renderkit instabox cleanup --max-age 6
 | `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
 | `examples/sfx-demo.json` | 1920x1080 | 3 | Procedural SFX mixed under narration |
 | `examples/graphics/*.json` | 1080x1350 / 1280x720 / 2560x1440 / 1080x1080 | 1-3 | Carousel, single post, thumbnail, banner, logo |
+| `examples/long/*.json` | 1920x1080 / 1080x1920 | 5-10 | Five ~2-minute code-only videos with transitions and SFX |
 | `examples/graphics/*.json` | various | 1-3 | Carousel, thumbnail, banner, logo, single post |
 
 Render one:

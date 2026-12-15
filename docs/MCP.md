@@ -1,6 +1,6 @@
 # MCP: control RenderKit from a URL
 
-RenderKit ships an MCP server so any AI agent can create videos end to end. The agent writes the spec (script, HTML/CSS/JS scenes, image prompts, narration, caption style); the server dispatches the render, tracks it and returns gallery URLs.
+RenderKit ships an MCP server so any AI agent can create videos end to end. The agent writes the spec (script, HTML/CSS/JS scenes, narration, caption style); the server dispatches the render, tracks it and returns gallery URLs.
 
 ## Tools
 
@@ -81,7 +81,7 @@ The deploy workflow does this automatically on pushes to `mcp-worker/**` when th
 
 System prompt fragment for an agent:
 
-> You make RenderKit videos. First write a script and split it into 3-6 scenes. Then build a project JSON: each scene has unique id, narration, HTML/CSS/JS (any layout, any animation), optional image prompts, and a caption style. Scene time is deterministic: use `rk.t`, rAF or CSS animations; do not rely on real time. Validate with `renderkit_validate_spec`, render with `renderkit_render_video`, then poll `renderkit_render_status` and fetch `renderkit_get_video`.
+> You make RenderKit videos. First write a script and split it into 3-6 scenes. Then build a project JSON: each scene has unique id, narration, HTML/CSS/JS (any layout, any animation), optional URL assets, and a caption style. Scene time is deterministic: use `rk.t`, rAF or CSS animations; do not rely on real time. Validate with `renderkit_validate_spec`, render with `renderkit_render_video`, then poll `renderkit_render_status` and fetch `renderkit_get_video`.
 
 Minimal call:
 

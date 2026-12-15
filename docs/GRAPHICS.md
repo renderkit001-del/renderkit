@@ -39,7 +39,7 @@ File-size limits are enforced: thumbnails fall back to JPEG above 1.8MB, banners
 | `assets` | object[] | Fonts/frameworks bundled with `{{asset:name}}`. |
 | `render` | object | image_workers, screenshot_format, jpeg_quality. |
 
-Each slide supports `html`, `css`, `js`, `images` (Cloudflare Workers AI), `capture_time` (0-30s scene time), `background`, and `data`. CSS animations are paused and seeked to `capture_time`, so reveals are deterministic.
+Each slide supports `html`, `css`, `js`, `images` (optional URL assets), `capture_time` (0-30s scene time), `background`, and `data`. CSS animations are paused and seeked to `capture_time`, so reveals are deterministic.
 
 ## Render and publish
 

@@ -1,6 +1,6 @@
 # Examples
 
-Each project is a complete video authored in HTML/CSS/JS, with narration, custom caption styling and code-only visuals. They are ready to render locally or through GitHub Actions.
+Each project is a complete video authored in HTML/CSS/JS, with narration, custom caption styling, transitions, procedural SFX and code-only visuals. They are ready to render locally or through GitHub Actions.
 
 | File | Video | Format | Scenes | Voice | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -47,6 +47,18 @@ renderkit render my-video/project.json --out out
 
 See `docs/SPEC.md` for every field and token.
 
+
+## Long-form videos
+
+Five code-only videos, each about two minutes, with dip transitions, procedural SFX and captions. Total runtime is about ten minutes.
+
+| File | Video | Scenes | Voice | Notes |
+| --- | --- | --- | --- | --- |
+| `long/discipline-system-long.json` | The Discipline System | 10 | af_heart | Code-only field guide, streak grid, friction sliders |
+| `long/deep-work-long.json` | Deep Work: The Door | 6 | bf_emma | Vertical, door and dial visuals |
+| `long/ai-agent-long.json` | How an AI Agent Thinks | 6 | am_adam | Loop, tools, memory, error, guardrails |
+| `long/code-craft-long.json` | The Craft of Code | 6 | af_bella | Code typography, tests, refactor |
+| `long/neon-night-long.json` | Neon District: Night Stories | 5 | am_michael | Noir rain, window, train, dawn |
 
 ## Graphics
 

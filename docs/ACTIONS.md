@@ -63,7 +63,7 @@ concurrency:
 | Render chunk timeout | 50 min |
 | Join timeout | 30 min |
 | Chunk size | default 25s / max 16 chunks |
-| Cloudflare Workers AI | free tier has a daily neuron quota (10,000); when exhausted, renders continue with abstract fallback art and real images return after the 00:00 UTC reset |
+| Optional image URLs | demos are code-only; missing URL images fall back to a designed gradient. |
 
 First run downloads Chromium (~170MB), Kokoro (~340MB) and Whisper base.en (~150MB). `actions/cache` restores them for later runs, so subsequent renders skip downloads.
 
@@ -73,7 +73,7 @@ Set with `python scripts/bootstrap.py --repo owner/repo`:
 
 | Name | Kind | Used for |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | secret | Workers AI image generation |
+| `CLOUDFLARE_API_TOKEN` | secret | Worker deployment + optional URL image fetching |
 | `CF_ACCOUNT_ID` | secret | Cloudflare account |
 | `INSTABOX_API_KEY` | secret | Preview sandboxes (optional) |
 | `GH_PAT` | secret | MCP worker dispatch, job pruning |

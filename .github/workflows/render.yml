@@ -84,7 +84,7 @@ jobs:
             renderkit-Linux-
 
       - name: Install FFmpeg
-        run: sudo apt-get install -y ffmpeg || (sudo apt-get update -y && sudo apt-get install -y ffmpeg)
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
 
       - name: Install engine
         run: pip install -e .
@@ -169,7 +169,7 @@ jobs:
             renderkit-Linux-
 
       - name: Install FFmpeg
-        run: sudo apt-get install -y ffmpeg || (sudo apt-get update -y && sudo apt-get install -y ffmpeg)
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
 
       - name: Install engine
         run: pip install -e .
@@ -209,7 +209,7 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Install FFmpeg
-        run: sudo apt-get install -y ffmpeg || (sudo apt-get update -y && sudo apt-get install -y ffmpeg)
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
 
       - name: Install engine
         run: pip install -e .
