@@ -59,7 +59,7 @@
     {
       "name": "close",
       "prompt": "soft closing whoosh",
-      "start": 105.6,
+      "start": 125.6,
       "duration": 1.6,
       "volume": 0.45
     }
@@ -108,6 +108,13 @@
       "html": "<div class=\"s\"><div class=\"k\">05 · DAWN</div><div class=\"sun\"></div><h1>THE CITY<br>PUTS ITS MASK<br><span>BACK ON</span></h1><div class=\"f\">NEON DISTRICT · A RENDERKIT SHORT</div></div>",
       "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#1a1020,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 17px/1.4 system-ui;letter-spacing:.3em}.sun{position:absolute;right:12%;top:18%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#fbbf24,#f43f5e 50%,transparent 70%);filter:blur(4px);opacity:.75}h1{position:absolute;left:8%;top:30%;margin:0;font:800 100px/1.02 system-ui;letter-spacing:-.03em}h1 span{color:#fbbf24}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.22em}",
       "js": ""
+    },
+    {
+      "id": "epilogue",
+      "narration": "The district keeps its confession until the next rain. The window goes dark, the train leaves, and the city puts its mask back on. Somewhere behind the glass, someone is already building tomorrow. You can hear it if you stay awake.",
+      "html": "<div class='s'><div class='k'>EPILOGUE</div><div class='rain' id='rain'></div><h2>THE CITY<br>KEEPS ITS<br><span>CONFESSION</span></h2><div class='f'>NEON DISTRICT · A RENDERKIT SHORT</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#160b12,#05070c 70%);color:#fff;font-family:system-ui;overflow:hidden}.k{position:absolute;left:8%;top:10%;color:#fb7185;font:600 16px/1.4 system-ui;letter-spacing:.3em}.rain i{position:absolute;top:-10%;width:2px;height:18%;background:linear-gradient(180deg,transparent,rgba(103,232,249,.45));animation:fall 1.3s linear infinite}.rain{position:absolute;inset:0}h2{position:absolute;left:8%;top:30%;margin:0;font:800 94px/1.02 system-ui;letter-spacing:-.03em}h2 span{color:#fb7185}.f{position:absolute;left:8%;bottom:9%;color:#475569;font:600 13px/1.4 system-ui;letter-spacing:.2em}@keyframes fall{to{transform:translateY(120vh)}}",
+      "js": "const r=document.getElementById('rain');for(let i=0;i<30;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.animationDelay=(Math.random()*1.3)+'s';r.appendChild(d)}"
     }
   ]
 }
