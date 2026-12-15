@@ -1,0 +1,88 @@
+{
+  "id": "deep-work-in-60-seconds",
+  "title": "Deep Work in 60 Seconds",
+  "description": "A vertical field guide to attention, doors and the first noisy hour.",
+  "tags": [
+    "focus",
+    "deep-work",
+    "vertical",
+    "60fps"
+  ],
+  "orientation": "vertical",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "frames": 796,
+  "duration": 13.267,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 3.15,
+      "frames": 189,
+      "voice": "kokoro"
+    },
+    {
+      "id": "close",
+      "duration": 3.8,
+      "frames": 228,
+      "voice": "kokoro"
+    },
+    {
+      "id": "hour",
+      "duration": 3.067,
+      "frames": 184,
+      "voice": "kokoro"
+    },
+    {
+      "id": "return",
+      "duration": 3.25,
+      "frames": 195,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "bf_emma",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {
+    "placeholder": 2
+  },
+  "whisper_model": "base.en",
+  "caption_cues": 8,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "close": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "hour": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "return": {
+      "mode": "whisper",
+      "cues": 2
+    }
+  },
+  "placeholders": 2,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "close",
+        "hour",
+        "return"
+      ],
+      "frames": 796,
+      "duration": 13.27
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T16:29:46Z",
+  "prepare_ms": 12053
+}
