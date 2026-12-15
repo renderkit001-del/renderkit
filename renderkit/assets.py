@@ -159,25 +159,56 @@ def _fetch_provider(
 
 
 def _placeholder(prompt: str, w: int, h: int) -> Image.Image:
+    """A deterministic, designed abstract fallback (gradient, soft shapes, grain)."""
+    import numpy as np
+    from PIL import ImageFilter
+
     digest = hashlib.sha1((prompt or "renderkit").encode("utf-8")).digest()
-    c1 = tuple(18 + b % 55 for b in digest[:3])
-    c2 = tuple(85 + b % 95 for b in digest[3:6])
-    img = Image.new("RGB", (w, h), c1)
-    draw = ImageDraw.Draw(img)
-    steps = 64
-    for i in range(steps):
-        t = i / (steps - 1)
-        col = tuple(int(c1[j] + (c2[j] - c1[j]) * t) for j in range(3))
-        y = int(h * i / steps)
-        draw.rectangle([0, y, w, y + h // steps + 1], fill=col)
-    vign = Image.new("L", (w, h), 0)
-    vd = ImageDraw.Draw(vign)
-    for i in range(60):
-        a = int(110 * (1 - i / 60))
-        vd.rectangle([i * w // 120, i * h // 120, w - i * w // 120, h - i * h // 120], outline=a)
-    black = Image.new("RGB", (w, h), (0, 0, 0))
-    img = Image.composite(black, img, vign.point(lambda v: int(v * 0.6)))
-    return img
+    rng = np.random.default_rng(int.from_bytes(digest[:4], "little"))
+    palettes = [
+        ((7, 18, 26), (18, 92, 112), (242, 184, 96)),
+        ((9, 7, 18), (86, 38, 118), (248, 196, 120)),
+        ((5, 22, 18), (12, 78, 88), (126, 220, 198)),
+        ((18, 9, 10), (116, 38, 58), (240, 150, 82)),
+        ((5, 9, 18), (28, 58, 116), (150, 200, 255)),
+        ((16, 14, 8), (110, 82, 34), (240, 200, 120)),
+    ]
+    c1, c2, c3 = (np.array(x, dtype=np.float32) for x in palettes[digest[10] % len(palettes)])
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = (xx / max(1, w)) * 0.55 + (yy / max(1, h)) * 0.45
+    img = c1[None, None, :] + (c2 - c1)[None, None, :] * t[:, :, None]
+
+    # soft colour blobs, drawn small and blurred for a smooth studio-light look
+    sw, sh = max(32, w // 4), max(32, h // 4)
+    mask = Image.new("L", (sw, sh), 0)
+    md = ImageDraw.Draw(mask)
+    for i in range(4):
+        r = int(rng.integers(sw // 5, sw // 2))
+        x = int(rng.integers(-r, sw))
+        y = int(rng.integers(-r, sh))
+        md.ellipse([x - r, y - r, x + r, y + r], fill=int(rng.integers(70, 170)))
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(4, sw // 30))).resize((w, h), Image.BILINEAR)
+    alpha = np.asarray(mask, dtype=np.float32)[:, :, None] / 255.0 * 0.5
+    img = img * (1 - alpha) + c3[None, None, :] * alpha
+
+    # a diagonal light beam
+    beam = Image.new("L", (sw, sh), 0)
+    bd = ImageDraw.Draw(beam)
+    bx = int(rng.integers(sw // 3, 2 * sw // 3))
+    bd.polygon([(bx, 0), (bx + sw // 8, 0), (bx - sw // 3, sh), (bx - sw // 2, sh)], fill=110)
+    beam = beam.filter(ImageFilter.GaussianBlur(radius=max(3, sw // 40))).resize((w, h), Image.BILINEAR)
+    ba = np.asarray(beam, dtype=np.float32)[:, :, None] / 255.0 * 0.28
+    img = img * (1 - ba) + 255.0 * ba
+
+    # film grain + vignette
+    grain = rng.normal(0, 5.5, (h, w, 1)).astype(np.float32)
+    img = img + grain
+    cx, cy = w / 2, h / 2
+    vign = 1.0 - 0.35 * (((xx - cx) / (w * 0.75)) ** 2 + ((yy - cy) / (h * 0.75)) ** 2)
+    img = img * vign[:, :, None]
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    return Image.fromarray(img, "RGB")
 
 
 def _save_jpeg(raw: bytes, out_path: Path) -> tuple[int, int]:
@@ -199,6 +230,7 @@ def generate_image(
     timeout: int = 300,
     placeholder: bool = True,
     cache: bool = True,
+    force: bool = False,
 ) -> ImageResult:
     """Generate one image, trying providers/sizes until one succeeds."""
     provider_list = [p for p in (providers or DEFAULT_ORDER) if p in PROVIDERS]
@@ -218,7 +250,7 @@ def generate_image(
     )
     key = hashlib.sha1(key_src.encode("utf-8")).hexdigest()
     cache_path = cache_dir() / "images" / f"{key}.jpg"
-    if cache and cache_path.exists() and cache_path.stat().st_size > 1000:
+    if cache and not force and cache_path.exists() and cache_path.stat().st_size > 1000:
         _save_jpeg(cache_path.read_bytes(), out_path)
         with Image.open(out_path) as im:
             return ImageResult(out_path, im.width, im.height, "cache", "cache")
@@ -256,6 +288,12 @@ def generate_image(
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{provider or model}: {e}")
                 LOG.warning("image provider %s failed: %s", provider or model, e)
+                if "daily free allocation" in str(e).lower() or "quota" in str(e).lower():
+                    LOG.error(
+                        "Cloudflare Workers AI free neuron quota is exhausted; using the abstract "
+                        "fallback. It resets daily (00:00 UTC); re-render with --force-images afterwards."
+                    )
+                    break
 
     if not placeholder:
         raise RuntimeError("image generation failed: " + " | ".join(errors))
@@ -283,7 +321,7 @@ def collect_images(project: Project) -> list[tuple[Scene, ImageRef]]:
     return tasks
 
 
-def prepare_images(project: Project, bundle: Path, workers: int | None = None) -> dict[str, Any]:
+def prepare_images(project: Project, bundle: Path, workers: int | None = None, force: bool = False) -> dict[str, Any]:
     """Generate/download every scene image into the bundle, in parallel."""
     settings = project.render
     out_dir = bundle / "assets" / "images"
@@ -319,6 +357,7 @@ def prepare_images(project: Project, bundle: Path, workers: int | None = None) -
                 providers=settings.image_providers,
                 model_override=ref.model or (settings.image_model if settings.image_model != "auto" else ""),
                 placeholder=settings.placeholder_on_image_error,
+                force=force,
             )
         return scene.id, ref.name, res
 

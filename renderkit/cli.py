@@ -92,6 +92,7 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
         max_chunk_seconds=args.max_chunk_seconds,
         max_chunks=args.max_chunks,
         image_workers=args.image_workers,
+        force_images=args.force_images or bool(os.environ.get("RENDERKIT_FORCE_IMAGES")),
     )
     print(json.dumps({"ok": True, **{k: meta[k] for k in ("id", "duration", "frames", "chunks", "placeholders")}}, indent=2))
     return 0
@@ -117,7 +118,7 @@ def _cmd_join(args: argparse.Namespace) -> int:
 def _cmd_render(args: argparse.Namespace) -> int:
     from .render import render_full
 
-    report = render_full(args.project, args.bundle, Path(args.out))
+    report = render_full(args.project, args.bundle, Path(args.out), force_images=args.force_images)
     print(json.dumps({"ok": True, **report}, indent=2))
     return 0
 
@@ -241,6 +242,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-chunk-seconds", type=float)
     p.add_argument("--max-chunks", type=int)
     p.add_argument("--image-workers", type=int)
+    p.add_argument("--force-images", action="store_true", help="bypass the image cache (e.g. after a Cloudflare quota reset)")
     p.set_defaults(func=_cmd_prepare)
 
     p = sub.add_parser("chunk", help="render one chunk into a segment")
@@ -261,6 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("project")
     p.add_argument("--out", required=True)
     p.add_argument("--bundle", default="bundle")
+    p.add_argument("--force-images", action="store_true", help="bypass the image cache")
     p.set_defaults(func=_cmd_render)
 
     p = sub.add_parser("voices", help="list Kokoro voices")

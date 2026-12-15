@@ -43,6 +43,7 @@ def prepare(
     max_chunk_seconds: float | None = None,
     max_chunks: int | None = None,
     image_workers: int | None = None,
+    force_images: bool = False,
     progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Resolve images, voice, timing, captions, audio and the chunk plan."""
@@ -62,7 +63,7 @@ def prepare(
     write_json_atomic(bundle / "project.json", project.model_dump(mode="json"))
     progress({"stage": "prepare", "phase": "start", "project": project.id, "scenes": len(project.scenes)})
 
-    images = prepare_images(project, bundle, workers=image_workers)
+    images = prepare_images(project, bundle, workers=image_workers, force=force_images)
     prepare_assets(project, bundle)
     placeholders = sum(1 for scene in images.values() for e in scene.values() if e.get("placeholder"))
     progress({"stage": "prepare", "phase": "images", "count": sum(len(v) for v in images.values()), "placeholders": placeholders})
@@ -280,12 +281,13 @@ def render_full(
     bundle: Path,
     out_dir: Path,
     *,
+    force_images: bool = False,
     progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Single-machine render: prepare, render every chunk sequentially, join."""
     progress = progress or _progress_default
     bundle = Path(bundle)
-    meta = prepare(project_source, bundle, progress=progress)
+    meta = prepare(project_source, bundle, force_images=force_images, progress=progress)
     chunks = json.loads((bundle / "chunks.json").read_text(encoding="utf-8"))["chunks"]
     seg_dir = ensure_dir(Path(bundle) / "segments")
     for chunk in chunks:
