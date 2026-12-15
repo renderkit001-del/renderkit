@@ -133,28 +133,6 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         return json.dumps(entry or {"ok": False, "error": f"video '{video_id}' not found"}, ensure_ascii=False)
 
     @server.tool()
-    def renderkit_generate_image(prompt: str, width: int = 1920, height: int = 1080) -> str:
-        """Generate an image with Cloudflare Workers AI and return its local path and size."""
-        from .assets import generate_image
-
-        import hashlib
-
-        key = hashlib.sha1(f"{prompt}|{width}|{height}".encode()).hexdigest()[:16]
-        out = cache_dir() / "images" / f"mcp-{key}.jpg"
-        res = generate_image(prompt, width, height, out)
-        return json.dumps(
-            {
-                "path": str(res.path),
-                "width": res.width,
-                "height": res.height,
-                "provider": res.provider,
-                "model": res.model,
-                "placeholder": res.placeholder,
-            },
-            ensure_ascii=False,
-        )
-
-    @server.tool()
     def renderkit_generate_voice(text: str, voice: str = "af_heart", speed: float = 1.0) -> str:
         """Synthesize narration with local Kokoro TTS (no API key) and return the WAV path."""
         from .voice import synthesize

@@ -59,5 +59,32 @@
       "css": ".s5{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0d1b2a,#05070c 62%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;top:20%;width:100%;text-align:center;color:#7dd3fc;font:600 20px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh2{position:absolute;top:34%;width:100%;text-align:center;margin:0;font:800 118px/1 system-ui;letter-spacing:-.02em;opacity:0;transform:scale(.96);animation:pop 1.2s .3s cubic-bezier(.2,.7,.2,1) forwards}\n.sub{position:absolute;top:50%;width:100%;text-align:center;font:400 34px/1.4 system-ui;color:#94a3b8;opacity:0;animation:fade 1s .8s forwards}\n.rule{position:absolute;left:50%;top:60%;width:0;height:1px;background:#38bdf8;transform:translateX(-50%);animation:grow 1.2s 1s ease-out forwards}\n.foot{position:absolute;bottom:8%;width:100%;text-align:center;color:#475569;font:500 16px/1.4 system-ui;letter-spacing:.24em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}\n@keyframes grow{to{width:22%}}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}",
       "js": ""
     }
+  ],
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.4,
+      "volume": 0.45
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 5.5,
+      "duration": 1.1,
+      "volume": 0.55
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 9.0,
+      "duration": 1.2,
+      "volume": 0.45
+    }
   ]
 }

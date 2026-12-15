@@ -52,5 +52,32 @@
       "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0f2233,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:18%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh1{position:absolute;top:34%;left:0;width:100%;text-align:center;margin:0;font:800 132px/.92 system-ui;letter-spacing:-.04em;opacity:0;transform:scale(.95);animation:pop 1.2s .35s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span{color:#fbbf24}\n.line{position:absolute;left:50%;top:62%;width:0;height:2px;background:#38bdf8;transform:translateX(-50%);animation:grow 1.3s 1s ease-out forwards}\n.foot{position:absolute;bottom:17%;width:100%;text-align:center;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}\n@keyframes grow{to{width:26%}}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}",
       "js": ""
     }
+  ],
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.4,
+      "volume": 0.45
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 5.5,
+      "duration": 1.1,
+      "volume": 0.55
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 9.0,
+      "duration": 1.2,
+      "volume": 0.45
+    }
   ]
 }

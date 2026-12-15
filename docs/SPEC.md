@@ -156,6 +156,20 @@ A `GraphicProject` is a separate spec for social assets:
 
 `GraphicFrame` has `id`, `html`, `css`, `js`, `images`, `capture_time` (0-30s), `background`, `data`.
 
+## Transitions
+
+```json
+"transition": {"type": "dip", "duration": 0.5, "color": "#05070c"}
+```
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `type` | `"dip"` or `"fade"` | `"dip"` | Fade outgoing scene to a colour and the next scene in from it. |
+| `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. |
+| `color` | string | `#000000` | Any CSS colour. |
+
+The dip is a motion primitive, not a visual template: the scene's HTML/CSS/JS is unchanged. The first scene fades in from the colour, the last fades out to it.
+
 ## Render settings
 
 | Field | Type | Default | Notes |

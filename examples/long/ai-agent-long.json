@@ -59,7 +59,7 @@
     {
       "name": "close",
       "prompt": "soft closing whoosh",
-      "start": 110.0,
+      "start": 130.0,
       "duration": 1.6,
       "volume": 0.45
     }
@@ -115,6 +115,12 @@
       "html": "<div class=\"s\"><div class=\"k\">06 · THE GOAL</div><h1>GIVE IT A<br><span>GOAL</span><br>WORTH THE LOOP</h1><div class=\"f\">RENDERKIT · AI AGENTS · 60FPS</div></div>",
       "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a1030,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:8%;top:28%;margin:0;font:800 108px/1.02 system-ui;letter-spacing:-.03em}h1 span{color:#a78bfa}.f{position:absolute;left:8%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.22em}",
       "js": ""
+    },
+    {
+      "id": "epilogue",
+      "narration": "The loop never really ends. It rests, learns, and starts again with a better question. That is the point. Build the loop, give it a goal worth looping for, and let the work become a little more honest every time it goes around.",
+      "html": "<div class='s'><div class='k'>EPILOGUE</div><div class='orbit'><i></i><i></i></div><h2>THE LOOP<br><span>GOES ON</span></h2><div class='f'>RENDERKIT · AI AGENTS · 60FPS</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#151027,#05070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#c4b5fd;font:600 16px/1.4 system-ui;letter-spacing:.3em}.orbit{position:absolute;left:50%;top:44%;width:520px;height:520px;margin-left:-260px}.orbit i{position:absolute;left:50%;top:50%;width:90%;height:90%;margin:-45% 0 0 -45%;border:1px solid rgba(167,139,250,.25);border-radius:50%;animation:spin 14s linear infinite}.orbit i:nth-child(2){animation-direction:reverse;width:60%;height:60%;margin:-30% 0 0 -30%;border-color:rgba(103,232,249,.25)}h2{position:absolute;left:0;top:58%;width:100%;text-align:center;margin:0;font:800 86px/1 system-ui;letter-spacing:-.02em}h2 span{color:#a78bfa}.f{position:absolute;left:0;bottom:9%;width:100%;text-align:center;color:#475569;font:600 13px/1.4 system-ui;letter-spacing:.2em}@keyframes spin{to{transform:rotate(360deg)}}"
     }
   ]
 }

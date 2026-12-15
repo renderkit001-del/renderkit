@@ -18,7 +18,8 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 ```
 
 - **Full creative unlock**: every frame is your own HTML, CSS and JavaScript. No template, no preset, no lock-in.
-- **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are byte-identical.
+- **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are frame-identical.
+- **Transitions**: optional dip/fade between scenes with your own duration and colour; no preset effects.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840), with code-only visuals and optional URL assets.
 - **Code-first visuals**: every demo is pure HTML/CSS/JS. Optional image URLs are supported, but no AI image generation is used in the default pipeline or the gallery.
 - **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
@@ -100,7 +101,8 @@ Every scene can also use `js` (executed at load with a virtual clock), `data` (a
 4. **Captions** — faster-whisper transcribes the generated narration at 16kHz and returns word timestamps; cues are grouped and offset into global time. Silent scenes fall back to deterministic linear timing.
 5. **Chunk plan** — whole scenes are grouped into chunks (default ≤25s, ≤12 chunks); no scene is ever split.
 6. **Frames** — Chromium (Playwright) loads each scene once, then seeks `t = frame/fps` through a virtual clock and screenshots every frame straight into FFmpeg's stdin (PNG or JPEG).
-7. **Join** — segments are concatenated, narration, optional music and SFX are muxed, captions are already burned in; poster, GIF preview and sidecar VTT/SRT are produced.
+7. **Transitions** — optional `transition` dips each scene to a colour and back, rendered as an overlay at capture time.
+8. **Join** — segments are concatenated, narration, optional music and SFX are muxed, captions are already burned in; poster, GIF preview and sidecar VTT/SRT are produced.
 
 ## GitHub Actions backend (parallel renders)
 

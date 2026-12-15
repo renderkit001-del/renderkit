@@ -108,3 +108,7 @@ A `GraphicProject` reuses the same stage builder and image pipeline but renders 
 ## Scalable index
 
 `media/index.json` is a manifest; `media/pages/0001.json` holds up to 100 entries. `gallery_index.insert_entry` inserts at the front, cascades overflow into later pages, and maintains stats incrementally. The UI loads page 1 and fetches more pages only while scrolling, so a 100k-video gallery does not ship a huge JSON payload.
+
+## Transitions
+
+`Project.transition` (`dip`/`fade`) adds a full-screen colour overlay. The renderer computes the overlay opacity from the scene-local frame and sets it before capture; the scene design is untouched, and the fade is deterministic.
