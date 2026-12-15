@@ -63,6 +63,7 @@ concurrency:
 | Render chunk timeout | 50 min |
 | Join timeout | 30 min |
 | Chunk size | default 25s / max 12 chunks |
+| Cloudflare Workers AI | free tier has a daily neuron quota (10,000); when exhausted, renders continue with abstract fallback art and real images return after the 00:00 UTC reset |
 
 First run downloads Chromium (~170MB), Kokoro (~340MB) and Whisper base.en (~150MB). `actions/cache` restores them for later runs, so subsequent renders skip downloads.
 
