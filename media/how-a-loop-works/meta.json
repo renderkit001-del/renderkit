@@ -1,0 +1,94 @@
+{
+  "id": "how-a-loop-works",
+  "title": "How a Loop Works",
+  "description": "A code explainer about promises, conditions and the discipline to keep repeating.",
+  "tags": [
+    "code",
+    "programming",
+    "explainer",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 874,
+  "duration": 14.567,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "promise",
+      "duration": 3.467,
+      "frames": 208,
+      "voice": "kokoro"
+    },
+    {
+      "id": "condition",
+      "duration": 4.217,
+      "frames": 253,
+      "voice": "kokoro"
+    },
+    {
+      "id": "system",
+      "duration": 4.333,
+      "frames": 260,
+      "voice": "kokoro"
+    },
+    {
+      "id": "outro",
+      "duration": 2.55,
+      "frames": 153,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_bella",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 7,
+  "caption_modes": {
+    "promise": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "condition": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "system": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "outro": {
+      "mode": "whisper",
+      "cues": 1
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "promise",
+        "condition",
+        "system",
+        "outro"
+      ],
+      "frames": 874,
+      "duration": 14.57
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T15:56:05Z",
+  "prepare_ms": 12433,
+  "bytes": 980607,
+  "sha256": "39cc5e82174a6be351fcfc502ee9ef5a1f75c75d05581eb1a74060768c807371",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T16:00:22Z",
+  "join_ms": 1226,
+  "fits_pages": true
+}

@@ -1,0 +1,40 @@
+{
+  "updated_at": "2026-12-15T16:03:47Z",
+  "videos": [
+    {
+      "id": "how-a-loop-works",
+      "title": "How a Loop Works",
+      "description": "A code explainer about promises, conditions and the discipline to keep repeating.",
+      "tags": [
+        "code",
+        "programming",
+        "explainer",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 14.57,
+      "duration_label": "0:15",
+      "created_at": "2026-12-15T15:56:05Z",
+      "scene_count": 4,
+      "voice": "af_bella",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 980607,
+      "sha256": "39cc5e82174a6be351fcfc502ee9ef5a1f75c75d05581eb1a74060768c807371",
+      "poster": "media/how-a-loop-works/poster.jpg",
+      "video_url": "media/how-a-loop-works/video.mp4",
+      "captions_url": "media/how-a-loop-works/captions.vtt",
+      "srt_url": "media/how-a-loop-works/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-a-loop-works/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    }
+  ],
+  "stats": {
+    "count": 1,
+    "total_seconds": 14.57
+  }
+}

@@ -1,0 +1,27 @@
+1
+00:00:00,150 --> 00:00:01,210
+A loop is a promise you
+
+2
+00:00:01,250 --> 00:00:02,790
+keep until it becomes true.
+
+3
+00:00:03,617 --> 00:00:05,377
+The condition is the question you
+
+4
+00:00:05,417 --> 00:00:06,857
+ask before every repetition.
+
+5
+00:00:07,833 --> 00:00:09,793
+Discipline is just a loop with
+
+6
+00:00:09,833 --> 00:00:11,353
+a condition you refuse to break.
+
+7
+00:00:12,167 --> 00:00:13,787
+Keep the loop, break the excuses.
