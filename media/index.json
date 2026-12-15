@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T16:43:02Z",
+  "updated_at": "2026-12-15T16:43:36Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -85,8 +85,8 @@
       "voice": "bf_emma",
       "model": "auto",
       "render_ms": 0,
-      "bytes": 0,
-      "sha256": "",
+      "bytes": 1154346,
+      "sha256": "1e821bfd4a8b1927a52173d9bec3728f1910a2ddb359f957c03c438299fd2cc8",
       "poster": "media/deep-work-in-60-seconds/poster.jpg",
       "video_url": "media/deep-work-in-60-seconds/video.mp4",
       "captions_url": "media/deep-work-in-60-seconds/captions.vtt",
