@@ -1,0 +1,96 @@
+{
+  "id": "neon-district",
+  "title": "Neon District",
+  "description": "A two-minute noir about the hour when the city stops pretending.",
+  "tags": [
+    "story",
+    "cinematic",
+    "night",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1105,
+  "duration": 18.417,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "two-am",
+      "duration": 4.033,
+      "frames": 242,
+      "voice": "kokoro"
+    },
+    {
+      "id": "rain",
+      "duration": 5.017,
+      "frames": 301,
+      "voice": "kokoro"
+    },
+    {
+      "id": "window",
+      "duration": 5.983,
+      "frames": 359,
+      "voice": "kokoro"
+    },
+    {
+      "id": "awake",
+      "duration": 3.383,
+      "frames": 203,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {
+    "placeholder": 3
+  },
+  "whisper_model": "base.en",
+  "caption_cues": 9,
+  "caption_modes": {
+    "two-am": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "rain": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "window": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "awake": {
+      "mode": "whisper",
+      "cues": 2
+    }
+  },
+  "placeholders": 3,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "two-am",
+        "rain",
+        "window",
+        "awake"
+      ],
+      "frames": 1105,
+      "duration": 18.42
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T16:29:40Z",
+  "prepare_ms": 10054,
+  "bytes": 1372658,
+  "sha256": "5075dc5518ebc8543b6fe345591967c8adc80bf7da6fec3194516bac9c8c9ad8",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T16:35:40Z",
+  "join_ms": 861,
+  "fits_pages": true
+}
