@@ -1,0 +1,60 @@
+{
+  "id": "mcp-render-proof",
+  "title": "Rendered from the MCP URL",
+  "description": "Proof that the public MCP endpoint can turn a spec into a published 60fps video.",
+  "tags": [
+    "mcp",
+    "proof",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 562,
+  "duration": 9.367,
+  "scene_count": 1,
+  "scenes": [
+    {
+      "id": "proof",
+      "duration": 9.367,
+      "frames": 562,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_nicole",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 3,
+  "caption_modes": {
+    "proof": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "proof"
+      ],
+      "frames": 562,
+      "duration": 9.37
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T17:16:40Z",
+  "prepare_ms": 7301,
+  "bytes": 547167,
+  "sha256": "a0e9d9553b875ba62c0af10a6617106f1e0b49185332c598833f9fc59613c58d",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T17:20:56Z",
+  "join_ms": 910,
+  "fits_pages": true
+}
