@@ -5,14 +5,14 @@
   "pages": [
     {
       "file": "media/pages/0001.json",
-      "count": 7
+      "count": 8
     }
   ],
   "stats": {
-    "count": 7,
-    "total_seconds": 111.38,
+    "count": 8,
+    "total_seconds": 140.55,
     "vertical": 2,
-    "horizontal": 5
+    "horizontal": 6
   },
-  "updated_at": "2026-12-15T18:51:26Z"
+  "updated_at": "2026-12-15T19:52:18Z"
 }
