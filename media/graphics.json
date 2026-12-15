@@ -1,6 +1,39 @@
 {
   "graphics": [
     {
+      "id": "loop-thumbnail",
+      "title": "A Loop Is a Promise",
+      "description": "YouTube thumbnail for the code-loop explainer.",
+      "tags": [
+        "youtube",
+        "thumbnail",
+        "code"
+      ],
+      "kind": "youtube_thumbnail",
+      "kind_label": "YouTube thumbnail",
+      "width": 1280,
+      "height": 720,
+      "orientation": "horizontal",
+      "slides": [
+        {
+          "id": "thumb",
+          "file": "01-thumb.png",
+          "url": "media/graphics/loop-thumbnail/01-thumb.png",
+          "bytes": 325391,
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "slide_count": 1,
+      "preview": "media/graphics/loop-thumbnail/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-loop-thumbnail/preview.mp4",
+      "bytes": 325391,
+      "created_at": "2026-12-15T18:40:17Z",
+      "render_ms": 2159,
+      "instabox": null
+    },
+    {
       "id": "focus-single",
       "title": "Deep Work Is a Door",
       "description": "1080x1350 Instagram single post.",
@@ -128,30 +161,6 @@
       "created_at": "2026-12-15T18:35:57Z",
       "render_ms": 2043,
       "instabox": null
-    },
-    {
-      "id": "loop-thumbnail",
-      "title": "A Loop Is a Promise",
-      "description": "YouTube thumbnail for the code-loop explainer.",
-      "tags": [
-        "youtube",
-        "thumbnail",
-        "code"
-      ],
-      "kind": "youtube_thumbnail",
-      "kind_label": "YouTube thumbnail",
-      "width": 1280,
-      "height": 720,
-      "orientation": "horizontal",
-      "slides": [],
-      "slide_count": 0,
-      "preview": "media/graphics/loop-thumbnail/preview.mp4",
-      "zip": null,
-      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-loop-thumbnail/preview.mp4",
-      "bytes": 325391,
-      "created_at": "2026-12-15T18:35:56Z",
-      "render_ms": 1934,
-      "instabox": null
     }
   ],
   "stats": {
@@ -161,5 +170,5 @@
     "banners": 1,
     "logos": 1
   },
-  "updated_at": "2026-12-15T18:40:15Z"
+  "updated_at": "2026-12-15T18:40:24Z"
 }
