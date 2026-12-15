@@ -1,6 +1,36 @@
 {
-  "updated_at": "2026-12-15T17:10:40Z",
+  "updated_at": "2026-12-15T17:21:13Z",
   "videos": [
+    {
+      "id": "mcp-render-proof",
+      "title": "Rendered from the MCP URL",
+      "description": "Proof that the public MCP endpoint can turn a spec into a published 60fps video.",
+      "tags": [
+        "mcp",
+        "proof",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 9.37,
+      "duration_label": "0:09",
+      "created_at": "2026-12-15T17:16:40Z",
+      "scene_count": 1,
+      "voice": "af_nicole",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 547167,
+      "sha256": "a0e9d9553b875ba62c0af10a6617106f1e0b49185332c598833f9fc59613c58d",
+      "poster": "media/mcp-render-proof/poster.jpg",
+      "video_url": "media/mcp-render-proof/video.mp4",
+      "captions_url": "media/mcp-render-proof/captions.vtt",
+      "srt_url": "media/mcp-render-proof/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-mcp-render-proof/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
     {
       "id": "what-an-ai-agent-does-all-day",
       "title": "What an AI Agent Does All Day",
@@ -159,7 +189,7 @@
     }
   ],
   "stats": {
-    "count": 5,
-    "total_seconds": 85.81
+    "count": 6,
+    "total_seconds": 95.18
   }
 }
