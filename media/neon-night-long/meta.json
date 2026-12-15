@@ -1,0 +1,137 @@
+{
+  "id": "neon-night-long",
+  "title": "Neon District: Night Stories",
+  "description": "A two-minute noir about the hour when the city stops pretending. Rain, windows, trains, and the people still awake.",
+  "tags": [
+    "story",
+    "cinematic",
+    "night",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 5017,
+  "duration": 83.617,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "two",
+      "duration": 16.183,
+      "frames": 971,
+      "voice": "kokoro"
+    },
+    {
+      "id": "rain",
+      "duration": 16.05,
+      "frames": 963,
+      "voice": "kokoro"
+    },
+    {
+      "id": "window",
+      "duration": 18.0,
+      "frames": 1080,
+      "voice": "kokoro"
+    },
+    {
+      "id": "train",
+      "duration": 18.15,
+      "frames": 1089,
+      "voice": "kokoro"
+    },
+    {
+      "id": "dawn",
+      "duration": 15.233,
+      "frames": 914,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 42,
+  "caption_modes": {
+    "two": {
+      "mode": "whisper",
+      "cues": 9
+    },
+    "rain": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "window": {
+      "mode": "whisper",
+      "cues": 9
+    },
+    "train": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "dawn": {
+      "mode": "whisper",
+      "cues": 8
+    }
+  },
+  "placeholders": 0,
+  "chunks": 5,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "two"
+      ],
+      "frames": 971,
+      "duration": 16.18
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "rain"
+      ],
+      "frames": 963,
+      "duration": 16.05
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "window"
+      ],
+      "frames": 1080,
+      "duration": 18.0
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "train"
+      ],
+      "frames": 1089,
+      "duration": 18.15
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "dawn"
+      ],
+      "frames": 914,
+      "duration": 15.23
+    }
+  ],
+  "music": false,
+  "sfx_count": 5,
+  "created_at": "2026-12-15T20:04:39Z",
+  "started_at": "2026-12-15T20:04:39Z",
+  "prepare_ms": 42261,
+  "bytes": 6375338,
+  "render_ms": 1132675,
+  "total_ms": 1132675,
+  "sha256": "d2818332f760b6eff5786f7545dd547f9269c68b6826410c388fbe12501a22af",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T20:23:31Z",
+  "join_ms": 1627,
+  "fits_pages": true
+}
