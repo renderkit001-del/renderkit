@@ -395,6 +395,12 @@ def render_chunk(
                         if active != last_active:
                             page.evaluate("a => window.__rkSetActiveWord(a)", active)
                             last_active = active
+                    if project.transition:
+                        page.evaluate("a => window.__rkSetFade(a)", transition_alpha(project, n_frames, f, fps))
+                    # Give the compositor one real frame to commit the seeked CSS
+                    # animation state before capturing. This keeps renders
+                    # deterministic under CPU load.
+                    page.wait_for_timeout(2)
                     png = page.screenshot(
                         type="jpeg" if fmt == "jpeg" else "png",
                         quality=quality if fmt == "jpeg" else None,
@@ -403,12 +409,6 @@ def render_chunk(
                     )
                     encoder.write(png)
                     frames_written += 1
-                    if project.transition:
-                        page.evaluate("a => window.__rkSetFade(a)", transition_alpha(project, n_frames, f, fps))
-                    # Give the compositor one real frame to commit the seeked CSS
-                    # animation state before capturing. This keeps renders
-                    # deterministic under CPU load.
-                    page.wait_for_timeout(2)
                     if progress and (f % 20 == 0 or f == n_frames - 1):
                         elapsed = max(1e-6, time.time() - scene_t0)
                         progress(
