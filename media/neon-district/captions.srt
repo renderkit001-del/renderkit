@@ -1,6 +1,6 @@
 1
 00:00:00,150 --> 00:00:01,470
-At two in the morning, the
+At 2 in the morning, the
 
 2
 00:00:01,510 --> 00:00:03,190
@@ -27,9 +27,9 @@ building something the daylight will
 never understand.
 
 8
-00:00:15,183 --> 00:00:17,003
+00:00:15,183 --> 00:00:16,983
 The city confesses only to those
 
 9
-00:00:17,043 --> 00:00:17,743
+00:00:17,023 --> 00:00:17,723
 still awake.
