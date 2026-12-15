@@ -1,6 +1,39 @@
 {
   "graphics": [
     {
+      "id": "renderkit-banner",
+      "title": "RenderKit Channel Banner",
+      "description": "2560x1440 YouTube banner; key content sits in the 1546x423 safe area.",
+      "tags": [
+        "youtube",
+        "banner",
+        "renderkit"
+      ],
+      "kind": "youtube_banner",
+      "kind_label": "YouTube banner",
+      "width": 2560,
+      "height": 1440,
+      "orientation": "horizontal",
+      "slides": [
+        {
+          "id": "banner",
+          "file": "01-banner.png",
+          "url": "media/graphics/renderkit-banner/01-banner.png",
+          "bytes": 1142211,
+          "width": 2560,
+          "height": 1440
+        }
+      ],
+      "slide_count": 1,
+      "preview": "media/graphics/renderkit-banner/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-renderkit-banner/preview.mp4",
+      "bytes": 1142211,
+      "created_at": "2026-12-15T18:40:30Z",
+      "render_ms": 2271,
+      "instabox": null
+    },
+    {
       "id": "loop-thumbnail",
       "title": "A Loop Is a Promise",
       "description": "YouTube thumbnail for the code-loop explainer.",
@@ -116,30 +149,6 @@
       "instabox": null
     },
     {
-      "id": "renderkit-banner",
-      "title": "RenderKit Channel Banner",
-      "description": "2560x1440 YouTube banner; key content sits in the 1546x423 safe area.",
-      "tags": [
-        "youtube",
-        "banner",
-        "renderkit"
-      ],
-      "kind": "youtube_banner",
-      "kind_label": "YouTube banner",
-      "width": 2560,
-      "height": 1440,
-      "orientation": "horizontal",
-      "slides": [],
-      "slide_count": 0,
-      "preview": "media/graphics/renderkit-banner/preview.mp4",
-      "zip": null,
-      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-renderkit-banner/preview.mp4",
-      "bytes": 1142211,
-      "created_at": "2026-12-15T18:36:01Z",
-      "render_ms": 2698,
-      "instabox": null
-    },
-    {
       "id": "renderkit-logo",
       "title": "RenderKit Logo",
       "description": "Transparent 1080x1080 logo lockup for profile or single post.",
@@ -170,5 +179,5 @@
     "banners": 1,
     "logos": 1
   },
-  "updated_at": "2026-12-15T18:40:24Z"
+  "updated_at": "2026-12-15T18:40:39Z"
 }
