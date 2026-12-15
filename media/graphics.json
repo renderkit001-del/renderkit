@@ -1,6 +1,30 @@
 {
   "graphics": [
     {
+      "id": "focus-single",
+      "title": "Deep Work Is a Door",
+      "description": "1080x1350 Instagram single post.",
+      "tags": [
+        "focus",
+        "instagram",
+        "single"
+      ],
+      "kind": "instagram_single",
+      "kind_label": "Instagram post",
+      "width": 1080,
+      "height": 1350,
+      "orientation": "vertical",
+      "slides": [],
+      "slide_count": 0,
+      "preview": "media/graphics/focus-single/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-focus-single/preview.mp4",
+      "bytes": 442274,
+      "created_at": "2026-12-15T18:35:33Z",
+      "render_ms": 1819,
+      "instabox": null
+    },
+    {
       "id": "discipline-carousel",
       "title": "Discipline Is a System",
       "description": "A three-slide Instagram carousel about building a discipline system.",
@@ -26,11 +50,11 @@
     }
   ],
   "stats": {
-    "count": 1,
+    "count": 2,
     "carousels": 1,
     "thumbnails": 0,
     "banners": 0,
     "logos": 0
   },
-  "updated_at": "2026-12-15T18:35:46Z"
+  "updated_at": "2026-12-15T18:36:12Z"
 }
