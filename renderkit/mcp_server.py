@@ -164,12 +164,74 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         return json.dumps({"path": str(out), "duration": round(dur, 3), "voice": voice}, ensure_ascii=False)
 
     @server.tool()
+    def renderkit_generate_sfx(prompt: str, duration: float = 2.0, provider: str = "procedural") -> str:
+        """Generate a sound effect (procedural zero-key synthesis, or stable-audio with HF_TOKEN)."""
+        from .spec import RenderSettings, SfxEvent
+        from .sfx import generate_sfx
+
+        out = cache_dir() / "sfx" / f"mcp-{int(time.time() * 1000)}.wav"
+        settings = RenderSettings(sfx_provider="procedural" if provider == "auto" else provider)
+        event = SfxEvent(name="sfx", prompt=prompt, duration=max(0.25, min(11.0, duration)), provider=provider)
+        path, dur = generate_sfx(event, settings, out.parent)
+        return json.dumps({"path": str(path), "duration": round(dur, 3), "provider": provider}, ensure_ascii=False)
+
+    @server.tool()
     def renderkit_transcribe(audio_path: str, model: str = "base.en") -> str:
         """Transcribe an audio file locally with faster-whisper, returning word timestamps."""
         from .captions import transcribe_words
 
         words = transcribe_words(Path(audio_path), model)
         return json.dumps({"count": len(words), "words": words[:400]}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_create_graphic(
+        project: dict,
+        graphic_id: str = "",
+        wait: bool = False,
+        wait_timeout_seconds: int = 2400,
+    ) -> str:
+        """Render a social graphic pack (Instagram carousel/single, YouTube thumbnail/banner, logo).
+
+        The spec is committed to render-jobs and a GitHub Actions graphics job renders it.
+        Set RENDERKIT_MCP_MODE=local to render on this machine instead.
+        """
+        try:
+            from .spec import GraphicProject, load_graphic
+
+            gp = load_graphic(project)
+            graphic_id = (graphic_id or gp.id).strip().lower()
+            mode = os.environ.get("RENDERKIT_MCP_MODE", "github").lower()
+            if mode == "local":
+                from .graphics import render_graphic
+
+                out = Path(cache_dir()) / "graphics" / graphic_id
+                meta = render_graphic(gp.model_dump(mode="json"), out)
+                return json.dumps({"ok": True, "mode": "local", **meta}, ensure_ascii=False)
+            from .github import dispatch_graphic, wait_for_run
+
+            info = dispatch_graphic(gp.model_dump(mode="json"), graphic_id)
+            if not wait or not info.get("run_id"):
+                return json.dumps({"ok": True, **info}, ensure_ascii=False)
+            run = wait_for_run(info["run_id"], timeout=wait_timeout_seconds)
+            out = {"ok": run.get("conclusion") == "success", **info, "conclusion": run.get("conclusion"), "run_url": run.get("html_url")}
+            if out["ok"]:
+                entry = _find_graphic_entry(gp.id)
+                if entry:
+                    out["graphic"] = entry
+            return json.dumps(out, ensure_ascii=False)
+        except Exception as e:  # noqa: BLE001
+            return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_list_graphics() -> str:
+        """List every graphic pack in the public gallery."""
+        return json.dumps(_graphics_index(), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_get_graphic(graphic_id: str) -> str:
+        """Get one graphic pack by id."""
+        entry = next((g for g in _graphics_index().get("graphics", []) if g.get("id") == graphic_id), None)
+        return json.dumps(entry or {"ok": False, "error": f"graphic '{graphic_id}' not found"}, ensure_ascii=False)
 
     @server.tool()
     def renderkit_instabox_upload(video_path: str, title: str = "RenderKit video", ttl_hours: float = 6.0) -> str:
@@ -226,6 +288,7 @@ def _render_local(project: Project, out_dir: Path) -> str:
 
 
 _INDEX_CACHE: dict[str, Any] = {"ts": 0.0, "data": {"videos": []}}
+_GRAPHICS_CACHE: dict[str, Any] = {"ts": 0.0, "data": {"graphics": []}}
 
 
 def _gallery_index() -> dict[str, Any]:
@@ -249,6 +312,35 @@ def _gallery_index() -> dict[str, Any]:
     _INDEX_CACHE["ts"] = now
     _INDEX_CACHE["data"] = data
     return data
+
+
+def _graphics_index() -> dict[str, Any]:
+    import requests
+
+    from .github import repo_from_env
+
+    now = time.time()
+    if now - _GRAPHICS_CACHE["ts"] < 20:
+        return _GRAPHICS_CACHE["data"]
+    url = f"https://raw.githubusercontent.com/{repo_from_env()}/gh-pages/media/graphics.json"
+    try:
+        r = requests.get(url, timeout=(10, 30), headers={"Cache-Control": "no-cache"})
+        data = r.json() if r.status_code == 200 else {"graphics": [], "error": f"HTTP {r.status_code}"}
+    except Exception as e:  # noqa: BLE001
+        data = {"graphics": [], "error": str(e)}
+    _GRAPHICS_CACHE["ts"] = now
+    _GRAPHICS_CACHE["data"] = data
+    return data
+
+
+def _find_graphic_entry(graphic_id: str, attempts: int = 6) -> dict[str, Any] | None:
+    for _ in range(attempts):
+        entry = next((g for g in _graphics_index().get("graphics", []) if g.get("id") == graphic_id), None)
+        if entry:
+            return entry
+        time.sleep(5)
+        _GRAPHICS_CACHE["ts"] = 0.0
+    return None
 
 
 def _find_gallery_entry(video_id: str, attempts: int = 6) -> dict[str, Any] | None:

@@ -8,6 +8,12 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | --- | --- |
 | `renderkit_render_video(project, render_id?, wait?)` | Validates the spec, commits it to `render-jobs`, dispatches the parallel GitHub Actions render. `wait=true` polls up to 90s (Worker) / 40min (local) and returns gallery URLs. |
 | `renderkit_render_status(run_id)` | Run status + per-job status. |
+| `renderkit_create_graphic(project, graphic_id?, wait?)` | Render a social graphic pack (carousel, thumbnail, banner, logo). |
+| `renderkit_list_graphics()` | Graphics gallery index. |
+| `renderkit_get_graphic(graphic_id)` | One graphic pack. |
+| `renderkit_generate_sfx(prompt, duration, provider)` | Procedural (zero-key) or Stable Audio SFX; the Worker dispatches an SFX workflow. |
+| `renderkit_instabox_delete(machine_id)` | Delete a preview sandbox. |
+| `renderkit_capabilities()` | Describe the pipeline and creative contract. |
 | `renderkit_list_videos()` | Full gallery index. |
 | `renderkit_get_video(video_id)` | One gallery entry (video, poster, captions, InstaBox). |
 | `renderkit_generate_image(prompt, width, height)` | Cloudflare Workers AI image; returns a local path (Python server) or image content (Worker). |

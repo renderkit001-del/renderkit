@@ -77,8 +77,19 @@ def _cmd_init(args: argparse.Namespace) -> int:
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
-    from .spec import load_project
+    import json
 
+    from .spec import GRAPHIC_KINDS, load_graphic, load_project
+
+    text = Path(args.project).read_text(encoding="utf-8")
+    data = json.loads(text)
+    if isinstance(data, dict) and data.get("kind") in GRAPHIC_KINDS and "slides" in data:
+        gp = load_graphic(data)
+        print(
+            f"OK graphic: {gp.id} '{gp.title}' {gp.kind} {gp.width}x{gp.height}, "
+            f"{len(gp.slides)} slide(s), transparent={gp.transparent}"
+        )
+        return 0
     project = load_project(args.project)
     print(f"OK: {project.id} '{project.title}' {project.width}x{project.height} {project.fps}fps, {len(project.scenes)} scenes")
     return 0
@@ -121,6 +132,56 @@ def _cmd_render(args: argparse.Namespace) -> int:
 
     report = render_full(args.project, args.bundle, Path(args.out), force_images=args.force_images)
     print(json.dumps({"ok": True, **report}, indent=2))
+    return 0
+
+
+def _cmd_sfx(args: argparse.Namespace) -> int:
+    from .spec import RenderSettings, SfxEvent
+    from .sfx import generate_sfx
+
+    event = SfxEvent(
+        name=args.name,
+        prompt=args.prompt,
+        duration=args.duration,
+        volume=1.0,
+        provider=args.provider,
+        seed=args.seed,
+        steps=args.steps,
+    )
+    import shutil
+
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    path, dur = generate_sfx(event, RenderSettings(), target.parent, cache=False)
+    if path != target:
+        shutil.move(str(path), target)
+    print(json.dumps({"ok": True, "path": str(target), "duration": dur}, indent=2))
+    return 0
+
+
+def _cmd_graphic(args: argparse.Namespace) -> int:
+    from .graphics import render_graphic
+
+    meta = render_graphic(args.project, Path(args.out))
+    print(json.dumps({"ok": True, **{k: meta[k] for k in ("id", "kind", "slide_count", "bytes", "preview")}}, indent=2))
+    return 0
+
+
+def _cmd_graphic_publish(args: argparse.Namespace) -> int:
+    from .graphics import publish_graphic_to_github
+    from .github import _token, repo_from_env
+
+    meta = json.loads(Path(args.meta).read_text(encoding="utf-8"))
+    instabox = _read_optional_json(args.instabox)
+    out = publish_graphic_to_github(
+        args.repo or repo_from_env(),
+        args.token or _token(),
+        meta,
+        Path(args.dir),
+        release_url=args.release_url,
+        instabox=instabox,
+    )
+    print(json.dumps({"ok": True, **out}, indent=2))
     return 0
 
 
@@ -266,6 +327,30 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--bundle", default="bundle")
     p.add_argument("--force-images", action="store_true", help="bypass the image cache")
     p.set_defaults(func=_cmd_render)
+
+    p = sub.add_parser("sfx", help="generate a sound effect")
+    p.add_argument("prompt")
+    p.add_argument("--duration", type=float, default=2.0)
+    p.add_argument("--out", default="sfx.wav")
+    p.add_argument("--name", default="sfx")
+    p.add_argument("--provider", choices=["procedural", "stable-audio", "auto"], default="procedural")
+    p.add_argument("--steps", type=int, default=8)
+    p.add_argument("--seed", type=int, default=None)
+    p.set_defaults(func=_cmd_sfx)
+
+    p = sub.add_parser("graphic", help="render a social graphic pack")
+    p.add_argument("project")
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=_cmd_graphic)
+
+    p = sub.add_parser("graphic-publish", help="publish a graphic pack to gh-pages via the GitHub API")
+    p.add_argument("--meta", required=True)
+    p.add_argument("--dir", required=True)
+    p.add_argument("--release-url", default="")
+    p.add_argument("--instabox", default="")
+    p.add_argument("--repo", default="")
+    p.add_argument("--token", default="")
+    p.set_defaults(func=_cmd_graphic_publish)
 
     p = sub.add_parser("voices", help="list Kokoro voices")
     p.add_argument("--model-dir")

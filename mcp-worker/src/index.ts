@@ -84,6 +84,17 @@ async function getRun(env: Env, id: number): Promise<any> {
 }
 
 let galleryCache: { ts: number; data: any } = { ts: 0, data: { videos: [] } };
+let graphicsCache: { ts: number; data: any } = { ts: 0, data: { graphics: [] } };
+
+async function graphicsIndex(env: Env): Promise<any> {
+  if (Date.now() - graphicsCache.ts < 20000) return graphicsCache.data;
+  const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/gh-pages/media/graphics.json`, {
+    headers: { "Cache-Control": "no-cache" },
+  });
+  const data = r.ok ? await r.json() : { graphics: [], error: `HTTP ${r.status}` };
+  graphicsCache = { ts: Date.now(), data };
+  return data;
+}
 
 async function galleryIndex(env: Env): Promise<any> {
   if (Date.now() - galleryCache.ts < 20000) return galleryCache.data;
@@ -338,6 +349,113 @@ export class RenderKitMCP extends McpAgent<Env> {
           return text({ ok: false, error: String(e) });
         }
       },
+    );
+
+    this.server.tool(
+      "renderkit_create_graphic",
+      "Render a social graphic pack (Instagram carousel/single, YouTube thumbnail/banner, transparent logo) from a GraphicProject spec. Commits to render-jobs and dispatches the graphics workflow. wait=true polls up to 90s.",
+      { project: z.object({}).passthrough(), graphic_id: z.string().optional(), wait: z.boolean().optional() },
+      async ({ project, graphic_id, wait }) => {
+        try {
+          if (!project || !Array.isArray((project as any).slides) || !(project as any).slides.length) {
+            return text({ ok: false, error: "project.slides must be a non-empty array" });
+          }
+          const id = (graphic_id || String((project as any).id || "graphic")).toLowerCase();
+          await ensureBranch(this.getEnv(), "render-jobs");
+          await putFile(this.getEnv(), `graphics/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `graphic: ${id}`);
+          const since = Date.now();
+          await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
+            method: "POST",
+            body: JSON.stringify({ event_type: "graphics.request", client_payload: { graphic_id: id, project_path: `graphics/${id}.json`, project_branch: "render-jobs" } }),
+          });
+          const run = await findRun(this.getEnv(), since);
+          const out: Json = { ok: true, graphic_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
+          if (wait && run) {
+            const deadline = Date.now() + 90000;
+            while (Date.now() < deadline) {
+              const current = await getRun(this.getEnv(), run.id);
+              if (current.status === "completed") { out.status = current.status; out.conclusion = current.conclusion; break; }
+              await new Promise((r) => setTimeout(r, 5000));
+            }
+          }
+          return text(out);
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool("renderkit_list_graphics", "List every graphic pack in the public gallery.", {}, async () => text(await graphicsIndex(this.getEnv())));
+
+    this.server.tool(
+      "renderkit_get_graphic",
+      "Get one graphic pack by id.",
+      { graphic_id: z.string() },
+      async ({ graphic_id }) => {
+        const entry = ((await graphicsIndex(this.getEnv())).graphics || []).find((g: any) => g.id === graphic_id);
+        return text(entry || { ok: false, error: `graphic '${graphic_id}' not found` });
+      },
+    );
+
+    this.server.tool(
+      "renderkit_generate_sfx",
+      "Generate a sound effect and publish it as a release asset. Uses RenderKit procedural synthesis by default (no key); stable-audio requires HF_TOKEN in the workflow.",
+      { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["procedural", "stable-audio", "auto"]).default("procedural") },
+      async ({ prompt, duration, sfx_id, provider }) => {
+        try {
+          const id = (sfx_id || `sfx-${Date.now().toString(36)}`).toLowerCase().replace(/[^a-z0-9-]/g, "-");
+          await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
+            method: "POST",
+            body: JSON.stringify({ event_type: "sfx.request", client_payload: { sfx_id: id, prompt, duration, provider } }),
+          });
+          const run = await findRun(this.getEnv(), Date.now());
+          const out: Json = { ok: true, sfx_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
+          if (run) {
+            const deadline = Date.now() + 90000;
+            while (Date.now() < deadline) {
+              const current = await getRun(this.getEnv(), run.id);
+              if (current.status === "completed") {
+                out.conclusion = current.conclusion;
+                out.asset_url = `https://github.com/${repo(this.getEnv())}/releases/download/sfx-${id}/${id}.wav`;
+                break;
+              }
+              await new Promise((r) => setTimeout(r, 5000));
+            }
+          }
+          return text(out);
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_instabox_delete",
+      "Delete an InstaBox preview sandbox by machine id.",
+      { machine_id: z.string() },
+      async ({ machine_id }) => {
+        try {
+          const r = await fetch(`${INSTABOX}/v1/machines/${machine_id}`, {
+            method: "DELETE",
+            headers: { ...ibHeaders(this.getEnv()), "X-Confirm-Delete": machine_id, "Idempotency-Key": crypto.randomUUID() },
+          });
+          return text({ ok: r.ok || r.status === 204, status: r.status });
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_capabilities",
+      "Describe the RenderKit pipeline, creative contract and available spec fields.",
+      {},
+      async () => text({
+        creative: "Every video/graphic is authored in HTML/CSS/JS; no templates or presets.",
+        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "Cloudflare Workers AI", sfx: "procedural or Stable Audio (HF_TOKEN)" },
+        graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"],
+        mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
+      }),
     );
 
     this.server.tool(

@@ -80,6 +80,10 @@ Set with `python scripts/bootstrap.py --repo owner/repo`:
 | `INSTABOX_TEMPLATE` | variable | `agent-browser` (free plan) |
 | `INSTABOX_TTL_HOURS` | variable | `6` |
 
+## Graphics and SFX workflows
+
+`graphics.yml` renders one `GraphicProject` (Instagram carousel/single, YouTube thumbnail/banner, logo) in a single job and publishes it to the Graphics tab. `sfx.yml` generates a sound effect from a prompt and publishes a release asset. Both use the same `render-jobs` spec branch and the same API publisher.
+
 ## Manual dispatch
 
 Actions → **render** → Run workflow, with:

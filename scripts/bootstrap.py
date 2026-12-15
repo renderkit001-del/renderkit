@@ -123,9 +123,12 @@ class GH:
             if src.exists():
                 files[name] = src.read_bytes()
         index = {
+            "version": 2,
+            "page_size": 100,
+            "page_count": 0,
+            "pages": [],
             "updated_at": "2026-01-01T00:00:00Z",
-            "videos": [],
-            "stats": {"count": 0, "total_seconds": 0},
+            "stats": {"count": 0, "total_seconds": 0, "vertical": 0, "horizontal": 0},
         }
         files["media/index.json"] = json.dumps(index, indent=2).encode()
         blobs: dict[str, str] = {}

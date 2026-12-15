@@ -82,6 +82,96 @@ class AssetRef(StrictModel):
         return v
 
 
+GRAPHIC_KINDS = ("instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo")
+GRAPHIC_SIZES = {
+    "instagram_carousel": (1080, 1350),
+    "instagram_single": (1080, 1350),
+    "youtube_thumbnail": (1280, 720),
+    "youtube_banner": (2560, 1440),
+    "logo": (1080, 1080),
+}
+
+
+class GraphicFrame(StrictModel):
+    """One rendered frame/slide. Every visual is the agent's own HTML/CSS/JS."""
+
+    id: str
+    html: str = ""
+    css: str = ""
+    js: str = ""
+    images: list[ImageRef] = Field(default_factory=list, max_length=16)
+    capture_time: float = Field(default=0.4, ge=0.0, le=30.0, description="Scene-local time to capture")
+    background: str = Field(default="#000000", description="CSS background, or transparent")
+    data: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("id")
+    @classmethod
+    def _id(cls, v: str) -> str:
+        if not ID_RE.match(v) or len(v) > 64:
+            raise ValueError("frame id: lowercase slug, max 64")
+        return v
+
+
+class GraphicRenderSettings(StrictModel):
+    image_workers: int = Field(default=4, ge=1, le=8)
+    screenshot_format: Literal["png", "jpeg"] = "png"
+    jpeg_quality: int = Field(default=95, ge=60, le=100)
+
+
+class GraphicProject(StrictModel):
+    """A social graphic pack: carousel, single post, thumbnail, banner or logo."""
+
+    id: str
+    title: str = Field(..., min_length=1, max_length=160)
+    description: str = Field(default="", max_length=500)
+    tags: list[str] = Field(default_factory=list, max_length=12)
+    kind: Literal["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"]
+    width: int | None = Field(default=None, ge=256, le=3840)
+    height: int | None = Field(default=None, ge=256, le=3840)
+    transparent: bool | None = Field(default=None, description="Logo default: true")
+    slides: list[GraphicFrame] = Field(..., min_length=1, max_length=20)
+    assets: list[AssetRef] = Field(default_factory=list, max_length=40)
+    data: dict[str, Any] = Field(default_factory=dict)
+    render: GraphicRenderSettings = Field(default_factory=GraphicRenderSettings)
+
+    @field_validator("id")
+    @classmethod
+    def _id(cls, v: str) -> str:
+        if not ID_RE.match(v) or len(v) > 64:
+            raise ValueError("graphic id: lowercase slug, max 64")
+        return v
+
+    @field_validator("width", "height")
+    @classmethod
+    def _even(cls, v: int | None) -> int | None:
+        if v is not None and v % 2:
+            raise ValueError("width and height must be even")
+        return v
+
+    @model_validator(mode="after")
+    def _defaults(self) -> "GraphicProject":
+        if self.width is None or self.height is None:
+            w, h = GRAPHIC_SIZES[self.kind]
+            object.__setattr__(self, "width", self.width or w)
+            object.__setattr__(self, "height", self.height or h)
+        if self.transparent is None:
+            object.__setattr__(self, "transparent", self.kind == "logo")
+        max_slides = 20 if self.kind == "instagram_carousel" else (4 if self.kind == "logo" else 1)
+        if len(self.slides) > max_slides:
+            raise ValueError(f"{self.kind} allows at most {max_slides} slide(s)")
+        ids = [s.id for s in self.slides]
+        if len(ids) != len(set(ids)):
+            raise ValueError("slide ids must be unique")
+        asset_names = [a.name for a in self.assets]
+        if len(asset_names) != len(set(asset_names)):
+            raise ValueError("asset names must be unique")
+        return self
+
+    @property
+    def orientation(self) -> str:
+        return "vertical" if int(self.height or 0) > int(self.width or 0) else "horizontal"
+
+
 class Captions(StrictModel):
     """Caption track, burned into the frames from an HTML/CSS template.
 
@@ -128,11 +218,36 @@ class Music(StrictModel):
     fade_out: float = Field(default=2.0, ge=0.0, le=30.0)
 
 
+class SfxEvent(StrictModel):
+    """A sound effect placed on the final timeline.
+
+    ``provider``: procedural (zero-key, deterministic synthesis), stable-audio
+    (Stable Audio Open Small / Stable Audio 3 Small SFX; needs HF_TOKEN and
+    license acceptance), or auto (procedural unless Stable Audio is available).
+    """
+
+    name: str = Field(..., description="Unique slug used for the cached WAV")
+    prompt: str = Field(..., min_length=1, max_length=400)
+    start: float = Field(default=0.0, ge=0.0, le=3600)
+    duration: float = Field(default=2.0, gt=0.0, le=11.0)
+    volume: float = Field(default=0.8, ge=0.0, le=1.0)
+    provider: Literal["procedural", "stable-audio", "auto"] = "auto"
+    steps: int = Field(default=8, ge=1, le=50)
+    seed: int | None = Field(default=None, ge=0, le=2**31 - 1)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        if not ID_RE.match(v) or len(v) > 64:
+            raise ValueError("sfx name: lowercase slug, max 64")
+        return v
+
+
 class RenderSettings(StrictModel):
     """Engine knobs. Defaults render crisp 60fps video at 1920x1080."""
 
     max_chunk_seconds: float = Field(default=25.0, ge=5.0, le=300.0)
-    max_chunks: int = Field(default=12, ge=1, le=32)
+    max_chunks: int = Field(default=16, ge=1, le=32)
     image_workers: int = Field(default=4, ge=1, le=8)
     screenshot_format: Literal["png", "jpeg"] = "png"
     jpeg_quality: int = Field(default=95, ge=60, le=100)
@@ -143,6 +258,9 @@ class RenderSettings(StrictModel):
     image_providers: list[str] = Field(default_factory=lambda: ["lucid", "klein", "phoenix", "schnell"])
     whisper_model: str = Field(default="base.en")
     placeholder_on_image_error: bool = True
+    sfx_provider: Literal["procedural", "stable-audio", "auto"] = Field(default="procedural", description="Default SFX provider")
+    sfx_model: str = Field(default="stabilityai/stable-audio-open-small")
+    sfx_steps: int = Field(default=8, ge=1, le=50)
 
 
 class Scene(StrictModel):
@@ -193,6 +311,7 @@ class Project(StrictModel):
     voice: Voice = Field(default_factory=Voice)
     captions: Captions = Field(default_factory=Captions)
     music: Music | None = None
+    sfx: list[SfxEvent] = Field(default_factory=list, max_length=40)
     assets: list[AssetRef] = Field(default_factory=list, max_length=40)
     scenes: list[Scene] = Field(..., min_length=1, max_length=60)
     data: dict[str, Any] = Field(default_factory=dict)
@@ -237,6 +356,9 @@ class Project(StrictModel):
         asset_names = [a.name for a in self.assets]
         if len(asset_names) != len(set(asset_names)):
             raise ValueError("asset names must be unique")
+        sfx_names = [e.name for e in self.sfx]
+        if len(sfx_names) != len(set(sfx_names)):
+            raise ValueError("sfx names must be unique")
         for s in self.scenes:
             has_audio = bool(s.audio) or (s.narration and self.voice.provider == "kokoro")
             if s.duration is None and not has_audio:
@@ -273,3 +395,18 @@ def load_project(source: str | Path | dict) -> Project:
         return Project.model_validate_json(p.read_text(encoding="utf-8"))
     raise ValueError(f"project file not found: {source}")
 
+
+
+def load_graphic(source: str | Path | dict) -> GraphicProject:
+    """Load a GraphicProject from a JSON file path, JSON string or dict."""
+    if isinstance(source, GraphicProject):
+        return source
+    if isinstance(source, dict):
+        return GraphicProject.model_validate(source)
+    text = str(source)
+    if text.lstrip().startswith("{"):
+        return GraphicProject.model_validate_json(text)
+    p = Path(text)
+    if p.exists():
+        return GraphicProject.model_validate_json(p.read_text(encoding="utf-8"))
+    raise ValueError(f"graphic file not found: {source}")

@@ -4,6 +4,8 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+
+from .gallery_index import ensure_manifest, insert_entry, page_path
 import os
 import shutil
 from pathlib import Path
@@ -216,6 +218,35 @@ def publish_entry_to_github(
                     continue
                 raise
 
+    def get_json(path: str):
+        existing = get(path)
+        if existing.status_code != 200:
+            return None, None
+        info = existing.json()
+        try:
+            value = json.loads(base64.b64decode(info["content"]).decode("utf-8"))
+        except Exception:  # noqa: BLE001
+            return None, info.get("sha")
+        return value, info.get("sha")
+
+    def put_json(path: str, value: Any, message: str) -> None:
+        body: dict[str, Any] = {
+            "message": message,
+            "content": base64.b64encode(json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8")).decode(),
+            "branch": "gh-pages",
+        }
+        for attempt in range(6):
+            _, sha = get_json(path)
+            if sha:
+                body["sha"] = sha
+            try:
+                g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
+                return
+            except g.GitHubError as e:
+                if e.status == 409 and attempt < 5:
+                    continue
+                raise
+
     if ui_dir:
         for name in ("index.html", "style.css", "app.js", "favicon.svg"):
             src = Path(ui_dir) / name
@@ -245,37 +276,23 @@ def publish_entry_to_github(
         download_url=release_url or video_url,
         instabox=instabox,
     )
-    last_error: Exception | None = None
-    for attempt in range(6):
-        existing = get("media/index.json")
-        if existing.status_code == 200:
-            info = existing.json()
-            import json as _json
+    legacy_index, _ = get_json("media/index.json")
+    manifest, pages_to_upload = ensure_manifest(legacy_index)
+    if pages_to_upload:
+        for page in pages_to_upload:
+            put_json(page_path(page["page"]), page, "gallery: migrate page")
+        put_json("media/index.json", manifest, "gallery: migrate index")
 
-            index = _json.loads(base64.b64decode(info["content"]).decode("utf-8"))
-            sha = info["sha"]
-        else:
-            index = {"videos": [], "stats": {}}
-            sha = None
-        index["videos"] = [v for v in index.get("videos", []) if v.get("id") != entry["id"]]
-        index["videos"].append(entry)
-        videos = sorted(index["videos"], key=lambda v: v.get("created_at", ""), reverse=True)
-        index["videos"] = videos
-        index["stats"] = {"count": len(videos), "total_seconds": round(sum(float(v.get("duration") or 0) for v in videos), 2)}
-        index["updated_at"] = now_iso()
-        body: dict[str, Any] = {
-            "message": f"gallery: {meta['id']}",
-            "content": base64.b64encode(json.dumps(index, ensure_ascii=False, indent=2).encode("utf-8")).decode(),
-            "branch": "gh-pages",
-        }
-        if sha:
-            body["sha"] = sha
-        try:
-            g._request("PUT", f"/repos/{repo}/contents/media/index.json", token=token, json_body=body)
-            return {"ok": True, "entry": entry, "count": len(videos)}
-        except g.GitHubError as e:
-            last_error = e
-            if e.status == 409 and attempt < 5:
-                continue
-            raise
-    raise RuntimeError(f"could not update gallery index: {last_error}")
+    manifest = insert_entry(
+        manifest,
+        entry,
+        lambda path: (get_json(path)[0] or {}),
+        lambda path, value: put_json(path, value, "gallery: page"),
+    )
+    put_json("media/index.json", manifest, f"gallery: {meta['id']}")
+    return {
+        "ok": True,
+        "entry": entry,
+        "count": manifest["stats"]["count"],
+        "page_count": manifest.get("page_count", 1),
+    }

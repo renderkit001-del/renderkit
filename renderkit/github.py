@@ -166,6 +166,49 @@ def dispatch_render(
     }
 
 
+def dispatch_graphic(
+    project: dict[str, Any] | str | Path,
+    graphic_id: str,
+    *,
+    repo: str | None = None,
+    token: str | None = None,
+    options: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Commit a GraphicProject spec and dispatch the graphics workflow."""
+    repo = repo or repo_from_env()
+    token = token or _token()
+    if isinstance(project, (str, Path)):
+        project = json.loads(Path(project).read_text(encoding="utf-8"))
+    ensure_branch(repo, "render-jobs", token)
+    path = f"graphics/{graphic_id}.json"
+    put_file(
+        repo,
+        path,
+        json.dumps(project, ensure_ascii=False, indent=2),
+        "render-jobs",
+        f"graphic: {graphic_id} - {project.get('title', '')[:60]}",
+        token,
+    )
+    _request(
+        "POST",
+        f"/repos/{repo}/dispatches",
+        token=token,
+        json_body={
+            "event_type": "graphics.request",
+            "client_payload": {"graphic_id": graphic_id, "project_path": path, "project_branch": "render-jobs"},
+        },
+    )
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=5)
+    run = find_run(repo, token=token, since=since, event="repository_dispatch", wait=60)
+    return {
+        "graphic_id": graphic_id,
+        "repo": repo,
+        "project_path": path,
+        "run_id": run.get("id") if run else None,
+        "run_url": run.get("html_url") if run else None,
+    }
+
+
 def list_runs(
     repo: str | None = None,
     *,

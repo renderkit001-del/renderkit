@@ -2,7 +2,9 @@
 
 **Turn a link, a prompt and an AI agent into a finished 60fps video.**
 
-**Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) (6 demo videos) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
+**Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
+
+**v2:** social graphics (Instagram carousels/posts, exact YouTube banner/thumbnail, transparent logos), procedural + Stable Audio SFX, a paginated gallery built for 100k videos, richer MCP tools and self-deleting InstaBox previews.
 
 RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the image prompts and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, illustrates them with Cloudflare Workers AI images, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
 
@@ -19,6 +21,9 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 - **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are byte-identical.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840) with matching AI images.
 - **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
+- **Sound design**: procedural SFX synthesis (whooshes, impacts, risers, rain, drones...) with no model and no key, or optional Stable Audio Open Small / Stable Audio 3 Small SFX through `stable-audio-tools` (Hugging Face gated; set `HF_TOKEN`). Effects are placed on the timeline and mixed under narration.
+- **Social graphics**: Instagram carousels and single posts, exact 2560x1440 YouTube banners with the 1546x423 safe area respected, 1280x720 thumbnails and transparent logo packs. Every slide is HTML/CSS/JS, rendered by Chromium and published to the Graphics tab.
+- **Scalable gallery**: 100 videos per page, pages fetched only while scrolling, hover video previews, search, filters and a Graphics section.
 - **Parallel backend**: the timeline is split into whole-scene chunks and rendered on GitHub-hosted runners concurrently, then joined and muxed.
 - **URL control**: an MCP server (stdio or streamable HTTP) exposes rendering, status, gallery, image generation and InstaBox previews to any agent.
 - **Public gallery**: GitHub Pages shows every video with posters, search, filters, captions and download links.
@@ -94,7 +99,7 @@ Every scene can also use `js` (executed at load with a virtual clock), `data` (a
 4. **Captions** — faster-whisper transcribes the generated narration at 16kHz and returns word timestamps; cues are grouped and offset into global time. Silent scenes fall back to deterministic linear timing.
 5. **Chunk plan** — whole scenes are grouped into chunks (default ≤25s, ≤12 chunks); no scene is ever split.
 6. **Frames** — Chromium (Playwright) loads each scene once, then seeks `t = frame/fps` through a virtual clock and screenshots every frame straight into FFmpeg's stdin (PNG or JPEG).
-7. **Join** — segments are concatenated, narration (and optional music) is muxed, captions are already burned in; poster, GIF preview and sidecar VTT/SRT are produced.
+7. **Join** — segments are concatenated, narration, optional music and SFX are muxed, captions are already burned in; poster, GIF preview and sidecar VTT/SRT are produced.
 
 ## GitHub Actions backend (parallel renders)
 
@@ -164,7 +169,7 @@ A public endpoint is deployed as a Cloudflare Worker:
 https://renderkit-mcp.renderkit-mcp.workers.dev/mcp
 ```
 
-Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_generate_image`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_instabox_upload`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, plus the `gallery://index` resource.
+Tools: `renderkit_render_video`, `renderkit_render_status`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_generate_image`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, `renderkit_capabilities`, plus the `gallery://index` resource.
 
 An agent workflow (this is the whole product):
 
@@ -178,6 +183,35 @@ Full tool reference, worker deployment and agent playbook: [docs/MCP.md](docs/MC
 ## Gallery
 
 `gallery/` is a dependency-free static site. Every render writes `media/index.json` on the `gh-pages` branch with title, tags, duration, poster, captions, release and InstaBox URLs. Features: search, orientation and tag filters, sorting, responsive cards, modal player with WebVTT captions, SRT download, copy-link deep links (`#<video-id>`).
+
+## Social graphics
+
+```bash
+renderkit graphic examples/graphics/instagram-carousel-discipline.json --out out
+```
+
+A `GraphicProject` has a `kind` (platform target) and one or more `slides`, each with its own HTML/CSS/JS. Outputs are platform-exact PNG/JPEG (with YouTube/Instagram file-size limits enforced), a 60fps preview MP4 and a ZIP for carousels. `publish_graphic_to_github` adds it to the Graphics tab.
+
+| Kind | Size | Notes |
+| --- | --- | --- |
+| `instagram_carousel` | 1080x1350 | 1-20 slides, ZIP pack |
+| `instagram_single` | 1080x1350 | One post |
+| `youtube_thumbnail` | 1280x720 | 2MB limit, JPEG fallback |
+| `youtube_banner` | 2560x1440 | 6MB limit; 1546x423 safe area |
+| `logo` | 1080x1080 | Transparent PNG, 1-4 variants |
+
+## Sound design
+
+Add `sfx` events to any project (global timeline):
+
+```json
+"sfx": [
+  {"name": "whoosh", "prompt": "cinematic whoosh", "start": 0.0, "duration": 1.5, "volume": 0.7},
+  {"name": "impact", "prompt": "deep boom with sub", "start": 2.5, "duration": 1.2, "volume": 0.9}
+]
+```
+
+The default provider is procedural: deterministic, zero-key synthesis that runs on any CPU runner. `render.sfx_provider = "stable-audio"` uses Stable Audio Open Small / Stable Audio 3 Small SFX through `stable-audio-tools`; those models are gated on Hugging Face, so set `HF_TOKEN` and accept the license. If the model is unavailable, RenderKit falls back to procedural synthesis and never blocks a render.
 
 ## InstaBox previews
 
@@ -205,7 +239,8 @@ renderkit instabox cleanup --max-age 6
 | `Whisper` returns no words | The engine resamples narration to 16kHz before transcription; silent scenes use linear timing. |
 | Video missing from Pages | GitHub Pages has a 100MB file limit; files >90MB stay on the release and the gallery links there. |
 | Private repo Pages 404 | GitHub Free Pages requires a public repository (or Pro/Team for private). |
-| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. |
+| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. Previews also self-delete at TTL. |
+| Stable Audio SFX is not used | The model is gated on Hugging Face. Set `HF_TOKEN` and accept the model license; otherwise the procedural engine is used (it always works). |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
 | Images are abstract gradients | Cloudflare Workers AI free tier has a daily neuron quota (10,000). It resets at 00:00 UTC; re-render with `--force-images` (or `RENDERKIT_FORCE_IMAGES=1`) to regenerate real images. The engine always renders; it never blocks a video on a provider outage. |
 
@@ -218,6 +253,8 @@ renderkit instabox cleanup --max-age 6
 | `examples/night-city.json` | 1920x1080 | 4 | Noir stills, typewriter text, monospace captions |
 | `examples/code-loop.json` | 1920x1080 | 4 | Typographic code explainer, no images, fast first render |
 | `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
+| `examples/sfx-demo.json` | 1920x1080 | 3 | Procedural SFX mixed under narration |
+| `examples/graphics/*.json` | various | 1-3 | Carousel, thumbnail, banner, logo, single post |
 
 Render one:
 

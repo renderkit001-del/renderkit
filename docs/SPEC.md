@@ -111,12 +111,57 @@ Reference with `{{asset:name}}`, e.g. `<script src="{{asset:gsap.min.js}}">` or 
 | `model` | string | `null` | Whisper model override (e.g. `small.en`). |
 | `js` | string | `""` | Optional caption JS. Define `window.__rkCaptionHook(markup, activeWordIndex)` for custom caption motion. |
 
+## Sound effects
+
+```json
+"sfx": [
+  {"name": "whoosh", "prompt": "cinematic whoosh", "start": 0.0, "duration": 1.5, "volume": 0.7}
+]
+```
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `name` | string | required | Unique slug. |
+| `prompt` | string | required | Sound description. |
+| `start` | number | `0` | Seconds on the final timeline. |
+| `duration` | number | `2.0` | 0.25-11s. |
+| `volume` | number | `0.8` | 0-1. |
+| `provider` | `procedural`, `stable-audio`, `auto` | `auto` | Procedural is zero-key; Stable Audio needs `HF_TOKEN`. |
+| `steps` | int | `8` | Stable Audio diffusion steps. |
+| `seed` | int | `null` | Deterministic seed. |
+
+## Graphics
+
+A `GraphicProject` is a separate spec for social assets:
+
+```json
+{
+  "id": "discipline-carousel",
+  "title": "Discipline Is a System",
+  "kind": "instagram_carousel",
+  "slides": [
+    {"id": "cover", "html": "<h1>DISCIPLINE IS A SYSTEM</h1>", "css": "..."}
+  ]
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `kind` | enum | `instagram_carousel`, `instagram_single`, `youtube_thumbnail`, `youtube_banner`, `logo` |
+| `width` / `height` | int | Default per kind; override allowed (even, 256-3840). |
+| `transparent` | bool | Logo default true. |
+| `slides` | object[] | 1-20 carousel, 1-4 logo, 1 otherwise. |
+| `assets` | object[] | Fonts/frameworks copied into the bundle. |
+| `render` | object | image_workers, screenshot_format, jpeg_quality. |
+
+`GraphicFrame` has `id`, `html`, `css`, `js`, `images`, `capture_time` (0-30s), `background`, `data`.
+
 ## Render settings
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `max_chunk_seconds` | number | `25` | 5-300. |
-| `max_chunks` | int | `12` | 1-32. Actions also caps matrix at 8 parallel jobs. |
+| `max_chunks` | int | `16` | 1-32. Actions runs up to 10 chunks in parallel. |
 | `image_workers` | int | `4` | Parallel image generation. |
 | `screenshot_format` | `"png"` or `"jpeg"` | `"png"` | PNG is crisp; JPEG is faster. |
 | `jpeg_quality` | int | `95` | 60-100. |

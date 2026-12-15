@@ -1,0 +1,160 @@
+name: graphics
+
+# Render a social graphic pack: Instagram carousel/single, YouTube thumbnail
+# or banner (exact platform sizes), or a transparent logo. Each slide is the
+# agent's own HTML/CSS/JS rendered by Chromium, then published to the gallery's
+# Graphics section.
+
+on:
+  repository_dispatch:
+    types: [graphics.request]
+  workflow_dispatch:
+    inputs:
+      graphic_id:
+        description: "Graphic id (graphics/<id>.json on the project branch)"
+        required: true
+      project_path:
+        description: "Spec path inside the project branch"
+        required: false
+        default: ""
+      project_branch:
+        description: "Branch holding the spec"
+        required: false
+        default: "render-jobs"
+
+concurrency:
+  group: graphic-${{ github.event.client_payload.graphic_id || github.event.inputs.graphic_id || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+  INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+
+jobs:
+  render:
+    name: graphic + publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      graphic_id: ${{ steps.meta.outputs.graphic_id }}
+      title: ${{ steps.meta.outputs.title }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.client_payload.project_branch || github.event.inputs.project_branch || 'render-jobs' }}
+          path: spec
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/renderkit
+            ~/.cache/ms-playwright
+          key: renderkit-${{ runner.os }}-${{ hashFiles('requirements.txt', 'pyproject.toml') }}
+          restore-keys: |
+            renderkit-${{ runner.os }}-
+
+      - name: Install FFmpeg
+        run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+
+      - name: Install engine
+        run: pip install -e .
+
+      - name: Install Chromium
+        run: python -m playwright install chromium
+
+      - name: Resolve project path
+        id: project
+        run: |
+          PAYLOAD='${{ github.event.client_payload.project_path || github.event.inputs.project_path || '' }}'
+          if [ -n "$PAYLOAD" ]; then
+            echo "path=spec/$PAYLOAD" >> "$GITHUB_OUTPUT"
+          else
+            RID='${{ github.event.client_payload.graphic_id || github.event.inputs.graphic_id }}'
+            echo "path=spec/graphics/$RID.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Render graphic
+        run: renderkit graphic "${{ steps.project.outputs.path }}" --out out
+
+      - name: Metadata
+        id: meta
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path("out/graphic.json").read_text())
+          Path("/tmp/graphic.env").write_text(f"graphic_id={m['id']}\ntitle={m['title']}\n")
+          PY
+          cat /tmp/graphic.env >> "$GITHUB_OUTPUT"
+
+      - name: Release notes
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path("out/graphic.json").read_text())
+          Path("release.md").write_text(
+              f"# {m['title']}\n\n{m.get('description','')}\n\n"
+              f"- Type: {m['kind_label']}\n- Size: {m['width']}x{m['height']}\n"
+              f"- Slides: {m['slide_count']}\n- Total: {m['bytes']/1e6:.2f} MB\n\n"
+              f"Rendered by [RenderKit](https://github.com/renderkit001-del/renderkit) from pure HTML/CSS/JS.\n"
+          )
+          PY
+
+      - name: InstaBox preview (optional)
+        continue-on-error: true
+        run: |
+          rm -f instabox.json instabox.tmp.json
+          if [ -z "$INSTABOX_API_KEY" ]; then echo "no InstaBox key"; exit 0; fi
+          if renderkit instabox upload --video out/preview.mp4 \
+            --title "${{ steps.meta.outputs.title }}" --ttl 1 > instabox.tmp.json; then
+            mv instabox.tmp.json instabox.json
+            cat instabox.json
+          else
+            rm -f instabox.tmp.json
+            exit 0
+          fi
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: graphic-${{ steps.meta.outputs.graphic_id }}
+          name: ${{ steps.meta.outputs.title }}
+          body_path: release.md
+          files: |
+            out/slides/*
+            out/preview.mp4
+            out/graphic.json
+          fail_on_unmatched_files: false
+
+      - name: Publish to gallery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f instabox.json ]; then IB=instabox.json; else IB=""; fi
+          if [ -f "out/carousel.zip" ]; then ASSET="carousel.zip"; else ASSET="preview.mp4"; fi
+          renderkit graphic-publish --meta out/graphic.json --dir out \
+            --release-url "https://github.com/${{ github.repository }}/releases/download/graphic-${{ steps.meta.outputs.graphic_id }}/$ASSET" \
+            --instabox "$IB"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphic-${{ steps.meta.outputs.graphic_id }}
+          path: out
+          retention-days: 7

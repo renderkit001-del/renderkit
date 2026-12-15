@@ -9,6 +9,7 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, AI ima
 | `night-city.json` | Neon District | 1920x1080 60fps | 4 | am_michael | Noir story, typewriter text, monospace captions |
 | `code-loop.json` | How a Loop Works | 1920x1080 60fps | 4 | af_bella | Typographic code explainer, no images, fastest first render |
 | `ai-agent-day.json` | What an AI Agent Does All Day | 1080x1920 60fps | 4 | am_adam | Vertical AI explainer, orbit rings, memory grid, violet captions |
+| `sfx-demo.json` | Sound Design, in Code | 1920x1080 60fps | 3 | af_bella | Procedural whooshes/impacts/risers mixed under narration |
 
 ## Render one locally
 
@@ -45,3 +46,26 @@ renderkit render my-video/project.json --out out
 ```
 
 See `docs/SPEC.md` for every field and token.
+
+
+## Graphics
+
+| File | Kind | Size |
+| --- | --- | --- |
+| `graphics/instagram-carousel-discipline.json` | Instagram carousel (3 slides) | 1080x1350 |
+| `graphics/instagram-single-focus.json` | Instagram single post | 1080x1350 |
+| `graphics/youtube-thumbnail-loop.json` | YouTube thumbnail | 1280x720 |
+| `graphics/youtube-banner-renderkit.json` | YouTube banner (safe area respected) | 2560x1440 |
+| `graphics/logo-renderkit.json` | Transparent logo pack | 1080x1080 |
+
+Render locally:
+
+```bash
+renderkit graphic examples/graphics/instagram-carousel-discipline.json --out out
+```
+
+Or through Actions:
+
+```bash
+# MCP: renderkit_create_graphic with the JSON contents
+```

@@ -88,6 +88,18 @@ def prepare(
         project.render.max_chunks,
     )
     build_audio_track(project, timings, bundle / "audio" / "narration.wav")
+    sfx_files: dict[str, tuple[Path, float]] = {}
+    if project.sfx:
+        from .sfx import generate_project_sfx, mix_into_track
+        import soundfile as sf
+
+        sfx_files = generate_project_sfx(project, bundle)
+        audio, sr = sf.read(str(bundle / "audio" / "narration.wav"), dtype="float32", always_2d=False)
+        if audio.ndim > 1:
+            audio = audio.mean(axis=1)
+        mixed = mix_into_track(audio, project.sfx, sfx_files, sr)
+        sf.write(str(bundle / "audio" / "narration.wav"), mixed, sr, subtype="PCM_16")
+        LOG.info("mixed %d sfx events into the narration track", len(sfx_files))
     write_timing_files(bundle, timings, chunks, project.fps)
     progress({"stage": "prepare", "phase": "timeline", "frames": total_frames(timings), "chunks": len(chunks)})
 
@@ -125,6 +137,7 @@ def prepare(
         "chunks": len(chunks),
         "chunk_plan": [{"index": c.index, "scenes": c.scene_ids, "frames": c.frames, "duration": round(c.duration, 2)} for c in chunks],
         "music": bool(music_file),
+        "sfx_count": len(sfx_files),
         "created_at": now_iso(),
         "prepare_ms": int((time.time() - t0) * 1000),
     }

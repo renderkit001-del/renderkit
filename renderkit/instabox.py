@@ -106,11 +106,14 @@ class InstaBoxClient:
         name: str | None = None,
         template: str | None = None,
         max_wait: int = 300,
+        delete_after_seconds: int | None = None,
     ) -> dict[str, Any]:
         template = template or DEFAULT_TEMPLATE
         body: dict[str, Any] = {"templateId": template}
         if name:
             body["name"] = name
+        if delete_after_seconds:
+            body["deleteAfterSeconds"] = max(60, min(86400, int(delete_after_seconds)))
         idem = str(uuid.uuid4())
         op = self._request(
             "POST", "/v1/machines", json_body=body, headers={"Idempotency-Key": idem}, timeout=120
@@ -210,6 +213,38 @@ class InstaBoxClient:
         ).json()
 
 
+SERVE_PY = """import http.server
+import os
+import socketserver
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+socketserver.ThreadingTCPServer.allow_reuse_address = True
+with socketserver.ThreadingTCPServer(("0.0.0.0", 8080), Handler) as httpd:
+    httpd.serve_forever()
+"""
+
+SERVE_JS = """const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const root = __dirname;
+http.createServer((req, res) => {
+  const u = decodeURIComponent((req.url || '/').split('?')[0]);
+  const p = path.join(root, u === '/' ? 'index.html' : u);
+  fs.readFile(p, (e, d) => {
+    if (e) { res.writeHead(404); res.end('not found'); }
+    else { res.end(d); }
+  });
+}).listen(8080, '0.0.0.0');
+"""
+
+
 def preview_page_html(title: str, video_name: str = "video.mp4", accent: str = "#67e8f9") -> str:
     safe_title = html.escape(title)
     return f"""<!doctype html>
@@ -253,7 +288,9 @@ def create_preview(
         raise FileNotFoundError(video_path)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     machine_name = name or f"renderkit-{stamp}"
-    machine = client.create_sandbox(name=machine_name, template=template)
+    machine = client.create_sandbox(
+        name=machine_name, template=template, delete_after_seconds=int(ttl_hours * 3600)
+    )
     machine_id = machine.get("id")
     LOG.info("InstaBox sandbox %s running", machine_id)
     try:
@@ -262,18 +299,21 @@ def create_preview(
         page = Path(video_path).with_name("index.html")
         page.write_text(preview_page_html(title), encoding="utf-8")
         client.upload_file(machine_id, page, "/data/home/renderkit/index.html")
-        # Prefer python3, fallback to node; both serve the same directory.
+        serve_py = Path(video_path).with_name("serve.py")
+        serve_py.write_text(SERVE_PY, encoding="utf-8")
+        client.upload_file(machine_id, serve_py, "/data/home/renderkit/serve.py")
+        serve_js = Path(video_path).with_name("serve.js")
+        serve_js.write_text(SERVE_JS, encoding="utf-8")
+        client.upload_file(machine_id, serve_js, "/data/home/renderkit/serve.js")
+        # Start a static server, then poll it instead of assuming it is up.
         cmd = (
             "cd /data/home/renderkit && "
-            "if command -v python3 >/dev/null 2>&1; then "
-            "nohup python3 -m http.server 8080 --bind 0.0.0.0 >server.log 2>&1 & "
-            "elif command -v node >/dev/null 2>&1; then "
-            "nohup node -e 'const h=require(\"http\"),f=require(\"fs\"),p=require(\"path\");"
-            "h.createServer((q,s)=>{const u=p.join(process.cwd(),decodeURIComponent(q.url.split(\"?\")[0]));"
-            "f.readFile(u,(e,d)=>{if(e){s.writeHead(404);s.end()}else{s.end(d)}})').listen(8080)' "
+            "nohup bash -c 'python3 serve.py || python serve.py || node serve.js' "
             ">server.log 2>&1 & "
-            "else echo no-server >&2; exit 1; fi; sleep 2; "
-            "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/index.html || true"
+            "for i in 1 2 3 4 5 6 7 8 9 10; do "
+            "code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/index.html || true); "
+            "[ \"$code\" = \"200\" ] && break; sleep 1; done; "
+            "echo \"$code\""
         )
         res = client.exec(machine_id, cmd, timeout_seconds=60)
         code = (res.get("stdout") or "").strip()
