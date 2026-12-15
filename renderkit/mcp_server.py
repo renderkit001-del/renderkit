@@ -129,7 +129,7 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
     @server.tool()
     def renderkit_get_video(video_id: str) -> str:
         """Get one gallery video by id (video URL, poster, captions, InstaBox preview)."""
-        entry = next((v for v in _gallery_index().get("videos", []) if v.get("id") == video_id), None)
+        entry = _find_gallery_entry(video_id)
         return json.dumps(entry or {"ok": False, "error": f"video '{video_id}' not found"}, ensure_ascii=False)
 
     @server.tool()
@@ -288,6 +288,7 @@ def _render_local(project: Project, out_dir: Path) -> str:
 
 
 _INDEX_CACHE: dict[str, Any] = {"ts": 0.0, "data": {"videos": []}}
+_PAGE_CACHE: dict[int, dict[str, Any]] = {}
 _GRAPHICS_CACHE: dict[str, Any] = {"ts": 0.0, "data": {"graphics": []}}
 
 
@@ -345,12 +346,21 @@ def _find_graphic_entry(graphic_id: str, attempts: int = 6) -> dict[str, Any] | 
 
 def _find_gallery_entry(video_id: str, attempts: int = 6) -> dict[str, Any] | None:
     for _ in range(attempts):
-        entry = next((v for v in _gallery_index().get("videos", []) if v.get("id") == video_id), None)
-        if entry:
-            return entry
+        manifest = _gallery_manifest()
+        if manifest.get("version") == 2 and manifest.get("pages"):
+            for n in range(1, int(manifest.get("page_count") or 0) + 1):
+                page = _gallery_page(n, manifest)
+                entry = next((v for v in page.get("videos", []) if v.get("id") == video_id), None)
+                if entry:
+                    return entry
+        else:
+            entry = next((v for v in manifest.get("videos", []) if v.get("id") == video_id), None)
+            if entry:
+                return entry
         time.sleep(5)
         _INDEX_CACHE["ts"] = 0.0
         _INDEX_CACHE["data"] = {"videos": []}
+        _PAGE_CACHE.clear()
     return None
 
 

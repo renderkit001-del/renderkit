@@ -56,13 +56,13 @@ concurrency:
 
 | Thing | Value |
 | --- | --- |
-| Public-repo concurrent jobs | 20 (Free plan); matrix capped at 8 |
+| Public-repo concurrent jobs | 20 (Free plan); matrix capped at 10 |
 | Runner | `ubuntu-latest` (4 vCPU, 16 GB) |
 | Artifact retention | bundle/segment 1 day, final 7 days |
 | Prepare timeout | 35 min |
 | Render chunk timeout | 50 min |
 | Join timeout | 30 min |
-| Chunk size | default 25s / max 12 chunks |
+| Chunk size | default 25s / max 16 chunks |
 | Cloudflare Workers AI | free tier has a daily neuron quota (10,000); when exhausted, renders continue with abstract fallback art and real images return after the 00:00 UTC reset |
 
 First run downloads Chromium (~170MB), Kokoro (~340MB) and Whisper base.en (~150MB). `actions/cache` restores them for later runs, so subsequent renders skip downloads.

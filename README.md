@@ -183,7 +183,7 @@ Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](
 
 ## Gallery
 
-`gallery/` is a dependency-free static site. Every render writes `media/index.json` on the `gh-pages` branch with title, tags, duration, poster, captions, release and InstaBox URLs. Features: search, orientation and tag filters, sorting, responsive cards, modal player with WebVTT captions, SRT download, copy-link deep links (`#<video-id>`).
+`gallery/` is a dependency-free static site. `media/index.json` is a small manifest; each `media/pages/0001.json` holds up to 100 videos and the UI fetches pages only while scrolling, so a 100,000-video gallery never loads one giant JSON. Features: tabs for Videos and Graphics, search, orientation and tag filters, sorting, hover video previews, responsive cards, modal player with WebVTT captions, SRT download, InstaBox preview links and copy-link deep links (`#v/<id>`, `#g/<id>`).
 
 ## Social graphics
 

@@ -53,7 +53,21 @@ def main() -> int:
         )
         if d.status_code in (200, 204):
             deleted += 1
-    print(f"deleted {deleted} spec(s)")
+    r = s.get(f"{API}/repos/{args.repo}/contents/graphics?ref={args.branch}", timeout=30)
+    if r.status_code == 200:
+        for item in r.json():
+            if item.get("type") != "file":
+                continue
+            c = s.get(f"{API}/repos/{args.repo}/commits?path={item['path']}&sha={args.branch}&per_page=1", timeout=30).json()
+            if not c:
+                continue
+            when = dt.datetime.fromisoformat(c[0]["commit"]["committer"]["date"].replace("Z", "+00:00"))
+            if when <= cutoff:
+                print(f"{'would delete' if args.dry_run else 'delete'} {item['path']} ({when.date()})")
+                if not args.dry_run:
+                    s.delete(f"{API}/repos/{args.repo}/contents/{item['path']}", json={"message": f"chore: prune {item['path']}", "sha": item["sha"], "branch": args.branch}, timeout=30)
+                    deleted.append(item["path"])
+    print(f"deleted {len(deleted)} spec(s)")
     return 0
 
 

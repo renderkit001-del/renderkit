@@ -96,7 +96,7 @@ async function graphicsIndex(env: Env): Promise<any> {
   return data;
 }
 
-async function galleryIndex(env: Env): Promise<any> {
+async function galleryManifest(env: Env): Promise<any> {
   if (Date.now() - galleryCache.ts < 20000) return galleryCache.data;
   const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/gh-pages/media/index.json`, {
     headers: { "Cache-Control": "no-cache" },
@@ -104,6 +104,35 @@ async function galleryIndex(env: Env): Promise<any> {
   const data = r.ok ? await r.json() : { videos: [], error: `HTTP ${r.status}` };
   galleryCache = { ts: Date.now(), data };
   return data;
+}
+
+async function galleryPage(env: Env, n: number, manifest: any): Promise<any> {
+  const pageMeta = (manifest.pages || [])[n - 1];
+  if (!pageMeta) return { videos: [] };
+  const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/gh-pages/${pageMeta.file}`, { headers: { "Cache-Control": "no-cache" } });
+  return r.ok ? await r.json() : { videos: [] };
+}
+
+async function galleryIndex(env: Env): Promise<any> {
+  const manifest = await galleryManifest(env);
+  if (manifest.version === 2 && manifest.pages) {
+    const first = await galleryPage(env, 1, manifest);
+    return { ...manifest, videos: first.videos || [], page: 1, note: `page 1 of ${manifest.page_count || 1}` };
+  }
+  return manifest;
+}
+
+async function findVideo(env: Env, id: string): Promise<any | null> {
+  const manifest = await galleryManifest(env);
+  if (manifest.version === 2 && manifest.pages) {
+    for (let n = 1; n <= (manifest.page_count || 0); n++) {
+      const page = await galleryPage(env, n, manifest);
+      const hit = (page.videos || []).find((v: any) => v.id === id);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  return (manifest.videos || []).find((v: any) => v.id === id) || null;
 }
 
 async function generateCfImage(env: Env, prompt: string, width: number, height: number): Promise<{ bytes: ArrayBuffer; provider: string; model: string }> {
@@ -326,7 +355,7 @@ export class RenderKitMCP extends McpAgent<Env> {
       "Get one gallery video by id.",
       { video_id: z.string() },
       async ({ video_id }) => {
-        const entry = ((await galleryIndex(this.getEnv())).videos || []).find((v: any) => v.id === video_id);
+        const entry = await findVideo(this.getEnv(), video_id);
         return text(entry || { ok: false, error: `video '${video_id}' not found` });
       },
     );
