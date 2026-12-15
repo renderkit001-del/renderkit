@@ -84,14 +84,14 @@
     }
   ],
   "music": false,
-  "created_at": "2026-12-15T16:29:53Z",
-  "prepare_ms": 9476,
-  "bytes": 1021761,
-  "sha256": "d4dcad8e7220c6d21655bc0a8ce18ae69cc7ac879ccb60075ad8769cf7389d64",
+  "created_at": "2026-12-15T16:57:37Z",
+  "prepare_ms": 13429,
+  "bytes": 1413562,
+  "sha256": "0dc0681c5fb248fb04bafa32c833eb8e72c1b84d5be31d41ca549780c4422c57",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T16:34:53Z",
-  "join_ms": 1288,
+  "rendered_at": "2026-12-15T17:04:01Z",
+  "join_ms": 1723,
   "fits_pages": true
 }
