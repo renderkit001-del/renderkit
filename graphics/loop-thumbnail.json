@@ -1,0 +1,20 @@
+{
+  "id": "loop-thumbnail",
+  "title": "A Loop Is a Promise",
+  "description": "YouTube thumbnail for the code-loop explainer.",
+  "tags": [
+    "youtube",
+    "thumbnail",
+    "code"
+  ],
+  "kind": "youtube_thumbnail",
+  "slides": [
+    {
+      "id": "thumb",
+      "capture_time": 1.2,
+      "background": "#05070c",
+      "html": "<div class=\"s\">\n  <div class=\"code\">while (!done)<br>{ showUp(); }</div>\n  <div class=\"arrow\">→</div>\n  <h1>A LOOP IS<br><span>A PROMISE</span></h1>\n  <div class=\"tag\">RENDERKIT · 60FPS CODE EXPLAINER</div>\n</div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#0b1a2a,#05070c 70%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.code{position:absolute;left:5%;top:22%;font:500 46px/1.35 ui-monospace,Menlo,monospace;color:#67e8f9;text-shadow:0 0 40px rgba(34,211,238,.25)}\n.arrow{position:absolute;left:37%;top:38%;font:800 90px/1 system-ui;color:#fbbf24}\nh1{position:absolute;right:6%;top:26%;margin:0;text-align:right;font:800 86px/.98 system-ui;letter-spacing:-.02em}\nh1 span{color:#fbbf24}\n.tag{position:absolute;left:5%;bottom:8%;color:#475569;font:600 17px/1.4 ui-monospace,monospace;letter-spacing:.2em}"
+    }
+  ]
+}
