@@ -2,6 +2,37 @@
   "page": 1,
   "videos": [
     {
+      "id": "neon-night-long",
+      "title": "Neon District: Night Stories",
+      "description": "A two-minute noir about the hour when the city stops pretending. Rain, windows, trains, and the people still awake.",
+      "tags": [
+        "story",
+        "cinematic",
+        "night",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 83.62,
+      "duration_label": "1:24",
+      "created_at": "2026-12-15T20:04:39Z",
+      "scene_count": 5,
+      "voice": "am_michael",
+      "model": "auto",
+      "render_ms": 1132675,
+      "bytes": 6375338,
+      "sha256": "d2818332f760b6eff5786f7545dd547f9269c68b6826410c388fbe12501a22af",
+      "poster": "media/neon-night-long/poster.jpg",
+      "video_url": "media/neon-night-long/video.mp4",
+      "captions_url": "media/neon-night-long/captions.vtt",
+      "srt_url": "media/neon-night-long/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-neon-night-long/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "ai-agent-long",
       "title": "How an AI Agent Thinks",
       "description": "A two-minute visual essay on the loop behind every AI agent: goal, tools, memory, error, retry.",
