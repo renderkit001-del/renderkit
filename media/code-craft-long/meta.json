@@ -12,44 +12,44 @@
   "width": 1920,
   "height": 1080,
   "fps": 60.0,
-  "frames": 1750,
-  "duration": 29.167,
+  "frames": 5484,
+  "duration": 91.4,
   "scene_count": 6,
   "scenes": [
     {
       "id": "promise",
-      "duration": 5.533,
-      "frames": 332,
+      "duration": 15.117,
+      "frames": 907,
       "voice": "kokoro"
     },
     {
       "id": "names",
-      "duration": 5.75,
-      "frames": 345,
+      "duration": 17.133,
+      "frames": 1028,
       "voice": "kokoro"
     },
     {
       "id": "delete",
-      "duration": 4.317,
-      "frames": 259,
+      "duration": 15.767,
+      "frames": 946,
       "voice": "kokoro"
     },
     {
       "id": "tests",
-      "duration": 4.133,
-      "frames": 248,
+      "duration": 14.75,
+      "frames": 885,
       "voice": "kokoro"
     },
     {
       "id": "refactor",
-      "duration": 5.2,
-      "frames": 312,
+      "duration": 14.033,
+      "frames": 842,
       "voice": "kokoro"
     },
     {
       "id": "ship",
-      "duration": 4.233,
-      "frames": 254,
+      "duration": 14.6,
+      "frames": 876,
       "voice": "kokoro"
     }
   ],
@@ -58,70 +58,98 @@
   "model": "auto",
   "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 17,
+  "caption_cues": 49,
   "caption_modes": {
     "promise": {
       "mode": "whisper",
-      "cues": 3
+      "cues": 8
     },
     "names": {
       "mode": "whisper",
-      "cues": 3
+      "cues": 9
     },
     "delete": {
       "mode": "whisper",
-      "cues": 3
+      "cues": 9
     },
     "tests": {
       "mode": "whisper",
-      "cues": 3
+      "cues": 8
     },
     "refactor": {
       "mode": "whisper",
-      "cues": 3
+      "cues": 8
     },
     "ship": {
       "mode": "whisper",
-      "cues": 2
+      "cues": 7
     }
   },
   "placeholders": 0,
-  "chunks": 2,
+  "chunks": 6,
   "chunk_plan": [
     {
       "index": 0,
       "scenes": [
-        "promise",
-        "names",
-        "delete",
-        "tests"
+        "promise"
       ],
-      "frames": 1184,
-      "duration": 19.73
+      "frames": 907,
+      "duration": 15.12
     },
     {
       "index": 1,
       "scenes": [
-        "refactor",
+        "names"
+      ],
+      "frames": 1028,
+      "duration": 17.13
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "delete"
+      ],
+      "frames": 946,
+      "duration": 15.77
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "tests"
+      ],
+      "frames": 885,
+      "duration": 14.75
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "refactor"
+      ],
+      "frames": 842,
+      "duration": 14.03
+    },
+    {
+      "index": 5,
+      "scenes": [
         "ship"
       ],
-      "frames": 566,
-      "duration": 9.43
+      "frames": 876,
+      "duration": 14.6
     }
   ],
   "music": false,
   "sfx_count": 5,
-  "created_at": "2026-12-15T19:52:18Z",
-  "started_at": "2026-12-15T19:52:18Z",
-  "prepare_ms": 18881,
-  "bytes": 2259169,
-  "render_ms": 162997,
-  "total_ms": 162997,
-  "sha256": "53be64d551d8d23a83953bf57ba51bfa67d08016a9d2ea1929a0ae7275c8efe9",
+  "created_at": "2026-12-15T20:04:01Z",
+  "started_at": "2026-12-15T20:04:01Z",
+  "prepare_ms": 34132,
+  "bytes": 4961169,
+  "render_ms": 185935,
+  "total_ms": 185935,
+  "sha256": "b50f00cbccaa1a74766744db583299086c3ee54671a635179f5591fc847f68e7",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T19:55:00Z",
-  "join_ms": 1333,
+  "rendered_at": "2026-12-15T20:07:06Z",
+  "join_ms": 2409,
   "fits_pages": true
 }
