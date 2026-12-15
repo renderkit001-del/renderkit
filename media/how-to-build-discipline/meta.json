@@ -50,11 +50,9 @@
   "voice": "af_heart",
   "voice_provider": "kokoro",
   "model": "auto",
-  "image_provider_counts": {
-    "placeholder": 3
-  },
+  "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 14,
+  "caption_cues": 13,
   "caption_modes": {
     "hook": {
       "mode": "whisper",
@@ -70,14 +68,14 @@
     },
     "identity": {
       "mode": "whisper",
-      "cues": 4
+      "cues": 3
     },
     "outro": {
       "mode": "whisper",
       "cues": 2
     }
   },
-  "placeholders": 3,
+  "placeholders": 0,
   "chunks": 2,
   "chunk_plan": [
     {
@@ -101,14 +99,18 @@
     }
   ],
   "music": false,
-  "created_at": "2026-12-15T16:56:58Z",
-  "prepare_ms": 17974,
-  "bytes": 3700966,
-  "sha256": "c31cc585f4872e9dfdb926da8eaca88495120daf74c58318ad3540ae8de7d208",
+  "sfx_count": 3,
+  "created_at": "2026-12-15T20:36:56Z",
+  "started_at": "2026-12-15T20:36:56Z",
+  "prepare_ms": 32220,
+  "bytes": 2756910,
+  "render_ms": 1334040,
+  "total_ms": 1334040,
+  "sha256": "a4b593defb7c66377caeb207a19e6874e709829417cff335be62b9b8375c6e9f",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T17:09:40Z",
-  "join_ms": 1624,
+  "rendered_at": "2026-12-15T20:59:10Z",
+  "join_ms": 1353,
   "fits_pages": true
 }
