@@ -12,9 +12,9 @@
   "width": 1920,
   "height": 1080,
   "fps": 60.0,
-  "frames": 6342,
-  "duration": 105.7,
-  "scene_count": 7,
+  "frames": 7792,
+  "duration": 129.867,
+  "scene_count": 8,
   "scenes": [
     {
       "id": "promise",
@@ -57,6 +57,12 @@
       "duration": 14.3,
       "frames": 858,
       "voice": "kokoro"
+    },
+    {
+      "id": "next-line",
+      "duration": 24.167,
+      "frames": 1450,
+      "voice": "kokoro"
     }
   ],
   "voice": "af_bella",
@@ -64,7 +70,7 @@
   "model": "auto",
   "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 57,
+  "caption_cues": 70,
   "caption_modes": {
     "promise": {
       "mode": "whisper",
@@ -93,10 +99,14 @@
     "epilogue": {
       "mode": "whisper",
       "cues": 8
+    },
+    "next-line": {
+      "mode": "whisper",
+      "cues": 13
     }
   },
   "placeholders": 0,
-  "chunks": 7,
+  "chunks": 8,
   "chunk_plan": [
     {
       "index": 0,
@@ -153,21 +163,29 @@
       ],
       "frames": 858,
       "duration": 14.3
+    },
+    {
+      "index": 7,
+      "scenes": [
+        "next-line"
+      ],
+      "frames": 1450,
+      "duration": 24.17
     }
   ],
   "music": false,
   "sfx_count": 5,
-  "created_at": "2026-12-15T20:25:50Z",
-  "started_at": "2026-12-15T20:25:50Z",
-  "prepare_ms": 69107,
-  "bytes": 5748046,
-  "render_ms": 201526,
-  "total_ms": 201526,
-  "sha256": "fbde8d3b6e741a4c4b5308832542e4f4642a28262aa7f7dca7ad6fd5c75779d7",
+  "created_at": "2026-12-15T20:37:37Z",
+  "started_at": "2026-12-15T20:37:37Z",
+  "prepare_ms": 93268,
+  "bytes": 7059412,
+  "render_ms": 212212,
+  "total_ms": 212212,
+  "sha256": "87ca92dbc165a240a6d1c284055d137bc6589aef05d476b7e21819fd581d202c",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T20:29:11Z",
-  "join_ms": 2679,
+  "rendered_at": "2026-12-15T20:41:09Z",
+  "join_ms": 3158,
   "fits_pages": true
 }
