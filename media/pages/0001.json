@@ -2,6 +2,44 @@
   "page": 1,
   "videos": [
     {
+      "id": "sound-design-demo",
+      "title": "Sound Design, in Code",
+      "description": "A short demonstration of RenderKit SFX: procedural whooshes, impacts and risers mixed under Kokoro narration.",
+      "tags": [
+        "sfx",
+        "sound-design",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 16.2,
+      "duration_label": "0:16",
+      "created_at": "2026-12-15T18:51:26Z",
+      "scene_count": 3,
+      "voice": "af_bella",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 1592308,
+      "sha256": "e68322e85b4ab926ba66cddb95ba9adfe3666616e3285bf797b06e1b2b58a2bf",
+      "poster": "media/sound-design-demo/poster.jpg",
+      "video_url": "media/sound-design-demo/video.mp4",
+      "captions_url": "media/sound-design-demo/captions.vtt",
+      "srt_url": "media/sound-design-demo/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-sound-design-demo/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrhwgb274gxu7vbmo3s3c426i",
+        "machine_name": "renderkit-20261215-190515",
+        "url": "https://8080-agrhwgb274gxu7vbmo3s3c426i.instabox.tech",
+        "video_url": "https://8080-agrhwgb274gxu7vbmo3s3c426i.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T01:05:43Z",
+        "ttl_hours": 6.0
+      },
+      "release_tag": ""
+    },
+    {
       "id": "mcp-render-proof",
       "title": "Rendered from the MCP URL",
       "description": "Proof that the public MCP endpoint can turn a spec into a published 60fps video.",
