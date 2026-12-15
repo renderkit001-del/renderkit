@@ -12,6 +12,20 @@ from . import __version__
 from .config import setup_logging
 
 
+def _read_optional_json(path: str) -> dict[str, Any] | None:
+    """Read an optional JSON file; empty or invalid files become None with a warning."""
+    if not path or not Path(path).exists() or Path(path).stat().st_size == 0:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception as e:  # noqa: BLE001
+        from .config import LOG
+
+        LOG.warning("ignoring invalid JSON file %s: %s", path, e)
+        return None
+
+
 def _cmd_init(args: argparse.Namespace) -> int:
     from .spec import Project
 
@@ -94,9 +108,7 @@ def _cmd_chunk(args: argparse.Namespace) -> int:
 def _cmd_join(args: argparse.Namespace) -> int:
     from .render import join
 
-    instabox = None
-    if args.instabox and Path(args.instabox).exists():
-        instabox = json.loads(Path(args.instabox).read_text(encoding="utf-8"))
+    instabox = _read_optional_json(args.instabox)
     report = join(args.bundle, args.segments, Path(args.out), release_tag=args.release_tag, instabox=instabox)
     print(json.dumps({"ok": True, **report}, indent=2))
     return 0
@@ -170,7 +182,7 @@ def _cmd_gallery_add(args: argparse.Namespace) -> int:
     from .gallery import add_video_from_dir
 
     meta = json.loads(Path(args.meta).read_text(encoding="utf-8"))
-    instabox = json.loads(Path(args.instabox).read_text(encoding="utf-8")) if args.instabox else None
+    instabox = _read_optional_json(args.instabox)
     entry = add_video_from_dir(Path(args.pages), meta, Path(args.dir), release_url=args.release_url, instabox=instabox)
     print(json.dumps({"ok": True, **entry}, indent=2))
     return 0

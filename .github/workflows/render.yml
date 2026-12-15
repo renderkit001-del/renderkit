@@ -247,10 +247,17 @@ jobs:
         id: instabox
         continue-on-error: true
         run: |
+          rm -f instabox.json instabox.tmp.json
           if [ -z "$INSTABOX_API_KEY" ]; then echo "no InstaBox key"; exit 0; fi
-          renderkit instabox upload --video out/video.mp4 \
-            --title "${{ needs.prepare.outputs.title }}" --ttl 6 > instabox.json
-          cat instabox.json
+          if renderkit instabox upload --video out/video.mp4 \
+            --title "${{ needs.prepare.outputs.title }}" --ttl 6 > instabox.tmp.json; then
+            mv instabox.tmp.json instabox.json
+            cat instabox.json
+          else
+            echo "InstaBox preview skipped (non-fatal)"
+            rm -f instabox.tmp.json
+            exit 0
+          fi
 
       - name: Create release
         uses: softprops/action-gh-release@v2
