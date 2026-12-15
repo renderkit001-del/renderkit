@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T16:37:10Z",
+  "updated_at": "2026-12-15T16:43:02Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -61,6 +61,37 @@
       "captions_url": "media/how-to-build-discipline/captions.vtt",
       "srt_url": "media/how-to-build-discipline/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-to-build-discipline/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
+      "id": "deep-work-in-60-seconds",
+      "title": "Deep Work in 60 Seconds",
+      "description": "A vertical field guide to attention, doors and the first noisy hour.",
+      "tags": [
+        "focus",
+        "deep-work",
+        "vertical",
+        "60fps"
+      ],
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "duration": 13.27,
+      "duration_label": "0:13",
+      "created_at": "2026-12-15T16:29:46Z",
+      "scene_count": 4,
+      "voice": "bf_emma",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 0,
+      "sha256": "",
+      "poster": "media/deep-work-in-60-seconds/poster.jpg",
+      "video_url": "media/deep-work-in-60-seconds/video.mp4",
+      "captions_url": "media/deep-work-in-60-seconds/captions.vtt",
+      "srt_url": "media/deep-work-in-60-seconds/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-deep-work-in-60-seconds/video.mp4",
       "instabox": null,
       "release_tag": ""
     },
@@ -128,7 +159,7 @@
     }
   ],
   "stats": {
-    "count": 4,
-    "total_seconds": 72.54
+    "count": 5,
+    "total_seconds": 85.81
   }
 }
