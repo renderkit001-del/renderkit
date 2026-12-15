@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T16:35:47Z",
+  "updated_at": "2026-12-15T16:37:10Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -30,6 +30,37 @@
       "captions_url": "media/what-an-ai-agent-does-all-day/captions.vtt",
       "srt_url": "media/what-an-ai-agent-does-all-day/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-what-an-ai-agent-does-all-day/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
+      "id": "how-to-build-discipline",
+      "title": "How to Build Discipline",
+      "description": "A cinematic field note on building a system for the days motivation disappears.",
+      "tags": [
+        "discipline",
+        "habits",
+        "mindset",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 27.05,
+      "duration_label": "0:27",
+      "created_at": "2026-12-15T16:29:48Z",
+      "scene_count": 5,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 2438653,
+      "sha256": "24c2a078b6f70cb19b5825fd2167feb6acffb0ce4d7af6e702afc116acd3136b",
+      "poster": "media/how-to-build-discipline/poster.jpg",
+      "video_url": "media/how-to-build-discipline/video.mp4",
+      "captions_url": "media/how-to-build-discipline/captions.vtt",
+      "srt_url": "media/how-to-build-discipline/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-to-build-discipline/video.mp4",
       "instabox": null,
       "release_tag": ""
     },
@@ -97,7 +128,7 @@
     }
   ],
   "stats": {
-    "count": 3,
-    "total_seconds": 45.49
+    "count": 4,
+    "total_seconds": 72.54
   }
 }

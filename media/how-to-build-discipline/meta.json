@@ -1,0 +1,114 @@
+{
+  "id": "how-to-build-discipline",
+  "title": "How to Build Discipline",
+  "description": "A cinematic field note on building a system for the days motivation disappears.",
+  "tags": [
+    "discipline",
+    "habits",
+    "mindset",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1623,
+  "duration": 27.05,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 5.55,
+      "frames": 333,
+      "voice": "kokoro"
+    },
+    {
+      "id": "small",
+      "duration": 5.367,
+      "frames": 322,
+      "voice": "kokoro"
+    },
+    {
+      "id": "streak",
+      "duration": 7.8,
+      "frames": 468,
+      "voice": "kokoro"
+    },
+    {
+      "id": "identity",
+      "duration": 4.033,
+      "frames": 242,
+      "voice": "kokoro"
+    },
+    {
+      "id": "outro",
+      "duration": 4.3,
+      "frames": 258,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {
+    "placeholder": 3
+  },
+  "whisper_model": "base.en",
+  "caption_cues": 14,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "small": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "streak": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "identity": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "outro": {
+      "mode": "whisper",
+      "cues": 2
+    }
+  },
+  "placeholders": 3,
+  "chunks": 2,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "small",
+        "streak",
+        "identity"
+      ],
+      "frames": 1365,
+      "duration": 22.75
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "outro"
+      ],
+      "frames": 258,
+      "duration": 4.3
+    }
+  ],
+  "music": false,
+  "created_at": "2026-12-15T16:29:48Z",
+  "prepare_ms": 23218,
+  "bytes": 2438653,
+  "sha256": "24c2a078b6f70cb19b5825fd2167feb6acffb0ce4d7af6e702afc116acd3136b",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T16:37:03Z",
+  "join_ms": 1143,
+  "fits_pages": true
+}
