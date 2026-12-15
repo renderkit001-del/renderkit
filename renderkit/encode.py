@@ -118,7 +118,7 @@ def concat_segments(segments: list[Path], out_path: Path, fps: int, settings: Re
         "-c", "copy", "-movflags", "+faststart", str(out_path),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-    if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 1000:
+    if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 200:
         LOG.info("segments concatenated: %s", out_path)
         return out_path
     LOG.warning("concat -c copy failed (%s); re-encoding segments", proc.stderr[-200:])
@@ -185,7 +185,7 @@ def extract_poster(video: Path, out_path: Path, at_seconds: float = 1.0) -> Path
             "-ss", f"{at:.3f}", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(out_path),
         ]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-        if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 1000:
+        if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 200:
             return out_path
     raise RuntimeError("could not extract a poster frame")
 

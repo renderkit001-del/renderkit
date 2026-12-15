@@ -36,6 +36,7 @@ async function gh(env: Env, path: string, init: RequestInit = {}): Promise<Respo
 async function ghJson<T = any>(env: Env, path: string, init: RequestInit = {}): Promise<T> {
   const r = await gh(env, path, init);
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  if (r.status === 204 || Number(r.headers.get("content-length") || 0) === 0) return null as T;
   return r.json() as Promise<T>;
 }
 
@@ -255,7 +256,7 @@ export class RenderKitMCP extends McpAgent<Env> {
       { project: z.object({}).passthrough(), render_id: z.string().optional(), wait: z.boolean().optional() },
       async ({ project, render_id, wait }) => {
         try {
-          if (!project || !Array.isArray((project as any).scenes)) {
+          if (!project || !Array.isArray((project as any).scenes) || !(project as any).scenes.length) {
             return text({ ok: false, error: "project.scenes must be a non-empty array" });
           }
           const id = (render_id || String((project as any).id || "render")).toLowerCase();
