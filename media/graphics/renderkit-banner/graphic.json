@@ -1,0 +1,33 @@
+{
+  "id": "renderkit-banner",
+  "title": "RenderKit Channel Banner",
+  "description": "2560x1440 YouTube banner; key content sits in the 1546x423 safe area.",
+  "tags": [
+    "youtube",
+    "banner",
+    "renderkit"
+  ],
+  "kind": "youtube_banner",
+  "kind_label": "YouTube banner",
+  "width": 2560,
+  "height": 1440,
+  "orientation": "horizontal",
+  "transparent": false,
+  "slides": [
+    {
+      "id": "banner",
+      "file": "01-banner.png",
+      "path": "out/slides/01-banner.png",
+      "bytes": 1142211,
+      "width": 2560,
+      "height": 1440
+    }
+  ],
+  "slide_count": 1,
+  "preview": "preview.mp4",
+  "preview_duration": 2.0,
+  "zip": null,
+  "bytes": 1142211,
+  "created_at": "2026-12-15T18:36:01Z",
+  "render_ms": 2698
+}
