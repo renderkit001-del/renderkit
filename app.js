@@ -59,6 +59,7 @@ async function loadVideos() {
 
 async function loadVideoPage(n) {
   if (!videoManifest || n < 1 || n > Number(videoManifest.page_count || 0) || loadingPages) return;
+  if (n <= videoPagesLoaded && PAGE_CACHE.has(n)) return;
   const page = videoManifest.pages[n - 1];
   if (!page) return;
   loadingPages = true;
