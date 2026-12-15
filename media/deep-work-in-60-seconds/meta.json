@@ -11,7 +11,7 @@
   "orientation": "vertical",
   "width": 1080,
   "height": 1920,
-  "fps": 60,
+  "fps": 60.0,
   "frames": 796,
   "duration": 13.267,
   "scene_count": 4,
@@ -83,9 +83,14 @@
     }
   ],
   "music": false,
-  "created_at": "2026-12-15T16:29:46Z",
-  "prepare_ms": 12053,
-  "bytes": 1154346,
-  "sha256": "1e821bfd4a8b1927a52173d9bec3728f1910a2ddb359f957c03c438299fd2cc8",
-  "rendered_at": "2026-12-15T16:29:46Z"
+  "created_at": "2026-12-15T16:56:58Z",
+  "prepare_ms": 10005,
+  "bytes": 2110390,
+  "sha256": "a7c0ea266aa095d449595c996de7d8da91c103d8819d17b34ae98e6fc8cbc319",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T17:05:20Z",
+  "join_ms": 1314,
+  "fits_pages": true
 }
