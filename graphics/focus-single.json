@@ -1,0 +1,20 @@
+{
+  "id": "focus-single",
+  "title": "Deep Work Is a Door",
+  "description": "1080x1350 Instagram single post.",
+  "tags": [
+    "focus",
+    "instagram",
+    "single"
+  ],
+  "kind": "instagram_single",
+  "slides": [
+    {
+      "id": "single",
+      "capture_time": 1.8,
+      "background": "#04070c",
+      "html": "<div class=\"s\">\n  <div class=\"ring\"></div>\n  <div class=\"kicker\">A 60 SECOND FIELD GUIDE</div>\n  <h1>DEEP WORK<br>IS A <span>DOOR</span></h1>\n  <div class=\"line\"></div>\n  <div class=\"sub\">Close it behind you. One task. One tab. One hour.</div>\n  <div class=\"foot\">RENDERKIT · KOKORO · WHISPER</div>\n</div>",
+      "css": ".s{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 35%,#0b1626,#04070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.ring{position:absolute;left:50%;top:33%;width:620px;height:620px;margin-left:-310px;border:1px solid rgba(103,232,249,.18);border-radius:50%}\n.kicker{position:absolute;left:10%;top:12%;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.3em}\nh1{position:absolute;left:10%;top:28%;margin:0;font:800 118px/.94 system-ui;letter-spacing:-.04em}\nh1 span{color:#fbbf24}\n.line{position:absolute;left:10%;top:58%;width:0;height:2px;background:#38bdf8;animation:grow 1.2s .4s ease-out forwards}\n.sub{position:absolute;left:10%;top:63%;width:80%;font:400 27px/1.55 system-ui;color:#94a3b8}\n.foot{position:absolute;left:10%;bottom:10%;color:#475569;font:600 15px/1.4 system-ui;letter-spacing:.28em}\n@keyframes grow{to{width:38%}}"
+    }
+  ]
+}
