@@ -112,6 +112,10 @@ CLOCK_JS = r"""
       try { window.__rkCaptionHook(window.__rkCaptionMarkup, idx); } catch (e) { console.error(e); }
     }
   };
+  window.__rkSetFade = (alpha) => {
+    const el = document.getElementById('rk-transition');
+    if (el) el.style.opacity = String(alpha);
+  };
   window.rk = {
     t: 0, frame: 0, fps: RK.fps, duration: RK.duration,
     scene: RK.scene, data: RK.data, project: RK.project, images: RK.images
@@ -149,6 +153,7 @@ STAGE_HTML = """<!doctype html>
 <body style="width:{width}px;height:{height}px;background:{background}">
 <div id="rk-scene">{scene_html}</div>
 <div id="rk-caption-layer"></div>
+<div id="rk-transition" class="rk-transition" style="background:{transition_color}"></div>
 <script src="stages/{sid}/scene.js"></script>
 <script src="stages/{sid}/caption.js"></script>
 <script src="stages/{sid}/boot.js"></script>
@@ -160,6 +165,7 @@ STAGE_CSS = """html,body{margin:0;padding:0;overflow:hidden}
 *{box-sizing:border-box}
 #rk-scene{position:absolute;inset:0;overflow:hidden}
 #rk-caption-layer{position:absolute;inset:0;pointer-events:none;z-index:9999}
+.rk-transition{position:absolute;inset:0;pointer-events:none;z-index:10000;opacity:0}
 img{display:block}
 """
 
@@ -206,6 +212,7 @@ def build_stage(
     (stage_dir / "scene.js").write_text(scene_js, encoding="utf-8")
     (stage_dir / "caption.js").write_text(project.captions.js, encoding="utf-8")
     (stage_dir / "boot.js").write_text(BOOT_JS, encoding="utf-8")
+    transition_color = project.transition.color if project.transition else "#000000"
     html_doc = STAGE_HTML.format(
         title=html.escape(project.title),
         width=project.width,
@@ -214,6 +221,7 @@ def build_stage(
         scene_html=scene_html,
         stage_css=STAGE_CSS + "\n" + scene_css,
         caption_css=project.captions.css,
+        transition_color=transition_color,
         sid=scene.id,
     )
     index = stage_dir / "index.html"
@@ -255,6 +263,19 @@ class _Server:
             self.httpd.server_close()
         except Exception:  # noqa: BLE001
             pass
+
+
+def transition_alpha(project: Project, n_frames: int, frame: int, fps: int) -> float:
+    """Opacity of the dip overlay for a frame (0 = scene fully visible)."""
+    tr = project.transition
+    if not tr or tr.type not in ("dip", "fade"):
+        return 0.0
+    d = min(max(1, int(round(tr.duration * fps))), max(1, n_frames // 2))
+    if frame < d:
+        return 1.0 - (frame / d)
+    if frame >= n_frames - d:
+        return (frame - (n_frames - d)) / d
+    return 0.0
 
 
 def caption_time(timing: dict[str, Any], local_t: float, fps: int) -> float:
@@ -382,6 +403,8 @@ def render_chunk(
                     )
                     encoder.write(png)
                     frames_written += 1
+                    if project.transition:
+                        page.evaluate("a => window.__rkSetFade(a)", transition_alpha(project, n_frames, f, fps))
                     # Give the compositor one real frame to commit the seeked CSS
                     # animation state before capturing. This keeps renders
                     # deterministic under CPU load.

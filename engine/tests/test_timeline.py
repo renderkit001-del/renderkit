@@ -122,3 +122,17 @@ def test_caption_time_is_scene_global():
 
     timing = {"start_frame": 721}
     assert caption_time(timing, 0.5, 60) == pytest.approx(721 / 60 + 0.5)
+
+
+def test_transition_alpha_dip():
+    from renderkit.browser import transition_alpha
+    from renderkit.spec import Project
+
+    p = Project.model_validate({"id": "t", "title": "T", "transition": {"duration": 0.5}, "scenes": [{"id": "s", "narration": "x"}]})
+    assert transition_alpha(p, 60, 0, 60) == pytest.approx(1.0)
+    assert transition_alpha(p, 60, 15, 60) == pytest.approx(0.5)
+    assert transition_alpha(p, 60, 30, 60) == pytest.approx(0.0)
+    assert transition_alpha(p, 60, 45, 60) == pytest.approx(0.5)
+    assert transition_alpha(p, 60, 59, 60) > 0.9
+    plain = Project.model_validate({"id": "t", "title": "T", "scenes": [{"id": "s", "narration": "x"}]})
+    assert transition_alpha(plain, 60, 10, 60) == 0.0

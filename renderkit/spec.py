@@ -218,6 +218,20 @@ class Music(StrictModel):
     fade_out: float = Field(default=2.0, ge=0.0, le=30.0)
 
 
+class Transition(StrictModel):
+    """A generic scene transition.
+
+    ``dip`` (alias ``fade``) fades the outgoing scene to a colour and the next
+    scene in from it. It is a motion primitive, not a visual template: the
+    colour and duration are yours, and every scene's own HTML/CSS/JS remains the
+    design.
+    """
+
+    type: Literal["dip", "fade"] = "dip"
+    duration: float = Field(default=0.6, ge=0.1, le=2.0)
+    color: str = Field(default="#000000", description="CSS colour for the dip")
+
+
 class SfxEvent(StrictModel):
     """A sound effect placed on the final timeline.
 
@@ -311,6 +325,7 @@ class Project(StrictModel):
     voice: Voice = Field(default_factory=Voice)
     captions: Captions = Field(default_factory=Captions)
     music: Music | None = None
+    transition: Transition | None = None
     sfx: list[SfxEvent] = Field(default_factory=list, max_length=40)
     assets: list[AssetRef] = Field(default_factory=list, max_length=40)
     scenes: list[Scene] = Field(..., min_length=1, max_length=60)

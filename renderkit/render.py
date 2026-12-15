@@ -139,6 +139,7 @@ def prepare(
         "music": bool(music_file),
         "sfx_count": len(sfx_files),
         "created_at": now_iso(),
+        "started_at": now_iso(),
         "prepare_ms": int((time.time() - t0) * 1000),
     }
     write_json_atomic(bundle / "meta.json", meta)
@@ -243,9 +244,18 @@ def join(
             shutil.copy2(src, out_dir / name)
 
     size = video.stat().st_size
+    import datetime as _dt
+
+    try:
+        started = _dt.datetime.fromisoformat(str(meta.get("started_at") or meta.get("created_at")).replace("Z", "+00:00"))
+        total_ms = int((_dt.datetime.now(_dt.timezone.utc) - started).total_seconds() * 1000)
+    except Exception:  # noqa: BLE001
+        total_ms = int(meta.get("prepare_ms", 0) or 0) + int((time.time() - t0) * 1000)
     meta.update(
         {
             "bytes": size,
+            "render_ms": total_ms,
+            "total_ms": total_ms,
             "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
             "fps": info["fps"] or project.fps,
             "vcodec": info["vcodec"],
@@ -275,6 +285,7 @@ def join(
         "chunks": expected,
         "segments": [str(s) for s in segments],
         "join_ms": meta["join_ms"],
+        "total_ms": total_ms,
         "instabox": instabox,
     }
     write_json_atomic(out_dir / "report.json", report)
