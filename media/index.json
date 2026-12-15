@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T17:09:56Z",
+  "updated_at": "2026-12-15T17:10:40Z",
   "videos": [
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -30,6 +30,37 @@
       "captions_url": "media/what-an-ai-agent-does-all-day/captions.vtt",
       "srt_url": "media/what-an-ai-agent-does-all-day/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-what-an-ai-agent-does-all-day/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
+      "id": "neon-district",
+      "title": "Neon District",
+      "description": "A two-minute noir about the hour when the city stops pretending.",
+      "tags": [
+        "story",
+        "cinematic",
+        "night",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 18.42,
+      "duration_label": "0:18",
+      "created_at": "2026-12-15T16:57:20Z",
+      "scene_count": 4,
+      "voice": "am_michael",
+      "model": "auto",
+      "render_ms": 0,
+      "bytes": 4064420,
+      "sha256": "bac98ca0043c2d8d36cb5917edb768e6eae18c5fbb7b2ff7b224e76bf21694f2",
+      "poster": "media/neon-district/poster.jpg",
+      "video_url": "media/neon-district/video.mp4",
+      "captions_url": "media/neon-district/captions.vtt",
+      "srt_url": "media/neon-district/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-neon-district/video.mp4",
       "instabox": null,
       "release_tag": ""
     },
@@ -92,37 +123,6 @@
       "captions_url": "media/how-to-build-discipline/captions.vtt",
       "srt_url": "media/how-to-build-discipline/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-to-build-discipline/video.mp4",
-      "instabox": null,
-      "release_tag": ""
-    },
-    {
-      "id": "neon-district",
-      "title": "Neon District",
-      "description": "A two-minute noir about the hour when the city stops pretending.",
-      "tags": [
-        "story",
-        "cinematic",
-        "night",
-        "60fps"
-      ],
-      "orientation": "horizontal",
-      "width": 1920,
-      "height": 1080,
-      "fps": 60,
-      "duration": 18.42,
-      "duration_label": "0:18",
-      "created_at": "2026-12-15T16:29:40Z",
-      "scene_count": 4,
-      "voice": "am_michael",
-      "model": "auto",
-      "render_ms": 0,
-      "bytes": 1372658,
-      "sha256": "5075dc5518ebc8543b6fe345591967c8adc80bf7da6fec3194516bac9c8c9ad8",
-      "poster": "media/neon-district/poster.jpg",
-      "video_url": "media/neon-district/video.mp4",
-      "captions_url": "media/neon-district/captions.vtt",
-      "srt_url": "media/neon-district/captions.srt",
-      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-neon-district/video.mp4",
       "instabox": null,
       "release_tag": ""
     },
