@@ -1,69 +1,197 @@
 WEBVTT
 
 1
-00:00:00.150 --> 00:00:01.790
+00:00:00.150 --> 00:00:01.830
 Code is a promise you keep until
 
 2
-00:00:01.830 --> 00:00:04.050
-it becomes true. Every line is a
+00:00:01.870 --> 00:00:02.670
+it becomes true.
 
 3
-00:00:04.090 --> 00:00:04.790
-small contract.
+00:00:03.570 --> 00:00:05.350
+Every line is a small contract with
 
 4
-00:00:05.683 --> 00:00:07.163
-Name things for the person who reads
+00:00:05.390 --> 00:00:06.090
+the future reader.
 
 5
-00:00:07.203 --> 00:00:09.603
-them at 2 a. m. A name
+00:00:06.910 --> 00:00:09.110
+The compiler checks the shape, but only
 
 6
-00:00:09.643 --> 00:00:10.683
-is a small mercy.
+00:00:09.150 --> 00:00:10.530
+a human can check the meaning.
 
 7
-00:00:11.433 --> 00:00:12.773
-The best code is the code you
+00:00:11.290 --> 00:00:12.710
+Write for the person who will inherit
 
 8
-00:00:12.813 --> 00:00:13.513
-did not write.
+00:00:12.750 --> 00:00:14.610
+this at 2 a.m.
 
 9
-00:00:14.253 --> 00:00:15.013
-Delete before you add.
+00:00:15.267 --> 00:00:16.867
+Name things for the person who reads
 
 10
-00:00:15.750 --> 00:00:17.470
-Tests are not proof. They are a
+00:00:16.907 --> 00:00:19.827
+them at 2A. M. A name is
 
 11
-00:00:17.510 --> 00:00:18.610
-way to be wrong in a smaller
+00:00:19.867 --> 00:00:20.687
+a small mercy.
 
 12
-00:00:18.650 --> 00:00:19.350
-room.
+00:00:21.567 --> 00:00:24.107
+Avoid clever abbreviations. Avoid temporary
 
 13
-00:00:19.883 --> 00:00:21.423
-Refactoring is not decoration.
+00:00:24.147 --> 00:00:24.847
+lies.
 
 14
-00:00:22.323 --> 00:00:23.763
-It is paying down the interest on
+00:00:25.327 --> 00:00:26.907
+And let the vocabulary of the domain
 
 15
-00:00:23.803 --> 00:00:24.503
-a shortcut.
+00:00:26.947 --> 00:00:27.707
+do the work.
 
 16
-00:00:25.083 --> 00:00:27.543
-Ship the loop. Break the excuses, then
+00:00:28.687 --> 00:00:30.947
+Clear names are the cheapest documentation you
 
 17
-00:00:27.583 --> 00:00:28.543
-make the next one better.
+00:00:30.987 --> 00:00:31.687
+will ever write.
+
+18
+00:00:32.400 --> 00:00:33.860
+The best code is the code you
+
+19
+00:00:33.900 --> 00:00:34.600
+did not write.
+
+20
+00:00:35.460 --> 00:00:36.340
+Delete before you add.
+
+21
+00:00:37.180 --> 00:00:38.960
+Every abstraction is a promise to maintain
+
+22
+00:00:39.000 --> 00:00:39.700
+a distinction.
+
+23
+00:00:40.500 --> 00:00:42.400
+If the distinction does not matter yet,
+
+24
+00:00:42.740 --> 00:00:45.140
+do not encode it. Simplicity is not
+
+25
+00:00:45.180 --> 00:00:46.760
+a style. It is a way of
+
+26
+00:00:46.800 --> 00:00:47.500
+leaving room.
+
+27
+00:00:48.167 --> 00:00:49.167
+Tests are not proof.
+
+28
+00:00:49.887 --> 00:00:50.747
+They are a way to be wrong
+
+29
+00:00:50.787 --> 00:00:52.987
+in a smaller room. A test that
+
+30
+00:00:53.027 --> 00:00:55.187
+fails teaches you where the boundary is.
+
+31
+00:00:55.807 --> 00:00:57.567
+A test that passes only tells you
+
+32
+00:00:57.607 --> 00:00:58.667
+that one path survived.
+
+33
+00:00:59.647 --> 00:01:00.767
+Write the test that would have caught
+
+34
+00:01:00.807 --> 00:01:02.247
+the bug you are afraid of.
+
+35
+00:01:02.917 --> 00:01:04.217
+Refactoring is not decoration.
+
+36
+00:01:05.237 --> 00:01:06.637
+It is paying down the interest on
+
+37
+00:01:06.677 --> 00:01:07.377
+a shortcut.
+
+38
+00:01:07.857 --> 00:01:09.157
+Do it while the code is still
+
+39
+00:01:09.197 --> 00:01:10.717
+warm and the tests are green.
+
+40
+00:01:11.597 --> 00:01:13.977
+Rename one thing, delete one branch, and
+
+41
+00:01:14.017 --> 00:01:15.797
+make the next change easier than the
+
+42
+00:01:15.837 --> 00:01:16.537
+last.
+
+43
+00:01:16.950 --> 00:01:18.590
+Ship the loop, break the excuses,
+
+44
+00:01:19.570 --> 00:01:20.830
+then make the next one better.
+
+45
+00:01:21.630 --> 00:01:23.650
+A finished small thing teaches more than
+
+46
+00:01:23.690 --> 00:01:26.330
+a perfect large plan. The craft is
+
+47
+00:01:26.370 --> 00:01:28.130
+not in the code you show, it
+
+48
+00:01:28.170 --> 00:01:29.650
+is in the promises you keep when
+
+49
+00:01:29.690 --> 00:01:30.670
+nobody is watching.
