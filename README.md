@@ -205,6 +205,7 @@ renderkit instabox cleanup --max-age 6
 | Private repo Pages 404 | GitHub Free Pages requires a public repository (or Pro/Team for private). |
 | InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
+| Images are abstract gradients | Cloudflare Workers AI free tier has a daily neuron quota (10,000). It resets at 00:00 UTC; re-render with `--force-images` (or `RENDERKIT_FORCE_IMAGES=1`) to regenerate real images. The engine always renders; it never blocks a video on a provider outage. |
 
 ## Examples
 

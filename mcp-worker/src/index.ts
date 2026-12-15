@@ -207,7 +207,7 @@ h1{font-size:24px}</style></head><body><main><h1>${title}</h1>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ port: 8080, access: "public" }),
   });
-  return { ok: true, machine_id: machineId, url: port.url, video_url: `${port.url}video.mp4` };
+  return { ok: true, machine_id: machineId, url: port.url, video_url: `${String(port.url).replace(/\/+$/, "")}/video.mp4` };
 }
 
 async function instaboxCleanup(env: Env, maxAgeHours: number, dryRun: boolean): Promise<string[]> {
