@@ -358,7 +358,6 @@ function openVideo(v, trigger) {
     <span class="pill">${v.fps || 60} FPS</span>
     <span class="pill">${v.orientation === "vertical" ? "9:16" : "16:9"}</span>
     ${v.voice ? `<span class="pill">${escapeHtml(v.voice)}</span>` : ""}
-    ${v.render_ms ? `<span class="pill">rendered ${(Math.round(v.render_ms / 6000) / 10).toFixed(1)}m</span>` : ""}
   `;
   $("#modal-tags").innerHTML = (v.tags || []).map((t) => `<span class="pill">#${escapeHtml(t)}</span>`).join("");
   const dl = $("#modal-download");
@@ -388,7 +387,6 @@ function openGraphic(g, trigger) {
     <span class="pill">${g.width}×${g.height}</span>
     <span class="pill">${g.slide_count || 1} ${(g.slide_count || 1) === 1 ? "slide" : "slides"}</span>
     <span class="pill">${escapeHtml(g.kind_label || g.kind)}</span>
-    ${g.render_ms ? `<span class="pill">rendered ${(Math.round(g.render_ms / 6000) / 10).toFixed(1)}m</span>` : ""}
   `;
   $("#graphic-tags").innerHTML = (g.tags || []).map((t) => `<span class="pill">#${escapeHtml(t)}</span>`).join("");
   const strip = $("#graphic-strip");
