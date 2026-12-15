@@ -1,0 +1,168 @@
+# Project spec reference
+
+A project is one JSON object. Everything with a default can be omitted; the smallest project needs `id`, `title` and one scene with narration.
+
+```json
+{
+  "id": "my-video",
+  "title": "My video",
+  "description": "One line about it",
+  "tags": ["topic"],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": { "provider": "kokoro", "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "captions": {
+    "enabled": true,
+    "max_words": 6,
+    "max_chars": 42,
+    "min_duration": 0.7,
+    "gap": 0.04,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none} .rk-caption{...}"
+  },
+  "music": { "source": "https://example.com/music.mp3", "volume": 0.12, "fade_in": 1.0, "fade_out": 2.0 },
+  "assets": [{ "name": "gsap.min.js", "url": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" }],
+  "render": { "max_chunk_seconds": 25, "max_chunks": 12, "image_workers": 4 },
+  "data": { "any": "json your scene JS can read as rk.project.data" },
+  "scenes": []
+}
+```
+
+## Project
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | string | required | Lowercase slug, 2-64 chars. Used in release tag and gallery URL. |
+| `title` | string | required | 1-120 chars. |
+| `description` | string | `""` | Up to 500 chars. |
+| `tags` | string[] | `[]` | Lowercased, max 12, 24 chars each. |
+| `width` / `height` | int | 1920 / 1080 | Even numbers, 256-3840. |
+| `fps` | int | `60` | 24, 30, 60 or 120. RenderKit is built around 60. |
+| `voice` | object | Kokoro `af_heart` | See Voice. |
+| `captions` | object | enabled | See Captions. |
+| `music` | object | none | Optional background music. |
+| `assets` | object[] | `[]` | Files copied into the bundle (fonts, frameworks). |
+| `data` | object | `{}` | Available to scene JS as `rk.project.data`. |
+| `render` | object | defaults | Engine knobs. |
+| `scenes` | object[] | required | 1-60 scenes, unique ids. |
+
+## Scene
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | string | required | Lowercase slug, unique. |
+| `narration` | string | `""` | Spoken text. Empty = silent scene. |
+| `duration` | number | derived | Seconds. Required for silent scenes. If set, must fit the narration or it is extended. |
+| `lead_in` | number | `0.15` | Silence before narration. |
+| `tail` | number | `0.35` | Silence after narration. |
+| `audio` | string | `""` | Pre-recorded narration URL/path; overrides TTS. |
+| `html` | string | `""` | Any HTML. Tokens below. |
+| `css` | string | `""` | Any CSS, inlined into the stage. |
+| `js` | string | `""` | Runs at load with `window.rk` and the virtual clock. |
+| `images` | object[] | `[]` | AI-generated or downloaded images. |
+| `background` | string | `#000000` | Page background. |
+| `data` | object | `{}` | Available to scene JS as `rk.data`. |
+
+### Images
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `name` | string | required | Token name, `[A-Za-z0-9_-]{1,64}`, unique per scene. |
+| `prompt` | string | `""` | Text-to-image prompt. Required unless `url` is set. |
+| `url` | string | `""` | Direct image URL or local path (skips generation). |
+| `width` / `height` | int | project size | Even, 64-2048. |
+| `model` | string | `""` | Provider name (`lucid`, `klein`, `phoenix`, `schnell`) or full Cloudflare model id. |
+| `seed` | int | `null` | Accepted by models that support it. |
+
+Reference with `{{img:name}}` in HTML, CSS (`url({{img:bg}})`) or JS (`rk.images.bg`).
+
+### Assets
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string | File name in `assets/files/`, 1-80 chars. |
+| `url` | string | URL or local path. |
+
+Reference with `{{asset:name}}`, e.g. `<script src="{{asset:gsap.min.js}}">` or `@font-face { src: url({{asset:font.woff2}}) }`.
+
+## Voice
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `provider` | `"kokoro"` or `"none"` | `"kokoro"` | `none` renders silent scenes (duration required). |
+| `voice` | string | `af_heart` | Any Kokoro voice: `af_bella`, `am_michael`, `bf_emma`, ... |
+| `speed` | number | `1.0` | 0.6-1.6. |
+| `lang` | string | `"en-us"` | Kokoro language. |
+| `model_dir` | string | `null` | Directory containing `kokoro-v1.0.onnx` + `voices-v1.0.bin`. |
+
+## Captions
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | |
+| `max_words` | int | `6` | Max words per cue (1-20). |
+| `max_chars` | int | `42` | Max characters per cue (8-200). |
+| `min_duration` | number | `0.7` | Minimum cue duration. |
+| `gap` | number | `0.04` | Minimum gap between cues. |
+| `html` | string | default template | `{{text}}` or `{{words}}`. |
+| `css` | string | default style | Full control; `.rk-active` marks the current word. |
+| `language` | string | `null` | Whisper language hint. |
+| `model` | string | `null` | Whisper model override (e.g. `small.en`). |
+
+## Render settings
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `max_chunk_seconds` | number | `25` | 5-300. |
+| `max_chunks` | int | `12` | 1-32. Actions also caps matrix at 8 parallel jobs. |
+| `image_workers` | int | `4` | Parallel image generation. |
+| `screenshot_format` | `"png"` or `"jpeg"` | `"png"` | PNG is crisp; JPEG is faster. |
+| `jpeg_quality` | int | `95` | 60-100. |
+| `encoder_preset` | string | `"medium"` | x264 preset. |
+| `crf` | int | `20` | 15-30. |
+| `maxrate_mbps` | int | `10` | Bitrate cap. |
+| `image_model` | string | `"auto"` | Provider name or full model id. |
+| `image_providers` | string[] | lucid, klein, phoenix, schnell | Fallback order. |
+| `whisper_model` | string | `"base.en"` | Whisper model for captions. |
+| `placeholder_on_image_error` | bool | `true` | Render a gradient instead of failing when every provider fails. |
+
+## Tokens
+
+Available in `html`, `css` and `js`:
+
+| Token | Value |
+| --- | --- |
+| `{{img:name}}` | Bundle-relative image path |
+| `{{asset:name}}` | Bundle-relative file path |
+| `{{title}}` | Project title (HTML-escaped) |
+| `{{description}}` | Project description (HTML-escaped) |
+| `{{project_id}}` | Project id |
+| `{{scene_id}}` | Scene id |
+| `{{width}}`, `{{height}}`, `{{fps}}` | Project numbers |
+
+## Scene JS API
+
+`window.rk` is updated every frame:
+
+```js
+rk.t        // scene-local seconds
+rk.frame    // Math.round(t * fps)
+rk.fps
+rk.duration // scene duration
+rk.scene    // scene id
+rk.data     // scene.data
+rk.project  // { id, title, data }
+rk.images   // { name: path }
+```
+
+Use rAF or CSS animations; both are deterministic under the virtual clock. `setTimeout`/`setInterval` also follow the clock. Avoid CSS transitions for motion.
+
+## Validation rules
+
+- Project and scene ids are lowercase slugs (letters, digits, dashes), max 64 chars.
+- Width and height must be even (H.264).
+- Scene ids unique; image names unique per scene; asset names unique.
+- A scene needs narration with `voice.provider = kokoro`, a pre-recorded `audio`, or an explicit `duration`.
+- Images need `prompt` or `url`.
+- Music needs a non-empty `source`.

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "renderkit"
+version = "1.0.0"
+description = "RenderKit: AI video render engine - HTML/CSS/JS scenes to 60fps video with Kokoro voice, Whisper captions, Cloudflare images and GitHub Actions parallel backend"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "RenderKit" }]
+keywords = ["video", "render", "playwright", "ffmpeg", "kokoro", "whisper", "mcp", "ai-agents"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "pydantic>=2.5,<3",
+  "numpy>=1.24",
+  "pillow>=10.0",
+  "soundfile>=0.12",
+  "requests>=2.31",
+  "playwright>=1.45",
+  "faster-whisper>=1.0",
+  "kokoro-onnx>=0.6",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2,<2"]
+dev = ["pytest>=8.0"]
+all = ["mcp>=1.2,<2", "pytest>=8.0"]
+
+[project.scripts]
+renderkit = "renderkit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/renderkit001-del/renderkit"
+Documentation = "https://github.com/renderkit001-del/renderkit/tree/main/docs"
+
+[tool.setuptools.packages.find]
+include = ["renderkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["engine/tests"]
+addopts = "-q"

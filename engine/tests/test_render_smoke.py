@@ -1,0 +1,74 @@
+"""End-to-end smoke test: browser -> ffmpeg -> join, deterministic output."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("playwright")
+pytest.importorskip("faster_whisper")
+
+from renderkit.render import render_full  # noqa: E402
+
+try:  # skip when no browser is installed in the environment
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as _p:
+        _b = _p.chromium.launch(headless=True)
+        _b.close()
+    HAS_BROWSER = True
+except Exception:  # noqa: BLE001
+    HAS_BROWSER = False
+
+pytestmark = pytest.mark.skipif(not HAS_BROWSER, reason="chromium not installed")
+
+
+def project():
+    return {
+        "id": "smoke-60fps",
+        "title": "Smoke 60fps",
+        "width": 320,
+        "height": 256,
+        "fps": 60,
+        "voice": {"provider": "none"},
+        "captions": {"enabled": False},
+        "scenes": [
+            {
+                "id": "a",
+                "duration": 0.3,
+                "html": '<div id="box"></div><div id="t"></div>',
+                "css": "#box{position:absolute;left:10px;top:10px;width:40px;height:40px;background:#39c;"
+                "animation:move 0.3s linear forwards}@keyframes move{to{transform:translateX(120px)}}"
+                "#t{position:absolute;left:10px;bottom:6px;color:#fff;font:14px sans-serif}",
+                "js": "document.getElementById('t').textContent='f'+rk.frame;requestAnimationFrame(function loop(){document.getElementById('t').textContent='f'+rk.frame;requestAnimationFrame(loop)});",
+            },
+            {
+                "id": "b",
+                "duration": 0.3,
+                "html": '<div id="dot"></div>',
+                "css": "#dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#f73}",
+                "js": "const d=document.getElementById('dot');requestAnimationFrame(function loop(){d.style.left=(Math.sin(rk.t*6)*100+140)+'px';d.style.top='120px';requestAnimationFrame(loop)});",
+            },
+        ],
+    }
+
+
+def test_render_full_is_60fps_and_deterministic(tmp_path):
+    out1 = tmp_path / "out1"
+    out2 = tmp_path / "out2"
+    r1 = render_full(project(), tmp_path / "b1", out1)
+    r2 = render_full(project(), tmp_path / "b2", out2)
+    assert r1["ok"] is True
+    assert r1["fps"] == pytest.approx(60, abs=0.01)
+    assert r1["width"] == 320 and r1["height"] == 256
+    assert r1["duration"] == pytest.approx(0.6, abs=0.05)
+    assert (Path(r1["video"])).exists() and (Path(r1["poster"])).exists()
+    h1 = hashlib.sha256(Path(r1["video"]).read_bytes()).hexdigest()
+    h2 = hashlib.sha256(Path(r2["video"]).read_bytes()).hexdigest()
+    assert h1 == h2, "two renders of the same project must be identical"
+    meta = json.loads((out1 / "meta.json").read_text())
+    assert meta["fps"] == 60
+    assert meta["scene_count"] == 2

@@ -1,0 +1,81 @@
+{
+  "id": "how-to-build-discipline",
+  "title": "How to Build Discipline",
+  "description": "A cinematic field note on building a system for the days motivation disappears.",
+  "tags": [
+    "discipline",
+    "habits",
+    "mindset",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart",
+    "speed": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 7,
+    "max_chars": 46,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;\npadding:.3em .8em;border-radius:.18em;background:rgba(4,8,16,.62);color:#fff;\nfont:600 46px/1.32 system-ui,-apple-system,sans-serif;text-align:center;letter-spacing:.01em;\ntext-shadow:0 2px 16px rgba(0,0,0,.55);backdrop-filter:blur(6px)}\n.rk-caption .rk-w{white-space:pre}\n.rk-caption .rk-active{color:#5eead4}"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "narration": "Discipline is not a feeling. It is a system you build for the days you do not feel like it.",
+      "html": "<div class=\"s1\">\n  <img class=\"bg\" src=\"{{img:architecture}}\">\n  <div class=\"shade\"></div>\n  <div class=\"kicker\">FIELD NOTES · 01</div>\n  <h1><span class=\"l\">DISCIPLINE</span><span class=\"l\">IS A SYSTEM</span></h1>\n  <div class=\"rule\"></div>\n  <div class=\"sub\">Not a mood. A design.</div>\n</div>",
+      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:#05080d}\n.bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:saturate(.8) contrast(1.08) brightness(.8)}\n.shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(3,7,13,.94) 0%,rgba(3,7,13,.6) 52%,rgba(3,7,13,.2) 100%)}\n.kicker{position:absolute;left:9%;top:9%;color:#7dd3fc;font:600 22px/1.4 system-ui;letter-spacing:.28em}\nh1{position:absolute;left:9%;top:31%;margin:0;color:#fff;font:800 126px/.98 system-ui;letter-spacing:-.035em;text-shadow:0 10px 40px rgba(0,0,0,.5)}\nh1 .l{display:block;opacity:0;transform:translateY(46px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}\nh1 .l:nth-child(2){animation-delay:.28s;color:#fbbf24}\n.rule{position:absolute;left:9%;top:66%;height:2px;width:0;background:#38bdf8;animation:grow 1.5s .55s ease-out forwards}\n.sub{position:absolute;left:9%;top:70.5%;color:#cbd5e1;font:400 30px/1.4 system-ui;opacity:0;animation:fade 1s 1.1s forwards}\n@keyframes rise{to{opacity:1;transform:none}}\n@keyframes grow{to{width:34%}}\n@keyframes fade{to{opacity:1}}",
+      "js": "const bg=document.querySelector('.bg');\nrequestAnimationFrame(function loop(){bg.style.transform='translateY('+(Math.sin(rk.t*.55)*10)+'px) scale(1.03)';requestAnimationFrame(loop)});",
+      "images": [
+        {
+          "name": "architecture",
+          "prompt": "cinematic dark concrete architecture interior, teal ambient light, sharp shadows, minimal composition, 35mm film, high detail"
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "narration": "Start smaller than your ego wants. Two minutes, one page, one honest paragraph.",
+      "html": "<div class=\"s2\">\n  <div class=\"copy\">\n    <div class=\"eyebrow\">THE DOWNGRADE</div>\n    <div class=\"big\">2:00</div>\n    <div class=\"line\">one page · one push-up · one honest paragraph</div>\n    <div class=\"bars\"><span></span><span></span><span></span></div>\n  </div>\n  <div class=\"photo\"><img src=\"{{img:desk}}\"><div class=\"tint\"></div><div class=\"tag\">MINIMUM VIABLE DAY</div></div>\n</div>",
+      "css": ".s2{position:absolute;inset:0;display:flex;background:#070b12;color:#e8eef8;font-family:system-ui,sans-serif;overflow:hidden}\n.copy{position:relative;width:58%;padding:8% 5% 8% 8%;box-sizing:border-box}\n.eyebrow{color:#38bdf8;font:600 20px/1.4 system-ui;letter-spacing:.26em;margin-bottom:3%}\n.big{font:800 200px/.9 system-ui;letter-spacing:-.05em;color:#fff}\n.line{margin-top:4%;font:400 26px/1.6 system-ui;color:#94a3b8}\n.bars{display:flex;gap:14px;margin-top:9%;width:70%}\n.bars span{height:8px;border-radius:4px;background:#1e293b;flex:1;position:relative;overflow:hidden}\n.bars span::after{content:'';position:absolute;inset:0;width:0;background:#38bdf8;animation:fill 1.6s ease-out forwards}\n.bars span:nth-child(2)::after{animation-delay:.25s;background:#22d3ee}\n.bars span:nth-child(3)::after{animation-delay:.5s;background:#fbbf24}\n.photo{position:relative;width:42%;overflow:hidden}\n.photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05) brightness(.9)}\n.tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,18,.05),rgba(7,11,18,.72))}\n.tag{position:absolute;left:8%;bottom:9%;color:#e2e8f0;font:600 18px/1.4 system-ui;letter-spacing:.24em}\n@keyframes fill{to{width:100%}}",
+      "js": "",
+      "images": [
+        {
+          "name": "desk",
+          "prompt": "moody minimal wooden desk at night, single warm lamp, notebook and pen, shallow depth of field, cinematic"
+        }
+      ]
+    },
+    {
+      "id": "streak",
+      "narration": "Consistency beats intensity. A small daily streak rewires your identity faster than any heroic all-nighter.",
+      "html": "<div class=\"s3\">\n  <div class=\"eyebrow\">THE COMPOUNDING</div>\n  <div class=\"dots\" id=\"dots\"></div>\n  <div class=\"count\"><span id=\"n\">0</span><small>DAYS</small></div>\n  <div class=\"quote\">“Consistency beats intensity.”</div>\n</div>",
+      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#0b1220,#05070c 65%);color:#e8eef8;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:8%;top:9%;color:#7dd3fc;font:600 20px/1.4 system-ui;letter-spacing:.26em}\n.dots{position:absolute;left:8%;top:22%;display:grid;grid-template-columns:repeat(12,26px);gap:16px}\n.dots i{width:26px;height:26px;border-radius:50%;background:#1e293b;box-shadow:inset 0 0 0 1px #24304a}\n.dots i.on{background:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.55),inset 0 0 0 1px #67e8f9}\n.count{position:absolute;right:8%;bottom:14%;display:flex;align-items:baseline;gap:18px}\n.count span{font:800 260px/.8 system-ui;letter-spacing:-.06em;color:#fff}\n.count small{font:700 26px/1 system-ui;letter-spacing:.3em;color:#38bdf8}\n.quote{position:absolute;left:8%;bottom:9%;font:italic 500 34px/1.4 Georgia,serif;color:#94a3b8}\n",
+      "js": "const wrap=document.getElementById('dots');\nconst cells=[];\nfor(let i=0;i<35;i++){const d=document.createElement('i');wrap.appendChild(d);cells.push(d)}\nconst nEl=document.getElementById('n');\nrequestAnimationFrame(function loop(){\n  const n=Math.min(35,Math.floor(rk.t*6.5));\n  cells.forEach((c,i)=>c.classList.toggle('on',i<n));\n  nEl.textContent=String(n);\n  requestAnimationFrame(loop);\n});"
+    },
+    {
+      "id": "identity",
+      "narration": "You do not rise to your goals. You fall to the level of your systems.",
+      "html": "<div class=\"s4\">\n  <img class=\"bg\" src=\"{{img:tower}}\">\n  <div class=\"veil\"></div>\n  <div class=\"head\">YOU FALL TO</div>\n  <div class=\"bars\">\n    <div class=\"b\"><span>GOALS</span><em>the wish</em></div>\n    <div class=\"b\"><span>SYSTEMS</span><em>the design</em></div>\n    <div class=\"b hi\"><span>IDENTITY</span><em>the result</em></div>\n  </div>\n</div>",
+      "css": ".s4{position:absolute;inset:0;overflow:hidden;background:#04070c}\n.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.5) brightness(.55) contrast(1.1)}\n.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,12,.55),rgba(4,7,12,.92))}\n.head{position:absolute;left:8%;top:10%;color:#cbd5e1;font:600 20px/1.4 system-ui;letter-spacing:.3em}\n.bars{position:absolute;left:8%;right:8%;top:30%;display:flex;flex-direction:column;gap:22px}\n.b{background:rgba(15,23,42,.75);border:1px solid #1e293b;border-radius:14px;padding:22px 34px;opacity:0;transform:translateX(-60px);animation:slide .7s cubic-bezier(.2,.7,.2,1) forwards}\n.b:nth-child(2){animation-delay:.22s}\n.b:nth-child(3){animation-delay:.44s}\n.b span{display:block;font:800 54px/1.1 system-ui;letter-spacing:.06em;color:#e2e8f0}\n.b em{display:block;margin-top:4px;font:400 20px/1.4 system-ui;color:#64748b;font-style:normal;letter-spacing:.12em}\n.b.hi{border-color:#38bdf8;background:rgba(14,116,144,.28)}\n.b.hi span{color:#67e8f9}\n@keyframes slide{to{opacity:1;transform:none}}",
+      "js": "",
+      "images": [
+        {
+          "name": "tower",
+          "prompt": "dramatic brutalist concrete tower at night, single window lit, fog, cinematic, high contrast"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "narration": "Build the system, show up daily, and let the streak speak for itself.",
+      "html": "<div class=\"s5\">\n  <div class=\"eyebrow\">THE PRACTICE</div>\n  <h2>BUILD THE SYSTEM</h2>\n  <div class=\"sub\">show up daily</div>\n  <div class=\"rule\"></div>\n  <div class=\"foot\">RENDERKIT · 60 FPS · KOKORO VOICE · WHISPER CAPTIONS</div>\n</div>",
+      "css": ".s5{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0d1b2a,#05070c 62%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;top:20%;width:100%;text-align:center;color:#7dd3fc;font:600 20px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh2{position:absolute;top:34%;width:100%;text-align:center;margin:0;font:800 118px/1 system-ui;letter-spacing:-.02em;opacity:0;transform:scale(.96);animation:pop 1.2s .3s cubic-bezier(.2,.7,.2,1) forwards}\n.sub{position:absolute;top:50%;width:100%;text-align:center;font:400 34px/1.4 system-ui;color:#94a3b8;opacity:0;animation:fade 1s .8s forwards}\n.rule{position:absolute;left:50%;top:60%;width:0;height:1px;background:#38bdf8;transform:translateX(-50%);animation:grow 1.2s 1s ease-out forwards}\n.foot{position:absolute;bottom:8%;width:100%;text-align:center;color:#475569;font:500 16px/1.4 system-ui;letter-spacing:.24em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}\n@keyframes grow{to{width:22%}}",
+      "js": ""
+    }
+  ]
+}

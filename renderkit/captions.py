@@ -1,0 +1,291 @@
+"""Word-level captions from faster-whisper (local, no API key).
+
+The generated narration is transcribed, word timestamps are extracted and
+grouped into caption cues. Cues are burned into the frames through a fully
+custom HTML/CSS template (see spec.Captions) and also exported as VTT/SRT.
+"""
+from __future__ import annotations
+
+import bisect
+import html
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .config import LOG, write_json_atomic
+from .spec import Captions, Project, Scene
+from .timeline import SceneTiming
+
+_WHISPER = None
+_WHISPER_NAME = ""
+
+
+def _get_whisper(model_name: str):
+    global _WHISPER, _WHISPER_NAME
+    if _WHISPER is None or _WHISPER_NAME != model_name:
+        from faster_whisper import WhisperModel  # local import: heavy
+
+        LOG.info("loading faster-whisper model %s (first run downloads it)", model_name)
+        _WHISPER = WhisperModel(
+            model_name,
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=max(1, min(4, os.cpu_count() or 2)),
+        )
+        _WHISPER_NAME = model_name
+    return _WHISPER
+
+
+def _resample_16k(path: Path) -> np.ndarray:
+    cmd = [
+        "ffmpeg", "-v", "error", "-i", str(path),
+        "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-f", "f32le", "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg 16k resample failed: {proc.stderr[-400:].decode(errors='ignore')}")
+    return np.frombuffer(proc.stdout, dtype=np.float32)
+
+
+def transcribe_words(
+    wav_path: Path,
+    model_name: str = "base.en",
+    language: str | None = None,
+) -> list[dict[str, Any]]:
+    """Transcribe a narration WAV into word dicts with start/end/text."""
+    audio = _resample_16k(wav_path)
+    if audio.size == 0:
+        return []
+    model = _get_whisper(model_name)
+    lang = language
+    if lang is None and model_name.endswith(".en"):
+        lang = "en"
+    segments, info = model.transcribe(
+        audio,
+        language=lang,
+        beam_size=1,
+        word_timestamps=True,
+        vad_filter=False,
+    )
+    words: list[dict[str, Any]] = []
+    for seg in segments:
+        for w in seg.words or []:
+            words.append(
+                {
+                    "start": round(float(w.start), 3),
+                    "end": round(float(w.end), 3),
+                    "word": w.word,
+                }
+            )
+    LOG.info("whisper: %d words, lang=%s, dur=%.2fs", len(words), info.language, info.duration)
+    return words
+
+
+def build_cues(
+    words: list[dict[str, Any]],
+    max_words: int = 6,
+    max_chars: int = 42,
+    min_duration: float = 0.7,
+    gap: float = 0.04,
+) -> list[dict[str, Any]]:
+    if not words:
+        return []
+    groups: list[list[dict[str, Any]]] = []
+    cur: list[dict[str, Any]] = []
+    chars = 0
+    for w in words:
+        text = w["word"]
+        clean_len = len(text.strip())
+        pause = (w["start"] - cur[-1]["end"]) if cur else 0.0
+        if cur and (
+            len(cur) >= max_words
+            or chars + clean_len + 1 > max_chars
+            or pause > 0.7
+        ):
+            groups.append(cur)
+            cur, chars = [], 0
+        cur.append(w)
+        chars += clean_len + 1
+    if cur:
+        groups.append(cur)
+
+    cues: list[dict[str, Any]] = []
+    for g in groups:
+        start = float(g[0]["start"])
+        end = float(g[-1]["end"])
+        text = re.sub(r"\s+", " ", "".join(x["word"] for x in g)).strip()
+        if not text:
+            continue
+        cues.append(
+            {
+                "start": round(start, 3),
+                "end": round(end, 3),
+                "text": text,
+                "words": [
+                    {"start": round(float(x["start"]), 3), "end": round(float(x["end"]), 3), "word": x["word"]}
+                    for x in g
+                ],
+            }
+        )
+
+    # enforce minimum duration and a small gap, without overlapping the next cue
+    for i, cue in enumerate(cues):
+        cue["end"] = max(cue["end"], cue["start"] + min_duration)
+        if i + 1 < len(cues):
+            limit = cues[i + 1]["start"] - gap
+            if cue["end"] > limit:
+                cue["end"] = max(cue["start"] + 0.2, limit)
+    return [c for c in cues if c["end"] > c["start"]]
+
+
+def linear_fallback_cues(
+    text: str,
+    start: float,
+    duration: float,
+    cfg: Captions,
+) -> list[dict[str, Any]]:
+    """Deterministic caption timing when there is no audio (silent scene)."""
+    words = re.findall(r"\S+", text)
+    if not words or duration <= 0:
+        return []
+    total = len(words)
+    step = duration / total
+    word_dicts = [
+        {"start": round(start + i * step, 3), "end": round(start + (i + 1) * step, 3), "word": w}
+        for i, w in enumerate(words)
+    ]
+    cues = build_cues(word_dicts, cfg.max_words, cfg.max_chars, cfg.min_duration, cfg.gap)
+    limit = start + duration
+    for c in cues:
+        c["end"] = min(c["end"], limit)
+        if c["end"] <= c["start"]:
+            c["end"] = min(limit, c["start"] + 0.2)
+    return [c for c in cues if c["end"] > c["start"]]
+
+
+def build_scene_cues(
+    scene: Scene,
+    timing: SceneTiming,
+    fps: int,
+    wav_path: Path | None,
+    cfg: Captions,
+    whisper_model: str,
+) -> tuple[list[dict[str, Any]], str]:
+    """Cues for one scene in global video time. Returns (cues, mode)."""
+    if not cfg.enabled or not scene.narration:
+        return [], "disabled"
+    scene_start = timing.start_frame / fps
+    audio_offset = scene_start + timing.voice_offset
+    if wav_path and wav_path.exists():
+        try:
+            words = transcribe_words(wav_path, cfg.model or whisper_model, cfg.language)
+            if words:
+                cues = build_cues(words, cfg.max_words, cfg.max_chars, cfg.min_duration, cfg.gap)
+                for c in cues:
+                    c["start"] = round(c["start"] + audio_offset, 3)
+                    c["end"] = round(c["end"] + audio_offset, 3)
+                    for w in c["words"]:
+                        w["start"] = round(w["start"] + audio_offset, 3)
+                        w["end"] = round(w["end"] + audio_offset, 3)
+                return cues, "whisper"
+            LOG.warning("whisper returned no words for scene %s; using linear timing", scene.id)
+        except Exception as e:  # noqa: BLE001
+            LOG.warning("whisper failed for scene %s (%s); using linear timing", scene.id, e)
+    duration = timing.voice_duration or max(0.1, timing.duration - timing.voice_offset - 0.3)
+    cues = linear_fallback_cues(scene.narration, audio_offset + 0.04, duration, cfg)
+    return cues, "linear"
+
+
+def build_project_cues(
+    project: Project,
+    timings: list[SceneTiming],
+    voice_files: dict[str, Path],
+    bundle: Path,
+) -> dict[str, Any]:
+    """Build all cues, write captions.json + WebVTT + SRT into the bundle."""
+    cfg = project.captions
+    all_cues: list[dict[str, Any]] = []
+    per_scene: dict[str, Any] = {}
+    for scene, timing in zip(project.scenes, timings):
+        wav = voice_files.get(scene.id)
+        cues, mode = build_scene_cues(scene, timing, project.fps, wav, cfg, project.render.whisper_model)
+        per_scene[scene.id] = {"mode": mode, "cues": len(cues)}
+        all_cues.extend(cues)
+    all_cues.sort(key=lambda c: c["start"])
+    write_json_atomic(bundle / "captions" / "cues.json", {"cues": all_cues, "scenes": per_scene})
+    write_vtt(all_cues, bundle / "captions" / "captions.vtt")
+    write_srt(all_cues, bundle / "captions" / "captions.srt")
+    return {"cues": all_cues, "scenes": per_scene}
+
+
+def _ts(seconds: float, sep: str = ".") -> str:
+    ms = max(0, int(round(seconds * 1000)))
+    h, ms = divmod(ms, 3600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
+
+
+def write_vtt(cues: list[dict[str, Any]], path: Path) -> None:
+    lines = ["WEBVTT", ""]
+    for i, c in enumerate(cues, 1):
+        lines.append(str(i))
+        lines.append(f"{_ts(c['start'])} --> {_ts(c['end'])}")
+        lines.append(html.escape(c["text"]))
+        lines.append("")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_srt(cues: list[dict[str, Any]], path: Path) -> None:
+    lines = []
+    for i, c in enumerate(cues, 1):
+        lines.append(str(i))
+        lines.append(f"{_ts(c['start'], ',')} --> {_ts(c['end'], ',')}")
+        lines.append(c["text"])
+        lines.append("")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def cue_index_at(cues: list[dict[str, Any]], t: float) -> int:
+    """Index of the cue visible at time t, or -1."""
+    starts = [c["start"] for c in cues]
+    i = bisect.bisect_right(starts, t) - 1
+    if 0 <= i < len(cues) and cues[i]["start"] <= t < cues[i]["end"]:
+        return i
+    return -1
+
+
+def active_word_index(cue: dict[str, Any] | None, t: float) -> int:
+    if not cue:
+        return -1
+    for i, w in enumerate(cue.get("words", [])):
+        if w["start"] <= t < w["end"]:
+            return i
+    return -1
+
+
+def render_caption_html(cue: dict[str, Any], template: str) -> str:
+    text = html.escape(cue["text"])
+    out = template.replace("{{text}}", text)
+    if "{{words}}" in template:
+        spans = []
+        for w in cue.get("words", []):
+            spans.append(
+                f'<span class="rk-w" data-s="{w["start"]}" data-e="{w["end"]}">{html.escape(w["word"])}</span>'
+            )
+        out = out.replace("{{words}}", "".join(spans))
+    return out
+
+
+def load_cues(bundle: Path) -> list[dict[str, Any]]:
+    p = bundle / "captions" / "cues.json"
+    if not p.exists():
+        return []
+    return json.loads(p.read_text(encoding="utf-8")).get("cues", [])

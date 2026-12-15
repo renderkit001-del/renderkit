@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "renderkit/**"
+      - "engine/tests/**"
+      - "pyproject.toml"
+      - "requirements.txt"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# CI may cancel: a superseded test run has no value. Render jobs use a
+# different, unique concurrency group (see render.yml) and are never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/renderkit
+          key: ci-${{ runner.os }}-${{ hashFiles('requirements.txt', 'pyproject.toml') }}
+          restore-keys: |
+            ci-${{ runner.os }}-
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Install Chromium
+        run: python -m playwright install chromium
+
+      - name: Tests
+        run: pytest -q
+
+      - name: CLI smoke
+        run: renderkit --version && renderkit --help | head -20

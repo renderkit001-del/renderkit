@@ -1,0 +1,293 @@
+"""Render orchestrator: prepare bundle, render chunks, join and publish assets."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from .assets import prepare_assets, prepare_images
+from .browser import render_chunk as render_browser_chunk
+from .captions import build_project_cues
+from .config import LOG, ensure_dir, now_iso, write_json_atomic
+from .encode import (
+    VideoEncoder,  # noqa: F401  (re-exported for custom renderers)
+    concat_segments,
+    extract_gif,
+    extract_poster,
+    mux_audio,
+    probe_video,
+)
+from .gallery import MAX_VIDEO_MB
+from .spec import Project, load_project
+from .timeline import (
+    build_audio_track,
+    compute_timeline,
+    plan_chunks,
+    total_frames,
+    write_timing_files,
+)
+from .voice import resolve_scene_audio
+
+
+def _progress_default(data: dict[str, Any]) -> None:
+    print(json.dumps({"event": "progress", **data}, ensure_ascii=False), flush=True)
+
+
+def prepare(
+    project_source: str | Path | dict,
+    bundle: Path,
+    *,
+    max_chunk_seconds: float | None = None,
+    max_chunks: int | None = None,
+    image_workers: int | None = None,
+    progress: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Resolve images, voice, timing, captions, audio and the chunk plan."""
+    progress = progress or _progress_default
+    t0 = time.time()
+    project = load_project(project_source)
+    if max_chunk_seconds:
+        project.render.max_chunk_seconds = max_chunk_seconds
+    if max_chunks:
+        project.render.max_chunks = max_chunks
+    if image_workers:
+        project.render.image_workers = image_workers
+    bundle = ensure_dir(Path(bundle))
+    ensure_dir(bundle / "audio" / "scenes")
+    ensure_dir(bundle / "captions")
+
+    write_json_atomic(bundle / "project.json", project.model_dump(mode="json"))
+    progress({"stage": "prepare", "phase": "start", "project": project.id, "scenes": len(project.scenes)})
+
+    images = prepare_images(project, bundle, workers=image_workers)
+    prepare_assets(project, bundle)
+    placeholders = sum(1 for scene in images.values() for e in scene.values() if e.get("placeholder"))
+    progress({"stage": "prepare", "phase": "images", "count": sum(len(v) for v in images.values()), "placeholders": placeholders})
+
+    voice_files: dict[str, Path] = {}
+    voice_durations: dict[str, float] = {}
+    voice_sources: dict[str, str] = {}
+    for scene in project.scenes:
+        path, dur, source = resolve_scene_audio(project, scene, bundle / "audio" / "scenes")
+        voice_sources[scene.id] = source
+        if path:
+            voice_files[scene.id] = path
+            voice_durations[scene.id] = dur
+        LOG.info("voice %s: %s %.2fs", scene.id, source, dur)
+    progress({"stage": "prepare", "phase": "voice", "files": len(voice_files)})
+
+    timings = compute_timeline(project, voice_durations, {k: str(v) for k, v in voice_files.items()})
+    chunks = plan_chunks(
+        timings,
+        project.fps,
+        project.render.max_chunk_seconds,
+        project.render.max_chunks,
+    )
+    build_audio_track(project, timings, bundle / "audio" / "narration.wav")
+    write_timing_files(bundle, timings, chunks, project.fps)
+    progress({"stage": "prepare", "phase": "timeline", "frames": total_frames(timings), "chunks": len(chunks)})
+
+    caption_info = build_project_cues(project, timings, voice_files, bundle)
+    progress({"stage": "prepare", "phase": "captions", "cues": len(caption_info["cues"])})
+
+    music_file = None
+    if project.music and project.music.source:
+        music_file = _resolve_music(project.music.source, bundle / "audio")
+        if music_file:
+            LOG.info("music: %s", music_file)
+
+    total = total_frames(timings) / project.fps
+    meta = {
+        "id": project.id,
+        "title": project.title,
+        "description": project.description,
+        "tags": project.tags,
+        "orientation": project.orientation,
+        "width": project.width,
+        "height": project.height,
+        "fps": project.fps,
+        "frames": total_frames(timings),
+        "duration": round(total, 3),
+        "scene_count": len(project.scenes),
+        "scenes": [{"id": t.id, "duration": round(t.duration, 3), "frames": t.frames, "voice": voice_sources.get(t.id, "none")} for t in timings],
+        "voice": project.voice.voice if project.voice.provider == "kokoro" else "silent",
+        "voice_provider": project.voice.provider,
+        "model": project.render.image_model,
+        "image_provider_counts": _provider_counts(images),
+        "whisper_model": project.render.whisper_model,
+        "caption_cues": len(caption_info["cues"]),
+        "caption_modes": caption_info["scenes"],
+        "placeholders": placeholders,
+        "chunks": len(chunks),
+        "chunk_plan": [{"index": c.index, "scenes": c.scene_ids, "frames": c.frames, "duration": round(c.duration, 2)} for c in chunks],
+        "music": bool(music_file),
+        "created_at": now_iso(),
+        "prepare_ms": int((time.time() - t0) * 1000),
+    }
+    write_json_atomic(bundle / "meta.json", meta)
+    progress({"stage": "prepare", "phase": "done", "duration": round(total, 2), "ms": meta["prepare_ms"]})
+    return meta
+
+
+def _provider_counts(images: dict[str, Any]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for scene in images.values():
+        for entry in scene.values():
+            p = entry.get("provider", "?")
+            counts[p] = counts.get(p, 0) + 1
+    return counts
+
+
+def _resolve_music(source: str, audio_dir: Path) -> Path | None:
+    from .config import download_to_temp, is_url
+
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    if is_url(source):
+        suffix = Path(source.split("?")[0]).suffix or ".mp3"
+        tmp = download_to_temp(source, suffix=suffix)
+        dest = audio_dir / f"music{suffix}"
+        shutil.move(str(tmp), dest)
+        return dest
+    src = Path(source)
+    if src.exists():
+        dest = audio_dir / f"music{src.suffix or '.mp3'}"
+        shutil.copy2(src, dest)
+        return dest
+    LOG.warning("music source not found: %s", source)
+    return None
+
+
+def render_chunk(
+    bundle: Path,
+    chunk_index: int,
+    out_path: Path,
+    progress: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    return render_browser_chunk(bundle, chunk_index, out_path, progress=progress)
+
+
+def join(
+    bundle: Path,
+    segments_dir: Path,
+    out_dir: Path,
+    *,
+    release_tag: str = "",
+    instabox: dict[str, Any] | None = None,
+    keep_segments: bool = True,
+) -> dict[str, Any]:
+    """Concat chunks, mux narration, extract poster, write report + gallery meta."""
+    t0 = time.time()
+    project = load_project(bundle / "project.json")
+    meta = json.loads((bundle / "meta.json").read_text(encoding="utf-8"))
+    chunks = json.loads((bundle / "chunks.json").read_text(encoding="utf-8"))["chunks"]
+    expected = len(chunks)
+
+    segments = sorted(segments_dir.glob("segment-*.mp4"))
+    if len(segments) != expected:
+        found = [p.name for p in segments]
+        raise RuntimeError(f"expected {expected} segments, found {len(segments)}: {found}")
+    segments.sort(key=lambda p: int(p.stem.split("-")[-1]))
+
+    out_dir = ensure_dir(out_dir)
+    work = ensure_dir(out_dir / "work")
+    concat = work / "concat.mp4"
+    concat_segments(segments, concat, project.fps, project.render)
+
+    audio = bundle / "audio" / "narration.wav"
+    music = None
+    music_files = list((bundle / "audio").glob("music.*"))
+    if music_files:
+        music = music_files[0]
+    video = out_dir / "video.mp4"
+    mux_audio(
+        concat,
+        audio if audio.exists() else None,
+        video,
+        duration=float(meta["duration"]),
+        music=music,
+        music_volume=project.music.volume if project.music else 0.12,
+        fade_in=project.music.fade_in if project.music else 1.0,
+        fade_out=project.music.fade_out if project.music else 2.0,
+    )
+    info = probe_video(video)
+    if info["fps"] and abs(info["fps"] - project.fps) > 0.1:
+        raise RuntimeError(f"final fps {info['fps']} != requested {project.fps}")
+    if info["width"] and info["width"] != project.width:
+        raise RuntimeError(f"final width {info['width']} != {project.width}")
+
+    poster = extract_poster(video, out_dir / "poster.jpg", at_seconds=min(1.0, float(meta["duration"]) / 2))
+    gif = extract_gif(video, out_dir / "preview.gif", start=min(1.0, float(meta["duration"]) / 2), duration=1.6)
+    for name in ("captions.vtt", "captions.srt"):
+        src = bundle / "captions" / name
+        if src.exists():
+            shutil.copy2(src, out_dir / name)
+
+    size = video.stat().st_size
+    meta.update(
+        {
+            "bytes": size,
+            "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
+            "fps": info["fps"] or project.fps,
+            "vcodec": info["vcodec"],
+            "acodec": info["acodec"],
+            "release_tag": release_tag,
+            "rendered_at": now_iso(),
+            "join_ms": int((time.time() - t0) * 1000),
+            "fits_pages": size <= MAX_VIDEO_MB * 1e6,
+        }
+    )
+    write_json_atomic(out_dir / "meta.json", meta)
+    write_json_atomic(bundle / "meta.json", meta)
+    report = {
+        "ok": True,
+        "video": str(video),
+        "poster": str(poster),
+        "gif": str(gif) if gif else None,
+        "duration": float(meta["duration"]),
+        "frames": int(meta["frames"]),
+        "fps": info["fps"] or project.fps,
+        "width": info["width"],
+        "height": info["height"],
+        "bytes": size,
+        "size_mb": round(size / 1e6, 2),
+        "vcodec": info["vcodec"],
+        "acodec": info["acodec"],
+        "chunks": expected,
+        "segments": [str(s) for s in segments],
+        "join_ms": meta["join_ms"],
+        "instabox": instabox,
+    }
+    write_json_atomic(out_dir / "report.json", report)
+    LOG.info(
+        "join done: %s %.1fs %sx%s %sfps %.1fMB",
+        video.name, float(meta["duration"]), info["width"], info["height"], info["fps"], size / 1e6,
+    )
+    if not keep_segments:
+        for s in segments:
+            s.unlink(missing_ok=True)
+    shutil.rmtree(work, ignore_errors=True)
+    return report
+
+
+def render_full(
+    project_source: str | Path | dict,
+    bundle: Path,
+    out_dir: Path,
+    *,
+    progress: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Single-machine render: prepare, render every chunk sequentially, join."""
+    progress = progress or _progress_default
+    bundle = Path(bundle)
+    meta = prepare(project_source, bundle, progress=progress)
+    chunks = json.loads((bundle / "chunks.json").read_text(encoding="utf-8"))["chunks"]
+    seg_dir = ensure_dir(Path(bundle) / "segments")
+    for chunk in chunks:
+        progress({"stage": "render", "chunk": chunk["index"], "total_chunks": len(chunks)})
+        render_chunk(bundle, chunk["index"], seg_dir / f"segment-{chunk['index']:03d}.mp4", progress=progress)
+    report = join(bundle, seg_dir, out_dir)
+    progress({"stage": "done", "video": report["video"]})
+    return report

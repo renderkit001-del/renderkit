@@ -1,0 +1,421 @@
+import { McpAgent } from "agents/mcp";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+export interface Env {
+  GH_TOKEN: string;
+  CLOUDFLARE_API_TOKEN: string;
+  CF_ACCOUNT_ID: string;
+  INSTABOX_API_KEY: string;
+  GITHUB_REPO?: string;
+  MCP_TOKEN?: string;
+}
+
+const API = "https://api.github.com";
+const INSTABOX = "https://api.instabox.sh";
+const KOKORO_VOICES = [
+  "af_heart", "af_bella", "af_sarah", "af_nicole", "af_nova", "af_river", "af_jessica",
+  "am_adam", "am_michael", "am_george", "am_cho", "bf_emma", "bf_isabella", "bm_george",
+];
+
+type Json = Record<string, unknown>;
+
+function repo(env: Env): string {
+  return env.GITHUB_REPO || "renderkit001-del/renderkit";
+}
+
+async function gh(env: Env, path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers || {});
+  headers.set("Authorization", `Bearer ${env.GH_TOKEN}`);
+  headers.set("Accept", "application/vnd.github+json");
+  headers.set("X-GitHub-Api-Version", "2022-11-28");
+  headers.set("User-Agent", "renderkit-mcp");
+  return fetch(`${API}${path}`, { ...init, headers });
+}
+
+async function ghJson<T = any>(env: Env, path: string, init: RequestInit = {}): Promise<T> {
+  const r = await gh(env, path, init);
+  if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  return r.json() as Promise<T>;
+}
+
+function b64encode(text: string): string {
+  return btoa(unescape(encodeURIComponent(text)));
+}
+
+async function ensureBranch(env: Env, branch: string): Promise<void> {
+  const r = await gh(env, `/repos/${repo(env)}/git/ref/heads/${branch}`);
+  if (r.ok) return;
+  const info = await ghJson(env, `/repos/${repo(env)}`);
+  const head = await ghJson(env, `/repos/${repo(env)}/git/ref/heads/${info.default_branch}`);
+  await ghJson(env, `/repos/${repo(env)}/git/refs`, {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: head.object.sha }),
+  });
+}
+
+async function putFile(env: Env, path: string, content: string, branch: string, message: string): Promise<void> {
+  const existing = await gh(env, `/repos/${repo(env)}/contents/${path}?ref=${branch}`);
+  const body: Json = { message, content: b64encode(content), branch };
+  if (existing.ok) body.sha = (await existing.json() as any).sha;
+  await ghJson(env, `/repos/${repo(env)}/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+}
+
+function parseDate(value: string): number {
+  return Date.parse(value.endsWith("Z") ? value : value + "Z");
+}
+
+async function findRun(env: Env, sinceMs: number, waitMs = 30000): Promise<any | null> {
+  const deadline = Date.now() + waitMs;
+  while (Date.now() < deadline) {
+    const data = await ghJson(env, `/repos/${repo(env)}/actions/runs?event=repository_dispatch&per_page=20`);
+    const run = (data.workflow_runs || []).find((r: any) => parseDate(r.run_started_at || r.created_at) >= sinceMs - 5000);
+    if (run) return run;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return null;
+}
+
+async function getRun(env: Env, id: number): Promise<any> {
+  return ghJson(env, `/repos/${repo(env)}/actions/runs/${id}`);
+}
+
+let galleryCache: { ts: number; data: any } = { ts: 0, data: { videos: [] } };
+
+async function galleryIndex(env: Env): Promise<any> {
+  if (Date.now() - galleryCache.ts < 20000) return galleryCache.data;
+  const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/gh-pages/media/index.json`, {
+    headers: { "Cache-Control": "no-cache" },
+  });
+  const data = r.ok ? await r.json() : { videos: [], error: `HTTP ${r.status}` };
+  galleryCache = { ts: Date.now(), data };
+  return data;
+}
+
+async function generateCfImage(env: Env, prompt: string, width: number, height: number): Promise<{ bytes: ArrayBuffer; provider: string; model: string }> {
+  const account = env.CF_ACCOUNT_ID;
+  const headers = { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` };
+  const attempts: Array<{ provider: string; model: string; mode: "json" | "multipart" }> = [
+    { provider: "lucid", model: "@cf/leonardo/lucid-origin", mode: "json" },
+    { provider: "klein", model: "@cf/black-forest-labs/flux-2-klein-4b", mode: "multipart" },
+    { provider: "phoenix", model: "@cf/leonardo/phoenix-1.0", mode: "json" },
+  ];
+  let lastError = "unknown";
+  for (const a of attempts) {
+    try {
+      const url = `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${a.model}`;
+      let r: Response;
+      if (a.mode === "multipart") {
+        const form = new FormData();
+        form.append("prompt", prompt);
+        form.append("width", String(width));
+        form.append("height", String(height));
+        r = await fetch(url, { method: "POST", headers, body: form });
+      } else {
+        r = await fetch(url, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, width, height }),
+        });
+      }
+      if (!r.ok) {
+        lastError = `${a.model} HTTP ${r.status}`;
+        continue;
+      }
+      const type = r.headers.get("content-type") || "";
+      if (type.includes("json")) {
+        const data: any = await r.json();
+        const image = data?.result?.image;
+        if (!image) {
+          lastError = `${a.model}: no image`;
+          continue;
+        }
+        const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
+        return { bytes: bytes.buffer, provider: a.provider, model: a.model };
+      }
+      return { bytes: await r.arrayBuffer(), provider: a.provider, model: a.model };
+    } catch (e) {
+      lastError = String(e);
+    }
+  }
+  throw new Error(`all image providers failed: ${lastError}`);
+}
+
+function ibHeaders(env: Env): Record<string, string> {
+  return { "X-API-Key": env.INSTABOX_API_KEY, Accept: "application/json" };
+}
+
+async function ibJson(env: Env, path: string, init: RequestInit = {}): Promise<any> {
+  const r = await fetch(`${INSTABOX}${path}`, { ...init, headers: { ...ibHeaders(env), ...(init.headers as any) } });
+  if (!r.ok) throw new Error(`InstaBox ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+
+async function instaboxUpload(env: Env, videoUrl: string, title: string): Promise<any> {
+  if (!env.INSTABOX_API_KEY) return { ok: false, error: "INSTABOX_API_KEY not configured" };
+  const videoRes = await fetch(videoUrl);
+  if (!videoRes.ok) return { ok: false, error: `video download HTTP ${videoRes.status}` };
+  const bytes = await videoRes.arrayBuffer();
+  if (bytes.byteLength > 80 * 1024 * 1024) return { ok: false, error: "video larger than 80MB" };
+  const op = await ibJson(env, "/v1/machines", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify({ templateId: "agent-browser", name: `renderkit-${Date.now().toString(36)}` }),
+  });
+  let machineId = op.machineId;
+  for (let i = 0; i < 60 && op.state !== "succeeded" && op.state !== "failed"; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const next = await ibJson(env, `/v1/operations/${op.id}`);
+    machineId = machineId || next.machineId;
+    op.state = next.state;
+  }
+  if (!machineId) return { ok: false, error: "InstaBox create did not return a machine" };
+  for (let i = 0; i < 60; i++) {
+    const m = await ibJson(env, `/v1/machines/${machineId}`);
+    if (m.state === "running") break;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  await fetch(`${INSTABOX}/v1/machines/${machineId}/exec`, {
+    method: "POST",
+    headers: { ...ibHeaders(env), "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd: "mkdir -p /data/home/renderkit" }),
+  });
+  const up = await fetch(`${INSTABOX}/v1/machines/${machineId}/files?path=/data/home/renderkit/video.mp4&parents=true`, {
+    method: "PUT",
+    headers: { ...ibHeaders(env), "Content-Type": "application/octet-stream" },
+    body: bytes,
+  });
+  if (!up.ok) return { ok: false, error: `upload HTTP ${up.status}` };
+  const page = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+<style>body{margin:0;background:#05070c;color:#e8eef8;font:15px system-ui;display:grid;place-items:center;height:100vh}
+main{max-width:1280px;width:100%;padding:24px}video{width:100%;border-radius:14px;background:#000}
+h1{font-size:24px}</style></head><body><main><h1>${title}</h1>
+<video controls autoplay src="video.mp4"></video></main></body></html>`;
+  await fetch(`${INSTABOX}/v1/machines/${machineId}/files?path=/data/home/renderkit/index.html&parents=true`, {
+    method: "PUT",
+    headers: { ...ibHeaders(env), "Content-Type": "text/html" },
+    body: page,
+  });
+  await fetch(`${INSTABOX}/v1/machines/${machineId}/exec`, {
+    method: "POST",
+    headers: { ...ibHeaders(env), "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd: "cd /data/home/renderkit && nohup python3 -m http.server 8080 --bind 0.0.0.0 >server.log 2>&1 &" }),
+  }).catch(() => {});
+  const port = await ibJson(env, `/v1/machines/${machineId}/ports`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ port: 8080, access: "public" }),
+  });
+  return { ok: true, machine_id: machineId, url: port.url, video_url: `${port.url}video.mp4` };
+}
+
+async function instaboxCleanup(env: Env, maxAgeHours: number, dryRun: boolean): Promise<string[]> {
+  if (!env.INSTABOX_API_KEY) throw new Error("INSTABOX_API_KEY not configured");
+  const data = await ibJson(env, "/v1/machines?limit=100");
+  const machines = Array.isArray(data) ? data : data.machines || [];
+  const cutoff = Date.now() - maxAgeHours * 3600 * 1000;
+  const deleted: string[] = [];
+  for (const m of machines) {
+    if (!(m.name || "").startsWith("renderkit-")) continue;
+    if (parseDate(m.createdAt) > cutoff) continue;
+    if (!dryRun) {
+      await fetch(`${INSTABOX}/v1/machines/${m.id}`, {
+        method: "DELETE",
+        headers: { ...ibHeaders(env), "X-Confirm-Delete": m.id, "Idempotency-Key": crypto.randomUUID() },
+      });
+    }
+    deleted.push(m.id);
+  }
+  return deleted;
+}
+
+function text(value: unknown): { content: { type: "text"; text: string }[] } {
+  return { content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value) }] };
+}
+
+function bytesToBase64(bytes: ArrayBuffer): string {
+  const arr = new Uint8Array(bytes);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < arr.length; i += chunk) bin += String.fromCharCode(...arr.subarray(i, i + chunk));
+  return btoa(bin);
+}
+
+export class RenderKitMCP extends McpAgent<Env> {
+  server = new McpServer({ name: "renderkit", version: "1.0.0" });
+
+  private getEnv(): Env {
+    return (this as unknown as { env: Env }).env;
+  }
+
+  async init() {
+    this.server.tool(
+      "renderkit_render_video",
+      "Render a full 60fps video from a project spec (scenes authored in HTML/CSS/JS). Commits the spec, dispatches a parallel GitHub Actions render, publishes to the gallery and a release. Set wait=true to poll for up to 90s; use renderkit_render_status for longer renders.",
+      { project: z.object({}).passthrough(), render_id: z.string().optional(), wait: z.boolean().optional() },
+      async ({ project, render_id, wait }) => {
+        try {
+          if (!project || !Array.isArray((project as any).scenes)) {
+            return text({ ok: false, error: "project.scenes must be a non-empty array" });
+          }
+          const id = (render_id || String((project as any).id || "render")).toLowerCase();
+          await ensureBranch(this.getEnv(), "render-jobs");
+          await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `render: ${id}`);
+          const since = Date.now();
+          await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
+            method: "POST",
+            body: JSON.stringify({ event_type: "render.request", client_payload: { render_id: id, project_path: `jobs/${id}.json`, project_branch: "render-jobs" } }),
+          });
+          const run = await findRun(this.getEnv(), since);
+          const out: Json = { ok: true, render_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
+          if (wait && run) {
+            const deadline = Date.now() + 90000;
+            while (Date.now() < deadline) {
+              const current = await getRun(this.getEnv(), run.id);
+              if (current.status === "completed") {
+                out.status = current.status;
+                out.conclusion = current.conclusion;
+                break;
+              }
+              await new Promise((r) => setTimeout(r, 5000));
+            }
+            out.status = out.status || (await getRun(this.getEnv(), run.id)).status;
+          }
+          return text(out);
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_render_status",
+      "Get a GitHub Actions render run status and its jobs.",
+      { run_id: z.number() },
+      async ({ run_id }) => {
+        const run = await getRun(this.getEnv(), run_id);
+        const jobs = await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs/${run_id}/jobs?per_page=100`);
+        return text({
+          id: run.id,
+          status: run.status,
+          conclusion: run.conclusion,
+          url: run.html_url,
+          jobs: (jobs.jobs || []).map((j: any) => ({ name: j.name, status: j.status, conclusion: j.conclusion })),
+        });
+      },
+    );
+
+    this.server.tool("renderkit_list_videos", "List every video in the public RenderKit gallery.", {}, async () => text(await galleryIndex(this.getEnv())));
+
+    this.server.tool(
+      "renderkit_get_video",
+      "Get one gallery video by id.",
+      { video_id: z.string() },
+      async ({ video_id }) => {
+        const entry = ((await galleryIndex(this.getEnv())).videos || []).find((v: any) => v.id === video_id);
+        return text(entry || { ok: false, error: `video '${video_id}' not found` });
+      },
+    );
+
+    this.server.tool(
+      "renderkit_generate_image",
+      "Generate an image with Cloudflare Workers AI and return it as MCP image content plus metadata.",
+      { prompt: z.string(), width: z.number().int().min(128).max(1920).default(1920), height: z.number().int().min(128).max(1920).default(1080) },
+      async ({ prompt, width, height }) => {
+        try {
+          const res = await generateCfImage(this.getEnv(), prompt, width, height);
+          const b64 = bytesToBase64(res.bytes);
+          return {
+            content: [
+              { type: "text" as const, text: JSON.stringify({ ok: true, provider: res.provider, model: res.model, width, height }) },
+              { type: "image" as const, data: b64, mimeType: "image/jpeg" },
+            ],
+          };
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_instabox_upload",
+      "Upload a public video URL (for example a release asset) to a temporary InstaBox sandbox and return a public watch URL. Auto-cleaned after TTL.",
+      { video_url: z.string(), title: z.string().default("RenderKit video") },
+      async ({ video_url, title }) => {
+        try {
+          return text(await instaboxUpload(this.getEnv(), video_url, title));
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_instabox_cleanup",
+      "Delete renderkit InstaBox sandboxes older than max_age_hours.",
+      { max_age_hours: z.number().default(6), dry_run: z.boolean().default(false) },
+      async ({ max_age_hours, dry_run }) => {
+        try {
+          return text({ ok: true, deleted: await instaboxCleanup(this.getEnv(), max_age_hours, dry_run) });
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_voices",
+      "List Kokoro voices available for the 'voice' field (local Kokoro runs on the render runner; this Worker cannot synthesize).",
+      {},
+      async () => text({ count: KOKORO_VOICES.length, voices: KOKORO_VOICES }),
+    );
+
+    this.server.tool(
+      "renderkit_validate_spec",
+      "Basic structural validation of a project spec (scenes, ids, dimensions, voice). Full validation runs on the render runner.",
+      { project: z.object({}).passthrough() },
+      async ({ project }) => {
+        const errors: string[] = [];
+        const p = project as any;
+        if (!p || typeof p !== "object") errors.push("project must be an object");
+        if (!p?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(p.id))) errors.push("project.id must be lowercase slug");
+        if (!Array.isArray(p?.scenes) || !p.scenes.length) errors.push("project.scenes must be a non-empty array");
+        const ids = new Set<string>();
+        for (const [i, s] of (p?.scenes || []).entries()) {
+          if (!s?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(s.id))) errors.push(`scene ${i}: bad id`);
+          if (ids.has(s?.id)) errors.push(`scene ${i}: duplicate id ${s.id}`);
+          ids.add(s?.id);
+          if (!s?.narration && s?.duration == null) errors.push(`scene ${s?.id}: needs narration or duration`);
+        }
+        if (p?.width && p.width % 2) errors.push("width must be even");
+        if (p?.height && p.height % 2) errors.push("height must be even");
+        return text(errors.length ? { ok: false, errors } : { ok: true, id: p.id, scenes: ids.size, fps: p.fps || 60 });
+      },
+    );
+
+    this.server.tool(
+      "renderkit_gallery_stats",
+      "Aggregate gallery statistics.",
+      {},
+      async () => {
+        const idx = await galleryIndex(this.getEnv());
+        const videos = idx.videos || [];
+        const total = videos.reduce((s: number, v: any) => s + (Number(v.duration) || 0), 0);
+        return text({ count: videos.length, total_seconds: total, vertical: videos.filter((v: any) => v.orientation === "vertical").length });
+      },
+    );
+
+    this.server.resource("gallery-index", "gallery://index", { mimeType: "application/json" }, async () => ({
+      contents: [{ uri: "gallery://index", mimeType: "application/json", text: JSON.stringify(await galleryIndex(this.getEnv())) }],
+    }));
+  }
+}
+
+export default {
+  fetch(req: Request, env: Env, ctx: any): Response | Promise<Response> {
+    if (env.MCP_TOKEN && req.headers.get("authorization") !== `Bearer ${env.MCP_TOKEN}`) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "content-type": "application/json" } });
+    }
+    return RenderKitMCP.serve("/mcp", { binding: "MCP_OBJECT" }).fetch(req, env, ctx);
+  },
+};

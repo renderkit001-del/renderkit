@@ -1,0 +1,32 @@
+# Build / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
+
+# Secrets - never commit
+.secrets/
+*.key
+.env
+.env.*
+
+# Render artifacts (generated, not source)
+bundle/
+out/
+*.mp4
+*.wav
+*.jpg
+*.png
+!gallery/assets/*.png
+!docs/img/*.png
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+.wrangler/

@@ -1,0 +1,107 @@
+# MCP: control RenderKit from a URL
+
+RenderKit ships an MCP server so any AI agent can create videos end to end. The agent writes the spec (script, HTML/CSS/JS scenes, image prompts, narration, caption style); the server dispatches the render, tracks it and returns gallery URLs.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `renderkit_render_video(project, render_id?, wait?)` | Validates the spec, commits it to `render-jobs`, dispatches the parallel GitHub Actions render. `wait=true` polls up to 90s (Worker) / 40min (local) and returns gallery URLs. |
+| `renderkit_render_status(run_id)` | Run status + per-job status. |
+| `renderkit_list_videos()` | Full gallery index. |
+| `renderkit_get_video(video_id)` | One gallery entry (video, poster, captions, InstaBox). |
+| `renderkit_generate_image(prompt, width, height)` | Cloudflare Workers AI image; returns a local path (Python server) or image content (Worker). |
+| `renderkit_generate_voice(text, voice, speed)` | Local Kokoro WAV (Python server only). |
+| `renderkit_transcribe(audio_path, model)` | faster-whisper word timestamps (Python server only). |
+| `renderkit_instabox_upload(video_path_or_url, title, ttl_hours)` | Temporary public watch sandbox. |
+| `renderkit_instabox_cleanup(max_age_hours, dry_run)` | Delete old preview sandboxes. |
+| `renderkit_validate_spec(project)` | Structural validation; the render runner runs full Pydantic validation. |
+| `renderkit_voices()` | Kokoro voices. |
+| `renderkit_gallery_stats()` | Count, runtime, orientation split. |
+
+Resource: `gallery://index` returns the gallery JSON.
+
+## Local MCP (stdio)
+
+```json
+{
+  "mcpServers": {
+    "renderkit": { "command": "renderkit", "args": ["mcp", "--stdio"] }
+  }
+}
+```
+
+Requirements: `pip install -e ".[mcp]"`, Chromium for local rendering mode. Set `RENDERKIT_MCP_MODE=local` to render on this machine instead of dispatching to GitHub Actions (default `github`).
+
+## HTTP MCP
+
+```bash
+renderkit mcp --http --host 0.0.0.0 --port 8000 --path /mcp --token "$MCP_TOKEN"
+```
+
+Streamable HTTP, stateless sessions. Add the URL to any client that supports remote MCP:
+
+```json
+{
+  "mcpServers": {
+    "renderkit": {
+      "url": "https://your-host:8000/mcp",
+      "headers": { "Authorization": "Bearer $MCP_TOKEN" }
+    }
+  }
+}
+```
+
+## Public MCP on Cloudflare Workers
+
+`mcp-worker/` is the same tool surface as a Worker with a Durable Object for sessions. Deploy from the repo:
+
+```bash
+cd mcp-worker
+npm install
+export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
+npx wrangler deploy
+printf '%s' "$GH_PAT" | npx wrangler secret put GH_TOKEN
+printf '%s' "$CLOUDFLARE_API_TOKEN" | npx wrangler secret put CLOUDFLARE_API_TOKEN
+printf '%s' "$INSTABOX_API_KEY" | npx wrangler secret put INSTABOX_API_KEY
+printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | npx wrangler secret put CF_ACCOUNT_ID
+```
+
+Endpoint: `https://renderkit-mcp.<your-subdomain>.workers.dev/mcp`.
+
+The deploy workflow does this automatically on pushes to `mcp-worker/**` when the secrets are set. Optional `MCP_TOKEN` secret enables bearer auth; without it the endpoint is public by design, so anyone with the URL can render.
+
+## Agent playbook
+
+System prompt fragment for an agent:
+
+> You make RenderKit videos. First write a script and split it into 3-6 scenes. Then build a project JSON: each scene has unique id, narration, HTML/CSS/JS (any layout, any animation), optional image prompts, and a caption style. Scene time is deterministic: use `rk.t`, rAF or CSS animations; do not rely on real time. Validate with `renderkit_validate_spec`, render with `renderkit_render_video`, then poll `renderkit_render_status` and fetch `renderkit_get_video`.
+
+Minimal call:
+
+```json
+{
+  "project": {
+    "id": "discipline-101",
+    "title": "How to Build Discipline",
+    "scenes": [
+      {
+        "id": "hook",
+        "narration": "Discipline is a system, not a feeling.",
+        "html": "<div class=\"hero\"><h1>DISCIPLINE IS A SYSTEM</h1></div>",
+        "css": ".hero{position:absolute;inset:0;display:grid;place-items:center;background:#05070c;color:#fff;font:800 110px system-ui}",
+        "images": [{ "name": "bg", "prompt": "dark cinematic architecture, teal light, minimal" }]
+      }
+    ]
+  },
+  "wait": true
+}
+```
+
+## Notes and limits
+
+- The Worker's `wait=true` caps at 90s (Workers request lifetime); use `renderkit_render_status` for longer renders.
+- `generate_voice` and `transcribe` require the local Python server; the Worker returns Kokoro voices but cannot synthesize.
+- Specs are committed to the `render-jobs` branch because dispatch payloads are limited to 64KB.
+- Renders need repository secrets (`CLOUDFLARE_API_TOKEN`, `CF_ACCOUNT_ID`); set them with `scripts/bootstrap.py`.
+- The Worker needs `GH_TOKEN` with contents write and actions read/write; the Actions `GITHUB_TOKEN` cannot be reused outside a run.

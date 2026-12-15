@@ -1,0 +1,18 @@
+name = "renderkit-mcp"
+main = "src/index.ts"
+compatibility_date = "2025-08-01"
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "renderkit001-del/renderkit"
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "MCP_OBJECT"
+class_name = "RenderKitMCP"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RenderKitMCP"]

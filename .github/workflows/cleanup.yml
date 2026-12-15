@@ -1,0 +1,48 @@
+name: cleanup
+
+# InstaBox previews are temporary by design. This job deletes sandboxes older
+# than the TTL so storage never accumulates for the next agent.
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, off-peak
+  workflow_dispatch:
+    inputs:
+      max_age_hours:
+        description: "Delete sandboxes older than this many hours"
+        required: false
+        default: "6"
+      dry_run:
+        description: "Only list what would be deleted"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  instabox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -e .
+      - name: Delete old preview sandboxes
+        continue-on-error: true
+        run: |
+          if [ -z "${{ secrets.INSTABOX_API_KEY }}" ]; then echo "INSTABOX_API_KEY not set"; exit 0; fi
+          renderkit instabox cleanup \
+            --max-age '${{ github.event.inputs.max_age_hours || 6 }}' \
+            ${{ github.event.inputs.dry_run == true && '--dry-run' || '' }}
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+      - name: Prune old render specs
+        continue-on-error: true
+        run: python scripts/cleanup_jobs.py --max-age-days 14
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
