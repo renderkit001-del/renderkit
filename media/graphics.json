@@ -25,6 +25,29 @@
       "instabox": null
     },
     {
+      "id": "renderkit-logo",
+      "title": "RenderKit Logo",
+      "description": "Transparent 1080x1080 logo lockup for profile or single post.",
+      "tags": [
+        "logo",
+        "renderkit"
+      ],
+      "kind": "logo",
+      "kind_label": "Logo",
+      "width": 1080,
+      "height": 1080,
+      "orientation": "horizontal",
+      "slides": [],
+      "slide_count": 0,
+      "preview": "media/graphics/renderkit-logo/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-renderkit-logo/preview.mp4",
+      "bytes": 76258,
+      "created_at": "2026-12-15T18:35:57Z",
+      "render_ms": 2043,
+      "instabox": null
+    },
+    {
       "id": "loop-thumbnail",
       "title": "A Loop Is a Promise",
       "description": "YouTube thumbnail for the code-loop explainer.",
@@ -98,11 +121,11 @@
     }
   ],
   "stats": {
-    "count": 4,
+    "count": 5,
     "carousels": 1,
     "thumbnails": 1,
     "banners": 1,
-    "logos": 0
+    "logos": 1
   },
-  "updated_at": "2026-12-15T18:36:41Z"
+  "updated_at": "2026-12-15T18:36:43Z"
 }
