@@ -2,7 +2,7 @@
 
 **Turn a link, a prompt and an AI agent into a finished 60fps video.**
 
-**Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
+**Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) (6 demo videos) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
 
 RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the image prompts and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, illustrates them with Cloudflare Workers AI images, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
 
@@ -18,7 +18,7 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 - **Full creative unlock**: every frame is your own HTML, CSS and JavaScript. No template, no preset, no lock-in.
 - **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are byte-identical.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840) with matching AI images.
-- **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included).
+- **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
 - **Parallel backend**: the timeline is split into whole-scene chunks and rendered on GitHub-hosted runners concurrently, then joined and muxed.
 - **URL control**: an MCP server (stdio or streamable HTTP) exposes rendering, status, gallery, image generation and InstaBox previews to any agent.
 - **Public gallery**: GitHub Pages shows every video with posters, search, filters, captions and download links.
