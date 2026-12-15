@@ -300,6 +300,7 @@ def render_chunk(
     render_error: BaseException | None = None
     try:
         with sync_playwright() as p:
+            LOG.debug("launching chromium")
             browser = p.chromium.launch(
                 headless=True,
                 args=[
@@ -310,21 +311,35 @@ def render_chunk(
                     "--disable-dev-shm-usage",
                 ],
             )
+            LOG.debug("chromium launched")
             context = browser.new_context(
                 viewport={"width": project.width, "height": project.height},
                 device_scale_factor=1,
             )
+            LOG.debug("context created")
             for idx in chunk["scene_indices"]:
                 scene = project.scenes[idx]
                 timing = scene_timings[idx]
                 images = {n: e["path"] for n, e in manifest.get(scene.id, {}).items()}
                 page = context.new_page()
                 page.add_init_script(_init_script(project, scene, timing, images))
+                LOG.debug("page created for scene %s", scene.id)
                 page.goto(f"http://127.0.0.1:{server.port}/stages/{scene.id}/index.html", wait_until="load")
-                page.wait_for_function("window.__rkReady === true", timeout=60000)
-                err = page.evaluate("window.__rkError || null")
-                if err:
-                    raise RuntimeError(f"scene '{scene.id}' JavaScript error:\n{err}")
+                LOG.debug("page loaded scene %s", scene.id)
+                # Do NOT use wait_for_function here: its default polling uses rAF,
+                # which the virtual clock parks until the first seek. Poll via evaluate.
+                deadline = time.time() + 60
+                ready = False
+                while time.time() < deadline:
+                    err = page.evaluate("window.__rkError || null")
+                    if err:
+                        raise RuntimeError(f"scene '{scene.id}' JavaScript error:\n{err}")
+                    if page.evaluate("window.__rkReady === true"):
+                        ready = True
+                        break
+                    time.sleep(0.15)
+                if not ready:
+                    raise RuntimeError(f"scene '{scene.id}' never became ready (image/font load timeout)")
 
                 n_frames = int(timing["frames"])
                 last_cue = -2
