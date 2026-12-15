@@ -1,0 +1,213 @@
+{
+  "id": "discipline-system-long",
+  "title": "The Discipline System",
+  "description": "A two-minute field guide to building a discipline system that survives the days you do not feel like it.",
+  "tags": [
+    "discipline",
+    "habits",
+    "mindset",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 8384,
+  "duration": 139.733,
+  "scene_count": 10,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 12.567,
+      "frames": 754,
+      "voice": "kokoro"
+    },
+    {
+      "id": "promise",
+      "duration": 14.5,
+      "frames": 870,
+      "voice": "kokoro"
+    },
+    {
+      "id": "small",
+      "duration": 15.833,
+      "frames": 950,
+      "voice": "kokoro"
+    },
+    {
+      "id": "streak",
+      "duration": 13.85,
+      "frames": 831,
+      "voice": "kokoro"
+    },
+    {
+      "id": "environment",
+      "duration": 13.833,
+      "frames": 830,
+      "voice": "kokoro"
+    },
+    {
+      "id": "friction",
+      "duration": 14.617,
+      "frames": 877,
+      "voice": "kokoro"
+    },
+    {
+      "id": "identity",
+      "duration": 13.3,
+      "frames": 798,
+      "voice": "kokoro"
+    },
+    {
+      "id": "boredom",
+      "duration": 14.217,
+      "frames": 853,
+      "voice": "kokoro"
+    },
+    {
+      "id": "repair",
+      "duration": 13.883,
+      "frames": 833,
+      "voice": "kokoro"
+    },
+    {
+      "id": "close",
+      "duration": 13.133,
+      "frames": 788,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 76,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "promise": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "small": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "streak": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "environment": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "friction": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "identity": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "boredom": {
+      "mode": "whisper",
+      "cues": 8
+    },
+    "repair": {
+      "mode": "whisper",
+      "cues": 9
+    },
+    "close": {
+      "mode": "whisper",
+      "cues": 7
+    }
+  },
+  "placeholders": 0,
+  "chunks": 8,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "promise"
+      ],
+      "frames": 1624,
+      "duration": 27.07
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "small"
+      ],
+      "frames": 950,
+      "duration": 15.83
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "streak"
+      ],
+      "frames": 831,
+      "duration": 13.85
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "environment"
+      ],
+      "frames": 830,
+      "duration": 13.83
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "friction"
+      ],
+      "frames": 877,
+      "duration": 14.62
+    },
+    {
+      "index": 5,
+      "scenes": [
+        "identity"
+      ],
+      "frames": 798,
+      "duration": 13.3
+    },
+    {
+      "index": 6,
+      "scenes": [
+        "boredom"
+      ],
+      "frames": 853,
+      "duration": 14.22
+    },
+    {
+      "index": 7,
+      "scenes": [
+        "repair",
+        "close"
+      ],
+      "frames": 1621,
+      "duration": 27.02
+    }
+  ],
+  "music": false,
+  "sfx_count": 5,
+  "created_at": "2026-12-15T20:04:41Z",
+  "started_at": "2026-12-15T20:04:41Z",
+  "prepare_ms": 97743,
+  "bytes": 7861413,
+  "render_ms": 216848,
+  "total_ms": 216848,
+  "sha256": "00d8e31fe0d4916c260bb75049fd74358c702857a7001f0afe59ecfd2917a851",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-15T20:08:17Z",
+  "join_ms": 4446,
+  "fits_pages": true
+}
