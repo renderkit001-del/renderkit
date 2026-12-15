@@ -66,9 +66,20 @@ def test_render_full_is_60fps_and_deterministic(tmp_path):
     assert r1["width"] == 320 and r1["height"] == 256
     assert r1["duration"] == pytest.approx(0.6, abs=0.05)
     assert (Path(r1["video"])).exists() and (Path(r1["poster"])).exists()
-    h1 = hashlib.sha256(Path(r1["video"]).read_bytes()).hexdigest()
-    h2 = hashlib.sha256(Path(r2["video"]).read_bytes()).hexdigest()
-    assert h1 == h2, "two renders of the same project must be identical"
+    # Compare decoded frames, not container bytes: MP4 muxing metadata can
+    # differ while every visible frame is identical.
+    import subprocess
+
+    def frames(path):
+        out = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0", "-f", "framemd5", "-"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        return [line.rsplit(",", 1)[-1] for line in out.splitlines() if line and not line.startswith("#")]
+
+    f1, f2 = frames(Path(r1["video"])), frames(Path(r2["video"]))
+    assert len(f1) == len(f2) == 36
+    assert f1 == f2, "two renders of the same project must have identical frames"
     meta = json.loads((out1 / "meta.json").read_text())
     assert meta["fps"] == 60
     assert meta["scene_count"] == 2

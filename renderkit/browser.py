@@ -382,6 +382,10 @@ def render_chunk(
                     )
                     encoder.write(png)
                     frames_written += 1
+                    # Give the compositor one real frame to commit the seeked CSS
+                    # animation state before capturing. This keeps renders
+                    # deterministic under CPU load.
+                    page.wait_for_timeout(2)
                     if progress and (f % 20 == 0 or f == n_frames - 1):
                         elapsed = max(1e-6, time.time() - scene_t0)
                         progress(
