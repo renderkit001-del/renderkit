@@ -45,9 +45,7 @@
   "voice": "am_adam",
   "voice_provider": "kokoro",
   "model": "auto",
-  "image_provider_counts": {
-    "placeholder": 1
-  },
+  "image_provider_counts": {},
   "whisper_model": "base.en",
   "caption_cues": 8,
   "caption_modes": {
@@ -68,7 +66,7 @@
       "cues": 2
     }
   },
-  "placeholders": 1,
+  "placeholders": 0,
   "chunks": 1,
   "chunk_plan": [
     {
@@ -84,14 +82,18 @@
     }
   ],
   "music": false,
-  "created_at": "2026-12-15T16:57:37Z",
-  "prepare_ms": 13429,
-  "bytes": 1413562,
-  "sha256": "0dc0681c5fb248fb04bafa32c833eb8e72c1b84d5be31d41ca549780c4422c57",
+  "sfx_count": 3,
+  "created_at": "2026-12-15T20:37:14Z",
+  "started_at": "2026-12-15T20:37:14Z",
+  "prepare_ms": 10734,
+  "bytes": 1638163,
+  "render_ms": 266098,
+  "total_ms": 266098,
+  "sha256": "b2abbdd18a1b71a7aa4f498565f15dd9618d3b43d332d5c39f9433b07fd1d17c",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T17:04:01Z",
-  "join_ms": 1723,
+  "rendered_at": "2026-12-15T20:41:40Z",
+  "join_ms": 994,
   "fits_pages": true
 }
