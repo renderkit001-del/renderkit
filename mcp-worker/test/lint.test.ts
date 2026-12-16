@@ -147,3 +147,39 @@ test("a render id renames the spec so the gallery slot matches the release", asy
   assert.equal(withRenderId(project, "THIRTY-SECONDS"), project, "an equal id is left alone");
   assert.equal(withRenderId(project, undefined), project);
 });
+
+test("scene js that does not parse is an error, not a wasted dispatch", () => {
+  const project = {
+    id: "js-parse",
+    title: "js parse",
+    scenes: [{ id: "a", duration: 2, js: "(() => { console.log(1) " }],
+  };
+  const { errors } = lintHeuristics(project as any);
+  assert.ok(errors.some((e) => e.includes("does not parse")), JSON.stringify(errors));
+});
+
+test("valid scene js passes the parse check", () => {
+  const project = {
+    id: "js-parse-ok",
+    title: "js parse ok",
+    scenes: [
+      {
+        id: "a",
+        duration: 2,
+        js: "(() => { const el = document.querySelector('.x'); window.__rkBeatHook = (ci, b) => { el.textContent = b.text; }; })();",
+      },
+    ],
+  };
+  const { errors } = lintHeuristics(project as any);
+  assert.deepEqual(errors, []);
+});
+
+test("a beat-hook-only scene is not flagged as static", () => {
+  const long = "This is a long static narration without any beat usage and it keeps going well past the threshold so the heuristic fires for sure, yes.";
+  const lazy = { id: "b1", title: "b", scenes: [{ id: "a", narration: long, js: "el.textContent = 'x';" }] };
+  const hooked = { id: "b2", title: "b", scenes: [{ id: "a", narration: long, js: "window.__rkBeatHook = (ci, b) => {};" }] };
+  const lazyNag = lintHeuristics(lazy as any).suggestions.some((s) => s.includes("beat"));
+  const hookedNag = lintHeuristics(hooked as any).suggestions.some((s) => s.includes("beat"));
+  assert.ok(lazyNag, "a flat scene must be nudged toward beat sync");
+  assert.ok(!hookedNag, "a __rkBeatHook scene must not be nagged");
+});

@@ -189,6 +189,39 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         blob = str(scene.js or "") + str(scene.css or "")
         return bool(re.search(r"rk\.beat|__rkBeatHook|--rk-cue|--rk-beat|--rk-word|--rk-a-", blob))
 
+    def _js_syntax_error(js: str) -> str | None:
+        """Parse scene JS with node --check when node is available.
+
+        The engine fails at chunk boot on a SyntaxError, which costs an
+        Actions dispatch; failing here keeps 'bad specs fail in a second'.
+        Without node the check is skipped rather than guessed."""
+        if not js or not str(js).strip():
+            return None
+        import shutil
+        import tempfile
+        node = shutil.which("node")
+        if not node:
+            return None
+        try:
+            import subprocess
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                f.write(str(js))
+                path = f.name
+            try:
+                proc = subprocess.run([node, "--check", path], capture_output=True, text=True, timeout=15)
+            finally:
+                import os as _os
+                _os.unlink(path)
+            if proc.returncode != 0:
+                lines = [l for l in (proc.stderr or "").strip().splitlines() if l.strip()]
+                for cand in lines:
+                    if "SyntaxError" in cand or "ReferenceError" in cand:
+                        return cand[:160]
+                return lines[0][:160] if lines else "node --check failed"
+        except Exception:  # noqa: BLE001 - lint must never crash on the check itself
+            return None
+        return None
+
     @server.tool()
     def renderkit_lint_project(project: dict) -> str:
         """Catch common agent mistakes before rendering: missing durations, duplicate ids, real-time animation, caption-safe layout, SFX timing and more."""
@@ -219,6 +252,9 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
                 suggestions.append(f"scene {scene.id}: CSS transitions run on real time; use CSS animations or rk.t for deterministic motion")
             if "setTimeout" in scene.js and "rk." not in scene.js:
                 suggestions.append(f"scene {scene.id}: use the virtual clock (rk.t/rAF) rather than wall-clock timers")
+            js_err = _js_syntax_error(scene.js)
+            if js_err:
+                errors.append(f"scene {scene.id}.js: does not parse ({js_err})")
             if p.captions.enabled and "position:absolute" in scene.css and "bottom:" in scene.css:
                 suggestions.append(f"scene {scene.id}: keep the bottom ~12% clear for captions")
             if scene.narration and len(scene.narration.split(".")) < 2 and not _uses_beat_sync(scene):
