@@ -2,6 +2,8 @@ import { McpAgent } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { lintProject } from "./lint.js";
+
 export interface Env {
   GH_TOKEN: string;
   CLOUDFLARE_API_TOKEN: string;
@@ -122,6 +124,25 @@ async function galleryIndex(env: Env): Promise<any> {
   return manifest;
 }
 
+let schemaCache: { ts: number; project: any } = { ts: 0, project: null };
+
+/** docs/schema/project.schema.json is generated from the engine's pydantic models. */
+async function projectSchema(env: Env): Promise<any | null> {
+  if (schemaCache.project && Date.now() - schemaCache.ts < 300000) return schemaCache.project;
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/main/docs/schema/project.schema.json`, {
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!r.ok) return schemaCache.project;
+    const data: any = await r.json();
+    if (!data?.project) return schemaCache.project;
+    schemaCache = { ts: Date.now(), project: data.project };
+    return schemaCache.project;
+  } catch {
+    return schemaCache.project;
+  }
+}
+
 async function findVideo(env: Env, id: string): Promise<any | null> {
   const manifest = await galleryManifest(env);
   if (manifest.version === 2 && manifest.pages) {
@@ -188,10 +209,48 @@ function ibHeaders(env: Env): Record<string, string> {
   return { "X-API-Key": env.INSTABOX_API_KEY, Accept: "application/json" };
 }
 
+class InstaBoxError extends Error {
+  constructor(
+    public status: number,
+    public body: string,
+  ) {
+    super(`InstaBox ${status}: ${body.slice(0, 300)}`);
+    this.name = "InstaBoxError";
+  }
+
+  get quotaExceeded(): boolean {
+    return this.body.includes("quota_exceeded");
+  }
+}
+
 async function ibJson(env: Env, path: string, init: RequestInit = {}): Promise<any> {
   const r = await fetch(`${INSTABOX}${path}`, { ...init, headers: { ...ibHeaders(env), ...(init.headers as any) } });
-  if (!r.ok) throw new Error(`InstaBox ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw new InstaBoxError(r.status, await r.text());
   return r.json();
+}
+
+async function instaboxCreate(env: Env): Promise<any> {
+  return ibJson(env, "/v1/machines", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify({ templateId: "agent-browser", name: `renderkit-${Date.now().toString(36)}` }),
+  });
+}
+
+/** Preview sandboxes owned by this worker, oldest first. */
+async function instaboxPreviews(env: Env): Promise<any[]> {
+  const data = await ibJson(env, "/v1/machines?limit=100");
+  return (Array.isArray(data) ? data : data.machines || [])
+    .filter((m: any) => String(m.name || "").startsWith("renderkit-"))
+    .sort((a: any, b: any) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+}
+
+async function instaboxDelete(env: Env, machineId: string): Promise<boolean> {
+  const r = await fetch(`${INSTABOX}/v1/machines/${machineId}`, {
+    method: "DELETE",
+    headers: { ...ibHeaders(env), "X-Confirm-Delete": machineId, "Idempotency-Key": crypto.randomUUID() },
+  });
+  return r.ok || r.status === 404;
 }
 
 async function instaboxUpload(env: Env, videoUrl: string, title: string): Promise<any> {
@@ -200,11 +259,30 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string): Promis
   if (!videoRes.ok) return { ok: false, error: `video download HTTP ${videoRes.status}` };
   const bytes = await videoRes.arrayBuffer();
   if (bytes.byteLength > 80 * 1024 * 1024) return { ok: false, error: "video larger than 80MB" };
-  const op = await ibJson(env, "/v1/machines", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-    body: JSON.stringify({ templateId: "agent-browser", name: `renderkit-${Date.now().toString(36)}` }),
-  });
+  let op: any;
+  try {
+    op = await instaboxCreate(env);
+  } catch (e) {
+    if (!(e instanceof InstaBoxError) || !e.quotaExceeded) return { ok: false, error: String(e) };
+    // The free plan allows one sandbox: retire stale previews one at a time
+    // until a create succeeds, so we never delete more than necessary.
+    const previews = await instaboxPreviews(env);
+    if (!previews.length) {
+      return { ok: false, error: `${String(e)} (no renderkit- preview left to reclaim)` };
+    }
+    let lastError: unknown = e;
+    for (const preview of previews) {
+      if (!(await instaboxDelete(env, preview.id))) continue;
+      try {
+        op = await instaboxCreate(env);
+        break;
+      } catch (retryError) {
+        lastError = retryError;
+        if (!(retryError instanceof InstaBoxError) || !retryError.quotaExceeded) break;
+      }
+    }
+    if (!op) return { ok: false, error: String(lastError) };
+  }
   let machineId = op.machineId;
   for (let i = 0; i < 60 && op.state !== "succeeded" && op.state !== "failed"; i++) {
     await new Promise((r) => setTimeout(r, 3000));
@@ -392,31 +470,34 @@ export class RenderKitMCP extends McpAgent<Env> {
       return text((data.workflow_runs || []).map((r: any) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, created_at: r.created_at, url: r.html_url })));
     });
 
-    this.server.tool("renderkit_cancel_render", "Cancel a queued or running render by run id.", { run_id: z.number() }, async ({ run_id }) => {
-      const r = await fetch(`https://api.github.com/repos/${repo(this.getEnv())}/actions/runs/${run_id}/cancel`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${this.getEnv().GH_TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    this.server.tool("renderkit_cancel_render", "Cancel a queued or running render by run id. Needs a GH_TOKEN with the Actions: write permission.", { run_id: z.number() }, async ({ run_id }) => {
+      const r = await gh(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs/${run_id}/cancel`, { method: "POST" });
+      if (r.status === 202 || r.status === 200) return text({ ok: true, status: r.status, cancelled: true });
+      if (r.status === 409) {
+        return text({ ok: false, status: 409, cancelled: false, error: "run already finished, nothing to cancel" });
+      }
+      const body = await r.text();
+      return text({
+        ok: false,
+        status: r.status,
+        cancelled: false,
+        error: `GitHub ${r.status}: ${body.slice(0, 200)}`,
+        hint:
+          r.status === 403
+            ? "the worker's GH_TOKEN cannot write Actions runs; add the Actions: write permission to it"
+            : undefined,
       });
-      return text({ ok: r.status === 202 || r.status === 200 || r.status === 409, status: r.status });
     });
 
-    this.server.tool("renderkit_lint_project", "Catch common agent mistakes before rendering.", { project: z.object({}).passthrough() }, async ({ project }) => {
-      const p = project as any;
-      const errors: string[] = [];
-      const suggestions: string[] = [];
-      if (!p || !Array.isArray(p.scenes) || !p.scenes.length) errors.push("project.scenes must be a non-empty array");
-      const ids = new Set<string>();
-      for (const [i, s] of (p?.scenes || []).entries()) {
-        if (!s?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(s.id))) errors.push(`scene ${i}: bad id`);
-        if (ids.has(s?.id)) errors.push(`scene ${i}: duplicate id ${s.id}`);
-        ids.add(s?.id);
-        if (!s?.narration && s?.duration == null) errors.push(`scene ${s?.id}: needs narration or duration`);
-        if (s?.css && String(s.css).includes("transition:")) suggestions.push(`scene ${s?.id}: CSS transitions run on real time; use CSS animations or rk.t`);
-        if (s?.js && String(s.js).includes("setTimeout") && !String(s.js).includes("rk.")) suggestions.push(`scene ${s?.id}: use the virtual clock (rk.t) rather than wall-clock timers`);
-      }
-      if (!p?.transition) suggestions.push("add a transition (dip/fade/slide/zoom/wipe)");
-      if (!p?.sfx) suggestions.push("add AI sfx events");
-      return text({ ok: errors.length === 0, errors, suggestions });
+    this.server.tool("renderkit_lint_project", "Validate a project against the published JSON Schema plus the cross-field rules the schema cannot express. Run it before rendering: the engine rejects exactly the same input.", { project: z.object({}).passthrough() }, async ({ project }) => {
+      const schema = await projectSchema(this.getEnv());
+      const result = lintProject(schema, project);
+      return text({
+        ok: result.errors.length === 0,
+        errors: result.errors,
+        suggestions: result.suggestions,
+        validated_against_schema: result.validated,
+      });
     });
 
     this.server.tool("renderkit_project_schema", "JSON Schema for Project and GraphicProject specs.", {}, async () => {
@@ -435,11 +516,27 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_get_video",
-      "Get one gallery video by id.",
+      "Get one gallery video by id. Falls back to the render release when the gallery entry is missing.",
       { video_id: z.string() },
       async ({ video_id }) => {
         const entry = await findVideo(this.getEnv(), video_id);
-        return text(entry || { ok: false, error: `video '${video_id}' not found` });
+        if (entry) return text(entry);
+        const tag = video_id.startsWith("render-") ? video_id : `render-${video_id}`;
+        const base = `https://github.com/${repo(this.getEnv())}/releases/download/${tag}`;
+        const probe = await fetch(`${base}/video.mp4`, { method: "HEAD" });
+        if (probe.ok) {
+          return text({
+            ok: true,
+            id: video_id,
+            gallery_entry: false,
+            note: "render finished but has no gallery entry; serving the release asset",
+            video_url: `${base}/video.mp4`,
+            poster: `${base}/poster.jpg`,
+            download_url: `${base}/video.mp4`,
+            release_tag: tag,
+          });
+        }
+        return text({ ok: false, error: `video '${video_id}' not found`, release_tag: tag });
       },
     );
 
@@ -492,9 +589,12 @@ export class RenderKitMCP extends McpAgent<Env> {
     this.server.tool(
       "renderkit_generate_sfx",
       "Generate a sound effect with Stable Audio 3 Small SFX (downloaded automatically, no API key) and publish it as a release asset. No local installation; the SFX workflow runs in GitHub Actions.",
-      { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["stable-audio"]).default("stable-audio") },
+      { prompt: z.string().trim().min(3, "prompt must describe the sound (at least 3 characters)").max(400), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["stable-audio"]).default("stable-audio") },
       async ({ prompt, duration, sfx_id, provider }) => {
         try {
+          if (!prompt.trim()) {
+            return text({ ok: false, error: "prompt is empty: describe the sound, e.g. 'heavy metal door slam, close, short tail'" });
+          }
           const id = (sfx_id || `sfx-${Date.now().toString(36)}`).toLowerCase().replace(/[^a-z0-9-]/g, "-");
           await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
             method: "POST",

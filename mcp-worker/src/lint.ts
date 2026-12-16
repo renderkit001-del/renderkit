@@ -1,0 +1,148 @@
+import { Validator } from "@cfworker/json-schema";
+
+export interface LintResult {
+  errors: string[];
+  suggestions: string[];
+}
+
+type Unit = {
+  instanceLocation?: string;
+  error?: string;
+  errors?: Unit[];
+};
+
+const FPS_VALUES = [24, 30, 60, 120];
+
+function label(location: string | undefined): string {
+  const path = (location || "#").replace(/^#\/?/, "").replace(/\//g, ".");
+  return path ? `project.${path}` : "project";
+}
+
+/** Flatten the validator's nested output units into one readable line per failure. */
+export function flattenErrors(units: Unit[] | undefined, out: string[] = []): string[] {
+  for (const unit of units || []) {
+    if (unit.errors && unit.errors.length) {
+      flattenErrors(unit.errors, out);
+      continue;
+    }
+    if (!unit.error) continue;
+    out.push(`${label(unit.instanceLocation)}: ${unit.error}`);
+  }
+  return out;
+}
+
+function validator(schema: unknown): Validator {
+  return new Validator(schema as object, "2020-12");
+}
+
+/**
+ * Validate a project against docs/schema/project.schema.json.
+ *
+ * The validator reports one failure per keyword, so a project with several bad
+ * fields would only surface the first. Every top-level property is therefore
+ * validated on its own and scene arrays item by item, which gives the agent the
+ * whole list in one pass.
+ */
+export function lintSchema(schema: any, project: any): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  const push = (units: Unit[] | undefined) => {
+    for (const line of flattenErrors(units)) {
+      if (!seen.has(line)) {
+        seen.add(line);
+        errors.push(line);
+      }
+    }
+  };
+
+  if (!schema || typeof schema !== "object") return errors;
+  const whole = validator(schema).validate(project);
+  if (whole.valid) return errors;
+  push(whole.errors);
+
+  const properties = (schema.properties || {}) as Record<string, any>;
+  for (const [key, value] of Object.entries(project || {})) {
+    if (!properties[key]) continue; // unknown keys are reported by the whole-project pass
+    const scoped = { ...schema, required: [], properties: { [key]: properties[key] } };
+    const result = validator(scoped).validate({ [key]: value });
+    if (!result.valid) push(result.errors);
+  }
+
+  const sceneSchema = properties.scenes;
+  if (sceneSchema && Array.isArray(project?.scenes)) {
+    project.scenes.forEach((scene: unknown, index: number) => {
+      const scoped = {
+        ...schema,
+        required: [],
+        properties: { scenes: { type: "array", items: sceneSchema.items } },
+      };
+      const result = validator(scoped).validate({ scenes: [scene] });
+      if (result.valid) return;
+      for (const line of flattenErrors(result.errors)) {
+        // Rewrite the single-item wrapper back to the real index.
+        const fixed = line.replace("project.scenes.0", `project.scenes.${index}`);
+        if (!seen.has(fixed)) {
+          seen.add(fixed);
+          errors.push(fixed);
+        }
+      }
+    });
+  }
+  return errors;
+}
+
+/** Cross-field rules that JSON Schema cannot express (uniqueness, fps whitelist, ...). */
+export function lintHeuristics(project: any): LintResult {
+  const errors: string[] = [];
+  const suggestions: string[] = [];
+  const p = project || {};
+
+  if (p.width != null && Number(p.width) % 2) errors.push("project.width: must be even (H.264 requirement)");
+  if (p.height != null && Number(p.height) % 2) errors.push("project.height: must be even (H.264 requirement)");
+  if (p.fps != null && !FPS_VALUES.includes(Number(p.fps))) {
+    errors.push(`project.fps: must be one of ${FPS_VALUES.join(", ")}`);
+  }
+
+  const ids = new Set<string>();
+  (Array.isArray(p.scenes) ? p.scenes : []).forEach((scene: any, i: number) => {
+    const id = scene?.id;
+    if (id && ids.has(id)) errors.push(`project.scenes.${i}.id: duplicate id '${id}'`);
+    if (id) ids.add(id);
+    if (!scene?.narration && scene?.duration == null && !scene?.audio) {
+      errors.push(`project.scenes.${i}: needs narration, audio or duration`);
+    }
+    const names = (Array.isArray(scene?.images) ? scene.images : []).map((img: any) => img?.name);
+    const dupes = names.filter((n: string, j: number) => n && names.indexOf(n) !== j);
+    for (const dupe of new Set(dupes)) errors.push(`project.scenes.${i}.images: duplicate name '${dupe}'`);
+
+    if (scene?.css && String(scene.css).includes("transition:")) {
+      suggestions.push(`project.scenes.${i}: CSS transitions run on real time; use CSS animations or rk.t`);
+    }
+    if (scene?.js && String(scene.js).includes("setTimeout") && !String(scene.js).includes("rk.")) {
+      suggestions.push(`project.scenes.${i}: use the virtual clock (rk.t) rather than wall-clock timers`);
+    }
+  });
+
+  const sfxNames = (Array.isArray(p.sfx) ? p.sfx : []).map((e: any) => e?.name);
+  for (const dupe of new Set(sfxNames.filter((n: string, j: number) => n && sfxNames.indexOf(n) !== j))) {
+    errors.push(`project.sfx: duplicate name '${dupe}'`);
+  }
+  const assetNames = (Array.isArray(p.assets) ? p.assets : []).map((a: any) => a?.name);
+  for (const dupe of new Set(assetNames.filter((n: string, j: number) => n && assetNames.indexOf(n) !== j))) {
+    errors.push(`project.assets: duplicate name '${dupe}'`);
+  }
+
+  if (!p.transition) suggestions.push("add a transition (dip/fade/slide/zoom/wipe)");
+  if (!p.sfx || !p.sfx.length) suggestions.push("add AI sfx events for impacts and transitions");
+  return { errors, suggestions };
+}
+
+export function lintProject(schema: any, project: any): LintResult & { validated: boolean } {
+  const heuristics = lintHeuristics(project);
+  const schemaErrors = schema ? lintSchema(schema, project) : [];
+  const errors = [...schemaErrors];
+  for (const error of heuristics.errors) {
+    if (!errors.includes(error)) errors.push(error);
+  }
+  return { errors, suggestions: heuristics.suggestions, validated: Boolean(schema) };
+}

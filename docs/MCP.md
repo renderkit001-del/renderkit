@@ -10,8 +10,8 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | `renderkit_render_status(run_id)` | Run status + per-job status. |
 | `renderkit_batch_render(projects)` | Dispatch up to 100 projects, each with a unique concurrency group; a new commit never cancels a running render. |
 | `renderkit_queue_status(limit)` | Recent Actions runs for orchestration. |
-| `renderkit_cancel_render(run_id)` | Cancel a queued/running render. |
-| `renderkit_lint_project(project)` | Catch missing durations, duplicate ids, real-time CSS transitions, caption overlap and more. |
+| `renderkit_cancel_render(run_id)` | Cancel a queued/running render. The Worker's `GH_TOKEN` needs the Actions: write permission; a 403 says so instead of failing silently. |
+| `renderkit_lint_project(project)` | Validate against `docs/schema/project.schema.json` (same limits the engine enforces: crf, fps, voices, sfx count, unknown keys) plus cross-field rules (duplicate ids/names, even dimensions, silent scenes). Every bad field is reported in one pass. |
 | `renderkit_project_schema()` | JSON Schema for Project and GraphicProject. |
 | `renderkit_example(name)` | Complete example project. |
 | `renderkit_create_graphic(project, graphic_id?, wait?)` | Render a social graphic pack (carousel, thumbnail, banner, logo). |
@@ -21,7 +21,7 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | `renderkit_instabox_delete(machine_id)` | Delete a preview sandbox. |
 | `renderkit_capabilities()` | Describe the pipeline and creative contract. |
 | `renderkit_list_videos()` | Full gallery index. |
-| `renderkit_get_video(video_id)` | One gallery entry (video, poster, captions, InstaBox). |
+| `renderkit_get_video(video_id)` | One gallery entry (video, poster, captions, InstaBox). If the entry is missing it falls back to the `render-<id>` release assets, so a finished render stays reachable when the gallery publish failed. |
 
 | `renderkit_generate_voice(text, voice, speed)` | Local Kokoro WAV (Python server only). |
 | `renderkit_transcribe(audio_path, model)` | faster-whisper word timestamps (Python server only). |

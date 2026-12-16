@@ -238,10 +238,17 @@ def join(
 
     poster = extract_poster(video, out_dir / "poster.jpg", at_seconds=min(1.0, float(meta["duration"]) / 2))
     gif = extract_gif(video, out_dir / "preview.gif", start=min(1.0, float(meta["duration"]) / 2), duration=1.6)
+    captions_written = False
     for name in ("captions.vtt", "captions.srt"):
         src = bundle / "captions" / name
-        if src.exists():
-            shutil.copy2(src, out_dir / name)
+        dest = out_dir / name
+        # Zero-byte tracks are invalid and GitHub refuses to upload them as
+        # release assets, so they are never copied into the output directory.
+        if src.exists() and src.stat().st_size:
+            shutil.copy2(src, dest)
+            captions_written = True
+        else:
+            dest.unlink(missing_ok=True)
 
     size = video.stat().st_size
     import datetime as _dt
@@ -264,6 +271,8 @@ def join(
             "rendered_at": now_iso(),
             "join_ms": int((time.time() - t0) * 1000),
             "fits_pages": size <= MAX_VIDEO_MB * 1e6,
+            "has_captions": captions_written,
+            "video_url_mode": "pages" if size <= MAX_VIDEO_MB * 1e6 else "release",
         }
     )
     write_json_atomic(out_dir / "meta.json", meta)

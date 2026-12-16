@@ -6,6 +6,7 @@ on:
     paths:
       - "renderkit/**"
       - "engine/tests/**"
+      - "mcp-worker/**"
       - "pyproject.toml"
       - "requirements.txt"
       - ".github/workflows/ci.yml"
@@ -62,3 +63,34 @@ jobs:
 
       - name: CLI smoke
         run: renderkit --version && renderkit --help | head -20
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mcp-worker/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+
+  schema-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: docs/schema/project.schema.json must match the pydantic models
+        run: python scripts/gen_schema.py --check

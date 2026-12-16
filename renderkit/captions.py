@@ -218,8 +218,14 @@ def build_project_cues(
         all_cues.extend(cues)
     all_cues.sort(key=lambda c: c["start"])
     write_json_atomic(bundle / "captions" / "cues.json", {"cues": all_cues, "scenes": per_scene})
-    write_vtt(all_cues, bundle / "captions" / "captions.vtt")
-    write_srt(all_cues, bundle / "captions" / "captions.srt")
+    vtt = bundle / "captions" / "captions.vtt"
+    srt = bundle / "captions" / "captions.srt"
+    if all_cues:
+        write_vtt(all_cues, vtt)
+        write_srt(all_cues, srt)
+    else:
+        for stale in (vtt, srt):
+            stale.unlink(missing_ok=True)
     return {"cues": all_cues, "scenes": per_scene}
 
 
@@ -231,7 +237,10 @@ def _ts(seconds: float, sep: str = ".") -> str:
     return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
 
 
-def write_vtt(cues: list[dict[str, Any]], path: Path) -> None:
+def write_vtt(cues: list[dict[str, Any]], path: Path) -> bool:
+    """Write a WebVTT track. Returns False (writing nothing) when there are no cues."""
+    if not cues:
+        return False
     lines = ["WEBVTT", ""]
     for i, c in enumerate(cues, 1):
         lines.append(str(i))
@@ -240,9 +249,17 @@ def write_vtt(cues: list[dict[str, Any]], path: Path) -> None:
         lines.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
+    return True
 
 
-def write_srt(cues: list[dict[str, Any]], path: Path) -> None:
+def write_srt(cues: list[dict[str, Any]], path: Path) -> bool:
+    """Write a SubRip track. Returns False (writing nothing) when there are no cues.
+
+    An empty file is not a valid caption track and GitHub rejects zero-byte
+    release assets, so nothing is written at all when captions are disabled.
+    """
+    if not cues:
+        return False
     lines = []
     for i, c in enumerate(cues, 1):
         lines.append(str(i))
@@ -251,6 +268,7 @@ def write_srt(cues: list[dict[str, Any]], path: Path) -> None:
         lines.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
+    return True
 
 
 def cue_index_at(cues: list[dict[str, Any]], t: float) -> int:

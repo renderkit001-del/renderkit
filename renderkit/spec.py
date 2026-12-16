@@ -17,6 +17,27 @@ ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 VOICE_RE = re.compile(r"^[a-z]{2}_[a-z0-9_]{2,32}$")
 
+# Every voice shipped in kokoro-v1.0 (the model the engine downloads). A name
+# that merely looks right used to pass validation and then kill the render in
+# the prepare stage, so the list is checked up front instead.
+KOKORO_VOICES: tuple[str, ...] = (
+    "af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore", "af_nicole",
+    "af_nova", "af_river", "af_sarah", "af_sky",
+    "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx",
+    "am_puck", "am_santa",
+    "bf_alice", "bf_emma", "bf_isabella", "bf_lily",
+    "bm_daniel", "bm_fable", "bm_george", "bm_lewis",
+    "ef_dora", "em_alex", "em_santa",
+    "ff_siwis",
+    "hf_alpha", "hf_beta", "hm_omega", "hm_psi",
+    "if_sara", "im_nicola",
+    "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo",
+    "pf_dora", "pm_alex", "pm_santa",
+    "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi",
+    "zm_yunxia", "zm_yunyang",
+)
+KOKORO_VOICE_PATTERN = "^(" + "|".join(KOKORO_VOICES) + ")$"
+
 DEFAULT_CAPTION_HTML = '<div class="rk-caption"><span class="rk-caption-text">{{text}}</span></div>'
 DEFAULT_CAPTION_CSS = """#rk-caption-layer{position:absolute;inset:0;pointer-events:none}
 .rk-caption{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);max-width:82%;
@@ -196,7 +217,11 @@ class Voice(StrictModel):
     """Narration voice. provider=none renders silent scenes (duration required)."""
 
     provider: Literal["kokoro", "none"] = "kokoro"
-    voice: str = Field(default="af_heart")
+    voice: str = Field(
+        default="af_heart",
+        description="Kokoro voice id, e.g. af_heart, am_michael, bf_emma",
+        json_schema_extra={"pattern": KOKORO_VOICE_PATTERN},
+    )
     speed: float = Field(default=1.0, ge=0.6, le=1.6)
     lang: str = Field(default="en-us")
     model_dir: str | None = Field(default=None, description="Directory with kokoro-v1.0.onnx and voices-v1.0.bin")
@@ -206,6 +231,10 @@ class Voice(StrictModel):
     def _voice(cls, v: str) -> str:
         if not VOICE_RE.match(v):
             raise ValueError("voice must look like af_heart / am_michael / bf_emma")
+        if v not in KOKORO_VOICES:
+            raise ValueError(
+                f"unknown voice '{v}'. Pick one of: {', '.join(KOKORO_VOICES)}"
+            )
         return v
 
 
@@ -425,3 +454,8 @@ def load_graphic(source: str | Path | dict) -> GraphicProject:
     if p.exists():
         return GraphicProject.model_validate_json(p.read_text(encoding="utf-8"))
     raise ValueError(f"graphic file not found: {source}")
+
+
+def schema_bundle() -> dict[str, Any]:
+    """JSON Schema for both spec types, keyed the way docs/schema stores it."""
+    return {"project": Project.model_json_schema(), "graphic": GraphicProject.model_json_schema()}

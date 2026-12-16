@@ -89,7 +89,10 @@ class InstaBoxClient:
             err = body.get("error") or {}
             code = err.get("code") or f"http_{r.status_code}"
             message = err.get("message") or r.text[:300]
-            retryable = bool(err.get("retryable")) or r.status_code in (429, 503, 504)
+            # A full sandbox quota never frees itself: retrying just burns time.
+            retryable = code != "quota_exceeded" and (
+                bool(err.get("retryable")) or r.status_code in (429, 503, 504)
+            )
             if retryable and attempt <= retries:
                 wait = float(err.get("retryAfterSeconds") or r.headers.get("Retry-After") or min(20, 2**attempt))
                 LOG.warning("InstaBox %s retry in %.1fs (%s)", code, wait, message)
@@ -100,6 +103,39 @@ class InstaBoxClient:
     # -- machines ----------------------------------------------------------
     def health(self) -> dict[str, Any]:
         return self._request("GET", "/v1/me").json()
+
+    def reclaim_quota(self, prefix: str = "renderkit-", keep: int = 0) -> list[str]:
+        """Delete stale preview sandboxes so a new one fits in the quota.
+
+        InstaBox counts every live sandbox against the plan limit and answers
+        429 ``quota_exceeded`` once it is reached, so a retry loop can never
+        succeed on its own. Oldest previews are removed first; ``keep`` protects
+        the newest N of them.
+        """
+        machines = [
+            m for m in self.list_machines() if (m.get("name") or "").startswith(prefix)
+        ]
+        machines.sort(key=lambda m: str(m.get("createdAt") or ""))
+        if keep > 0:
+            machines = machines[:-keep]
+        deleted: list[str] = []
+        for machine in machines:
+            machine_id = machine.get("id")
+            if not machine_id:
+                continue
+            LOG.info("InstaBox quota full: deleting %s (%s)", machine.get("name"), machine_id)
+            try:
+                self.delete_sandbox(machine_id)
+                deleted.append(machine_id)
+            except InstaBoxError as e:
+                LOG.warning("InstaBox could not delete %s: %s", machine_id, e)
+        return deleted
+
+    def _create_operation(self, body: dict[str, Any]) -> dict[str, Any]:
+        idem = str(uuid.uuid4())
+        return self._request(
+            "POST", "/v1/machines", json_body=body, headers={"Idempotency-Key": idem}, timeout=120
+        ).json()
 
     def create_sandbox(
         self,
@@ -114,10 +150,19 @@ class InstaBoxClient:
             body["name"] = name
         if delete_after_seconds:
             body["deleteAfterSeconds"] = max(60, min(86400, int(delete_after_seconds)))
-        idem = str(uuid.uuid4())
-        op = self._request(
-            "POST", "/v1/machines", json_body=body, headers={"Idempotency-Key": idem}, timeout=120
-        ).json()
+        try:
+            op = self._create_operation(body)
+        except InstaBoxError as e:
+            if e.code != "quota_exceeded":
+                raise
+            deleted = self.reclaim_quota()
+            if not deleted:
+                raise InstaBoxError(
+                    "quota_exceeded",
+                    f"{e.message} (no renderkit- sandbox could be reclaimed)",
+                    status=e.status,
+                ) from e
+            op = self._create_operation(body)
         op_id = op.get("id")
         machine_id = op.get("machineId")
         deadline = time.time() + max_wait
