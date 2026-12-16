@@ -122,6 +122,110 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         )
 
     @server.tool()
+    def renderkit_batch_render(projects: list[dict], wait: bool = False) -> str:
+        """Dispatch many video projects at once (up to 100). Each gets a unique render id and concurrency group, so new commits never cancel running renders. Returns project paths and run URLs when available."""
+        from .github import dispatch_render
+
+        if not projects:
+            return json.dumps({"ok": False, "error": "projects must be a non-empty array"})
+        items = []
+        errors = []
+        seen = set()
+        for i, raw in enumerate(projects[:100]):
+            try:
+                p = load_project(raw)
+            except Exception as e:  # noqa: BLE001
+                errors.append({"index": i, "error": str(e)})
+                continue
+            rid = p.id
+            if rid in seen:
+                rid = f"{rid}-{i}"
+            seen.add(rid)
+            info = dispatch_render(p.model_dump(mode="json"), rid, find=False)
+            items.append(info)
+        return json.dumps({"ok": not errors, "dispatched": len(items), "items": items, "errors": errors}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_queue_status(limit: int = 20) -> str:
+        """Recent GitHub Actions runs and their status, for batch orchestration."""
+        from .github import list_runs
+
+        runs = list_runs(per_page=max(1, min(50, limit)))
+        return json.dumps([
+            {"id": r.get("id"), "name": r.get("name"), "status": r.get("status"),
+             "conclusion": r.get("conclusion"), "created_at": r.get("created_at"), "url": r.get("html_url")}
+            for r in runs
+        ], ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_cancel_render(run_id: int) -> str:
+        """Cancel a queued or running render by Actions run id."""
+        import requests
+        from .github import _token, repo_from_env
+
+        r = requests.post(
+            f"https://api.github.com/repos/{repo_from_env()}/actions/runs/{run_id}/cancel",
+            headers={"Authorization": f"Bearer {_token()}", "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"},
+            timeout=30,
+        )
+        return json.dumps({"ok": r.status_code in (202, 200, 409), "status": r.status_code})
+
+    @server.tool()
+    def renderkit_lint_project(project: dict) -> str:
+        """Catch common agent mistakes before rendering: missing durations, duplicate ids, real-time animation, caption-safe layout, SFX timing and more."""
+        from .spec import Project
+
+        errors, suggestions = [], []
+        try:
+            p = Project.model_validate(project)
+        except Exception as e:  # noqa: BLE001
+            return json.dumps({"ok": False, "errors": [str(e)]}, ensure_ascii=False)
+        ids = [x.id for x in p.scenes]
+        if len(ids) != len(set(ids)):
+            errors.append("duplicate scene ids")
+        for scene in p.scenes:
+            if not scene.narration and scene.duration is None:
+                errors.append(f"scene {scene.id}: needs narration or duration")
+            if scene.images:
+                for image in scene.images:
+                    if not image.prompt and not image.url:
+                        errors.append(f"scene {scene.id}, image {image.name}: needs prompt or url")
+            if "transition:" in scene.css:
+                suggestions.append(f"scene {scene.id}: CSS transitions run on real time; use CSS animations or rk.t for deterministic motion")
+            if "setTimeout" in scene.js and "rk." not in scene.js:
+                suggestions.append(f"scene {scene.id}: use the virtual clock (rk.t/rAF) rather than wall-clock timers")
+            if p.captions.enabled and "position:absolute" in scene.css and "bottom:" in scene.css:
+                suggestions.append(f"scene {scene.id}: keep the bottom ~12% clear for captions")
+        if not p.transition:
+            suggestions.append("add a transition (dip/fade/slide/zoom/wipe) for scene changes")
+        if not p.sfx:
+            suggestions.append("add AI sfx events for impacts/transitions; they are generated locally")
+        if not p.captions.css or p.captions.css == Captions().css:
+            suggestions.append("customize caption CSS for your visual identity")
+        return json.dumps({"ok": not errors, "errors": errors, "suggestions": suggestions}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_project_schema() -> str:
+        """JSON Schema for Project and GraphicProject specs."""
+        path = Path(__file__).resolve().parent.parent / "docs" / "schema" / "project.schema.json"
+        if path.exists():
+            return path.read_text(encoding="utf-8")
+        from .spec import GraphicProject
+
+        return json.dumps({"project": Project.model_json_schema(), "graphic": GraphicProject.model_json_schema()}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_example(name: str = "discipline") -> str:
+        """Return a complete example project (discipline, code-loop, focus-vertical, ai-agent-day, sfx-demo) or a graphic example."""
+        root = Path(__file__).resolve().parent.parent
+        candidates = [root / "examples" / f"{name}.json", root / "examples" / "graphics" / f"{name}.json"]
+        for path in candidates:
+            if path.exists():
+                return path.read_text(encoding="utf-8")
+        return json.dumps({"ok": False, "error": f"example '{name}' not found"})
+
+    @server.tool()
     def renderkit_list_videos() -> str:
         """List every video in the public gallery (GitHub Pages) with URLs and metadata."""
         return json.dumps(_gallery_index(), ensure_ascii=False)

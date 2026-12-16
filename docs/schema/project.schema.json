@@ -1,0 +1,1005 @@
+{
+  "project": {
+    "$defs": {
+      "AssetRef": {
+        "additionalProperties": false,
+        "description": "A file (font, JS framework, data) copied into the bundle.\n\nReference it anywhere in scene HTML/CSS/JS as ``{{asset:name}}``; the\nengine rewrites the token to the bundle-relative file path.",
+        "properties": {
+          "name": {
+            "description": "File name inside assets/files (letters, digits, _ - .)",
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL or local path",
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "AssetRef",
+        "type": "object"
+      },
+      "Captions": {
+        "additionalProperties": false,
+        "description": "Caption track, burned into the frames from an HTML/CSS template.\n\nWord timestamps come from faster-whisper on the generated narration. Use\n``{{text}}`` for a plain caption or ``{{words}}`` for karaoke-style word\nspans; the renderer marks the active word with the ``rk-active`` class.",
+        "properties": {
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "max_words": {
+            "default": 6,
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Max Words",
+            "type": "integer"
+          },
+          "max_chars": {
+            "default": 42,
+            "maximum": 200,
+            "minimum": 8,
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "min_duration": {
+            "default": 0.7,
+            "maximum": 5.0,
+            "minimum": 0.2,
+            "title": "Min Duration",
+            "type": "number"
+          },
+          "gap": {
+            "default": 0.04,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Gap",
+            "type": "number"
+          },
+          "html": {
+            "default": "<div class=\"rk-caption\"><span class=\"rk-caption-text\">{{text}}</span></div>",
+            "description": "Caption HTML template",
+            "title": "Html",
+            "type": "string"
+          },
+          "css": {
+            "default": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);max-width:82%;\npadding:.32em .8em;border-radius:.32em;background:rgba(4,8,16,.66);color:#fff;\nfont:600 clamp(18px,3.1vw,54px)/1.24 \"Inter\",\"Segoe UI\",system-ui,sans-serif;text-align:center;\nletter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)}\n.rk-caption .rk-w{white-space:pre}\n.rk-caption .rk-active{color:#67e8f9}\n",
+            "description": "Caption CSS (full control)",
+            "title": "Css",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Whisper language hint, e.g. en, es, hi",
+            "title": "Language"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Whisper model override, e.g. small.en",
+            "title": "Model"
+          },
+          "js": {
+            "default": "",
+            "description": "Optional caption JS. Define window.__rkCaptionHook(markup, activeWord) for custom caption motion.",
+            "title": "Js",
+            "type": "string"
+          }
+        },
+        "title": "Captions",
+        "type": "object"
+      },
+      "ImageRef": {
+        "additionalProperties": false,
+        "description": "An image used by a scene.\n\nEither ``prompt`` (generated with Cloudflare Workers AI) or ``url`` /\nlocal path (downloaded/copied). Optional width/height override the scene\nsize; the engine clamps to model limits and saves a JPEG in the bundle.",
+        "properties": {
+          "name": {
+            "description": "Name used as {{img:name}} in scene HTML/CSS/JS",
+            "title": "Name",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "description": "Text-to-image prompt",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "description": "Direct image URL or local path (skips generation)",
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 2048,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "maximum": 2048,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Height"
+          },
+          "model": {
+            "default": "",
+            "description": "Cloudflare model override (empty = project default)",
+            "title": "Model",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ImageRef",
+        "type": "object"
+      },
+      "Music": {
+        "additionalProperties": false,
+        "description": "Optional background music mixed under narration (url or local path).",
+        "properties": {
+          "source": {
+            "default": "",
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "volume": {
+            "default": 0.12,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          },
+          "fade_in": {
+            "default": 1.0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Fade In",
+            "type": "number"
+          },
+          "fade_out": {
+            "default": 2.0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Fade Out",
+            "type": "number"
+          }
+        },
+        "title": "Music",
+        "type": "object"
+      },
+      "RenderSettings": {
+        "additionalProperties": false,
+        "description": "Engine knobs. Defaults render crisp 60fps video at 1920x1080.",
+        "properties": {
+          "max_chunk_seconds": {
+            "default": 25.0,
+            "maximum": 300.0,
+            "minimum": 5.0,
+            "title": "Max Chunk Seconds",
+            "type": "number"
+          },
+          "max_chunks": {
+            "default": 16,
+            "maximum": 32,
+            "minimum": 1,
+            "title": "Max Chunks",
+            "type": "integer"
+          },
+          "image_workers": {
+            "default": 4,
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Image Workers",
+            "type": "integer"
+          },
+          "screenshot_format": {
+            "default": "jpeg",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "title": "Screenshot Format",
+            "type": "string"
+          },
+          "jpeg_quality": {
+            "default": 95,
+            "maximum": 100,
+            "minimum": 60,
+            "title": "Jpeg Quality",
+            "type": "integer"
+          },
+          "encoder_preset": {
+            "default": "veryfast",
+            "enum": [
+              "ultrafast",
+              "superfast",
+              "veryfast",
+              "faster",
+              "fast",
+              "medium",
+              "slow"
+            ],
+            "title": "Encoder Preset",
+            "type": "string"
+          },
+          "crf": {
+            "default": 20,
+            "maximum": 30,
+            "minimum": 15,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "maxrate_mbps": {
+            "default": 10,
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Maxrate Mbps",
+            "type": "integer"
+          },
+          "image_model": {
+            "default": "auto",
+            "description": "'auto' picks the fastest model that supports the size",
+            "title": "Image Model",
+            "type": "string"
+          },
+          "image_providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Image Providers",
+            "type": "array"
+          },
+          "whisper_model": {
+            "default": "base.en",
+            "title": "Whisper Model",
+            "type": "string"
+          },
+          "placeholder_on_image_error": {
+            "default": true,
+            "title": "Placeholder On Image Error",
+            "type": "boolean"
+          },
+          "sfx_provider": {
+            "const": "stable-audio",
+            "default": "stable-audio",
+            "description": "AI SFX provider",
+            "title": "Sfx Provider",
+            "type": "string"
+          },
+          "sfx_model": {
+            "default": "stable-audio-3-small-sfx",
+            "description": "Stable Audio 3 Small SFX GGUF",
+            "title": "Sfx Model",
+            "type": "string"
+          },
+          "sfx_steps": {
+            "default": 8,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Sfx Steps",
+            "type": "integer"
+          },
+          "sfx_workers": {
+            "default": 2,
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Sfx Workers",
+            "type": "integer"
+          }
+        },
+        "title": "RenderSettings",
+        "type": "object"
+      },
+      "Scene": {
+        "additionalProperties": false,
+        "description": "One scene: free-form HTML/CSS/JS plus narration and images.\n\n``duration`` is optional when narration exists: it becomes\nlead_in + narration audio + tail. It is required for silent scenes.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "narration": {
+            "default": "",
+            "description": "Spoken text. Empty = silent scene",
+            "title": "Narration",
+            "type": "string"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 1200,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Duration"
+          },
+          "lead_in": {
+            "default": 0.15,
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Lead In",
+            "type": "number"
+          },
+          "tail": {
+            "default": 0.35,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Tail",
+            "type": "number"
+          },
+          "audio": {
+            "default": "",
+            "description": "Pre-recorded narration (URL/path), overrides TTS",
+            "title": "Audio",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
+          "css": {
+            "default": "",
+            "title": "Css",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "title": "Js",
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/$defs/ImageRef"
+            },
+            "maxItems": 24,
+            "title": "Images",
+            "type": "array"
+          },
+          "background": {
+            "default": "#000000",
+            "title": "Background",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Scene",
+        "type": "object"
+      },
+      "SfxEvent": {
+        "additionalProperties": false,
+        "description": "A sound effect placed on the final timeline.\n\n``provider``: always ``stable-audio`` (Stable Audio 3 Small SFX, downloaded\nlocally with no API key).",
+        "properties": {
+          "name": {
+            "description": "Unique slug used for the cached WAV",
+            "title": "Name",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "start": {
+            "default": 0.0,
+            "maximum": 3600,
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "number"
+          },
+          "duration": {
+            "default": 2.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 11.0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "volume": {
+            "default": 0.8,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          },
+          "provider": {
+            "const": "stable-audio",
+            "default": "stable-audio",
+            "title": "Provider",
+            "type": "string"
+          },
+          "steps": {
+            "default": 8,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "name",
+          "prompt"
+        ],
+        "title": "SfxEvent",
+        "type": "object"
+      },
+      "Transition": {
+        "additionalProperties": false,
+        "description": "A generic scene transition.\n\n``dip`` (alias ``fade``) fades the outgoing scene to a colour and the next\nscene in from it. It is a motion primitive, not a visual template: the\ncolour and duration are yours, and every scene's own HTML/CSS/JS remains the\ndesign.",
+        "properties": {
+          "type": {
+            "default": "dip",
+            "enum": [
+              "dip",
+              "fade",
+              "slide",
+              "zoom",
+              "wipe"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "duration": {
+            "default": 0.6,
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "title": "Duration",
+            "type": "number"
+          },
+          "color": {
+            "default": "#000000",
+            "description": "CSS colour for the dip",
+            "title": "Color",
+            "type": "string"
+          }
+        },
+        "title": "Transition",
+        "type": "object"
+      },
+      "Voice": {
+        "additionalProperties": false,
+        "description": "Narration voice. provider=none renders silent scenes (duration required).",
+        "properties": {
+          "provider": {
+            "default": "kokoro",
+            "enum": [
+              "kokoro",
+              "none"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "voice": {
+            "default": "af_heart",
+            "title": "Voice",
+            "type": "string"
+          },
+          "speed": {
+            "default": 1.0,
+            "maximum": 1.6,
+            "minimum": 0.6,
+            "title": "Speed",
+            "type": "number"
+          },
+          "lang": {
+            "default": "en-us",
+            "title": "Lang",
+            "type": "string"
+          },
+          "model_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory with kokoro-v1.0.onnx and voices-v1.0.bin",
+            "title": "Model Dir"
+          }
+        },
+        "title": "Voice",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "A full video project. This is what MCP `render_video` receives.",
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "description": {
+        "default": "",
+        "maxLength": 500,
+        "title": "Description",
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Tags",
+        "type": "array"
+      },
+      "width": {
+        "default": 1920,
+        "maximum": 3840,
+        "minimum": 256,
+        "title": "Width",
+        "type": "integer"
+      },
+      "height": {
+        "default": 1080,
+        "maximum": 3840,
+        "minimum": 256,
+        "title": "Height",
+        "type": "integer"
+      },
+      "fps": {
+        "default": 60,
+        "title": "Fps",
+        "type": "integer"
+      },
+      "voice": {
+        "$ref": "#/$defs/Voice"
+      },
+      "captions": {
+        "$ref": "#/$defs/Captions"
+      },
+      "music": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Music"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "transition": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Transition"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "sfx": {
+        "items": {
+          "$ref": "#/$defs/SfxEvent"
+        },
+        "maxItems": 40,
+        "title": "Sfx",
+        "type": "array"
+      },
+      "assets": {
+        "items": {
+          "$ref": "#/$defs/AssetRef"
+        },
+        "maxItems": 40,
+        "title": "Assets",
+        "type": "array"
+      },
+      "scenes": {
+        "items": {
+          "$ref": "#/$defs/Scene"
+        },
+        "maxItems": 60,
+        "minItems": 1,
+        "title": "Scenes",
+        "type": "array"
+      },
+      "data": {
+        "additionalProperties": true,
+        "title": "Data",
+        "type": "object"
+      },
+      "render": {
+        "$ref": "#/$defs/RenderSettings"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "scenes"
+    ],
+    "title": "Project",
+    "type": "object"
+  },
+  "graphic": {
+    "$defs": {
+      "AssetRef": {
+        "additionalProperties": false,
+        "description": "A file (font, JS framework, data) copied into the bundle.\n\nReference it anywhere in scene HTML/CSS/JS as ``{{asset:name}}``; the\nengine rewrites the token to the bundle-relative file path.",
+        "properties": {
+          "name": {
+            "description": "File name inside assets/files (letters, digits, _ - .)",
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL or local path",
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "AssetRef",
+        "type": "object"
+      },
+      "GraphicFrame": {
+        "additionalProperties": false,
+        "description": "One rendered frame/slide. Every visual is the agent's own HTML/CSS/JS.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
+          "css": {
+            "default": "",
+            "title": "Css",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "title": "Js",
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/$defs/ImageRef"
+            },
+            "maxItems": 16,
+            "title": "Images",
+            "type": "array"
+          },
+          "capture_time": {
+            "default": 0.4,
+            "description": "Scene-local time to capture",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Capture Time",
+            "type": "number"
+          },
+          "background": {
+            "default": "#000000",
+            "description": "CSS background, or transparent",
+            "title": "Background",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "GraphicFrame",
+        "type": "object"
+      },
+      "GraphicRenderSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "image_workers": {
+            "default": 4,
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Image Workers",
+            "type": "integer"
+          },
+          "screenshot_format": {
+            "default": "png",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "title": "Screenshot Format",
+            "type": "string"
+          },
+          "jpeg_quality": {
+            "default": 95,
+            "maximum": 100,
+            "minimum": 60,
+            "title": "Jpeg Quality",
+            "type": "integer"
+          }
+        },
+        "title": "GraphicRenderSettings",
+        "type": "object"
+      },
+      "ImageRef": {
+        "additionalProperties": false,
+        "description": "An image used by a scene.\n\nEither ``prompt`` (generated with Cloudflare Workers AI) or ``url`` /\nlocal path (downloaded/copied). Optional width/height override the scene\nsize; the engine clamps to model limits and saves a JPEG in the bundle.",
+        "properties": {
+          "name": {
+            "description": "Name used as {{img:name}} in scene HTML/CSS/JS",
+            "title": "Name",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "description": "Text-to-image prompt",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "description": "Direct image URL or local path (skips generation)",
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 2048,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "maximum": 2048,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Height"
+          },
+          "model": {
+            "default": "",
+            "description": "Cloudflare model override (empty = project default)",
+            "title": "Model",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ImageRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "A social graphic pack: carousel, single post, thumbnail, banner or logo.",
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "description": {
+        "default": "",
+        "maxLength": 500,
+        "title": "Description",
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Tags",
+        "type": "array"
+      },
+      "kind": {
+        "enum": [
+          "instagram_carousel",
+          "instagram_single",
+          "youtube_thumbnail",
+          "youtube_banner",
+          "logo"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "width": {
+        "anyOf": [
+          {
+            "maximum": 3840,
+            "minimum": 256,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Width"
+      },
+      "height": {
+        "anyOf": [
+          {
+            "maximum": 3840,
+            "minimum": 256,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Height"
+      },
+      "transparent": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Logo default: true",
+        "title": "Transparent"
+      },
+      "slides": {
+        "items": {
+          "$ref": "#/$defs/GraphicFrame"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "title": "Slides",
+        "type": "array"
+      },
+      "assets": {
+        "items": {
+          "$ref": "#/$defs/AssetRef"
+        },
+        "maxItems": 40,
+        "title": "Assets",
+        "type": "array"
+      },
+      "data": {
+        "additionalProperties": true,
+        "title": "Data",
+        "type": "object"
+      },
+      "render": {
+        "$ref": "#/$defs/GraphicRenderSettings"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "kind",
+      "slides"
+    ],
+    "title": "GraphicProject",
+    "type": "object"
+  }
+}

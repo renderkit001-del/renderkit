@@ -56,7 +56,7 @@ concurrency:
 
 | Thing | Value |
 | --- | --- |
-| Public-repo concurrent jobs | 20 (Free plan); matrix capped at 10 |
+| Public-repo concurrent jobs | 20 (Free plan); matrix capped at 16 |
 | Runner | `ubuntu-latest` (4 vCPU, 16 GB) |
 | Artifact retention | bundle/segment 1 day, final 7 days |
 | Prepare timeout | 35 min |
@@ -105,3 +105,10 @@ Replace `runs-on: ubuntu-latest` with your runner label(s). The workflow only ne
 ## Cache strategy
 
 Model weights (Kokoro + Whisper) and Chromium are cached separately with stable keys (`renderkit-models-<os>-v1`, `renderkit-chromium-<os>-v1`) so a dependency or version bump does not force a 500MB model download. The cache restore keys fall back to the old combined cache. FFmpeg is installed with a fast apt path and falls back to an apt update only if the preinstalled lists are missing.
+
+
+## Batch rendering and no-cancellation
+
+`renderkit_batch_render` dispatches up to 100 projects. Each dispatch gets a unique render id, so its concurrency group is unique and a new commit never cancels a running render. `renderkit_queue_status` reports recent runs; `renderkit_cancel_render` cancels one explicitly.
+
+The gallery publish is serialised with `media/.gallery.lock` (2-minute TTL), so 10 or 100 concurrent join jobs update the manifest/pages without 409 races. A 100-video batch is a queueing problem: 20 concurrent jobs, 16 chunks per long video; expect a long queue rather than a failure.

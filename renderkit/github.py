@@ -126,6 +126,7 @@ def dispatch_render(
     repo: str | None = None,
     token: str | None = None,
     options: dict[str, Any] | None = None,
+    find: bool = True,
 ) -> dict[str, Any]:
     """Commit the project spec to render-jobs and dispatch the render workflow.
 
@@ -155,8 +156,10 @@ def dispatch_render(
         "options": options or {},
     }
     _request("POST", f"/repos/{repo}/dispatches", token=token, json_body={"event_type": "render.request", "client_payload": payload})
-    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=5)
-    run = find_run(repo, token=token, since=since, event="repository_dispatch", wait=60)
+    run = None
+    if find:
+        since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=5)
+        run = find_run(repo, token=token, since=since, event="repository_dispatch", wait=60)
     return {
         "render_id": render_id,
         "repo": repo,
@@ -173,6 +176,7 @@ def dispatch_graphic(
     repo: str | None = None,
     token: str | None = None,
     options: dict[str, Any] | None = None,
+    find: bool = True,
 ) -> dict[str, Any]:
     """Commit a GraphicProject spec and dispatch the graphics workflow."""
     repo = repo or repo_from_env()
@@ -198,8 +202,10 @@ def dispatch_graphic(
             "client_payload": {"graphic_id": graphic_id, "project_path": path, "project_branch": "render-jobs"},
         },
     )
-    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=5)
-    run = find_run(repo, token=token, since=since, event="repository_dispatch", wait=60)
+    run = None
+    if find:
+        since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=5)
+        run = find_run(repo, token=token, since=since, event="repository_dispatch", wait=60)
     return {
         "graphic_id": graphic_id,
         "repo": repo,

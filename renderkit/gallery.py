@@ -278,34 +278,95 @@ def publish_entry_to_github(
     )
     import time as _time
 
-    last_error: Exception | None = None
-    for attempt in range(20):
-        try:
-            legacy_index, _ = get_json("media/index.json")
-            manifest, pages_to_upload = ensure_manifest(legacy_index)
-            if pages_to_upload:
-                for page in pages_to_upload:
-                    put_json(page_path(page["page"]), page, "gallery: migrate page")
-                put_json("media/index.json", manifest, "gallery: migrate index")
+    lock_path = "media/.gallery.lock"
 
-            manifest = insert_entry(
-                manifest,
-                entry,
-                lambda path: (get_json(path)[0] or {}),
-                lambda path, value: put_json(path, value, "gallery: page"),
+    def acquire_lock(timeout: float = 240.0) -> None:
+        deadline = _time.time() + timeout
+        while _time.time() < deadline:
+            existing = get(lock_path)
+            if existing.status_code == 404:
+                try:
+                    put(lock_path, json.dumps({"owner": meta["id"], "ts": now_iso()}).encode(), "gallery: lock")
+                    return
+                except g.GitHubError as e:
+                    if e.status == 409:
+                        _time.sleep(1)
+                        continue
+                    raise
+            try:
+                info = existing.json()
+                content = json.loads(base64.b64decode(info["content"]).decode("utf-8"))
+                stamp = dt.datetime.fromisoformat(str(content.get("ts")).replace("Z", "+00:00"))
+                if (dt.datetime.now(dt.timezone.utc) - stamp).total_seconds() > 120:
+                    body = {
+                        "message": "gallery: lock",
+                        "branch": "gh-pages",
+                        "sha": info["sha"],
+                        "content": base64.b64encode(json.dumps({"owner": meta["id"], "ts": now_iso()}).encode()).decode(),
+                    }
+                    try:
+                        g._request("PUT", f"/repos/{repo}/contents/{lock_path}", token=token, json_body=body)
+                        return
+                    except g.GitHubError as e:
+                        if e.status == 409:
+                            _time.sleep(1)
+                            continue
+                        raise
+            except Exception:  # noqa: BLE001
+                pass
+            _time.sleep(1)
+        raise RuntimeError("could not acquire gallery lock")
+
+    def release_lock() -> None:
+        existing = get(lock_path)
+        if existing.status_code != 200:
+            return
+        try:
+            info = existing.json()
+            content = json.loads(base64.b64decode(info["content"]).decode("utf-8"))
+            if content.get("owner") != meta["id"]:
+                return
+            g._request(
+                "DELETE",
+                f"/repos/{repo}/contents/{lock_path}",
+                token=token,
+                json_body={"message": "gallery: unlock", "sha": info["sha"], "branch": "gh-pages"},
             )
-            put_json("media/index.json", manifest, f"gallery: {meta['id']}")
-            return {
-                "ok": True,
-                "entry": entry,
-                "count": manifest["stats"]["count"],
-                "page_count": manifest.get("page_count", 1),
-            }
-        except g.GitHubError as e:
-            last_error = e
-            if e.status == 409 and attempt < 19:
-                _time.sleep(3 + attempt * 2)
-                continue
-            raise
-    raise RuntimeError(f"could not update gallery index: {last_error}")
+        except Exception:  # noqa: BLE001
+            pass
+
+    acquire_lock()
+    try:
+        last_error: Exception | None = None
+        for attempt in range(20):
+            try:
+                legacy_index, _ = get_json("media/index.json")
+                manifest, pages_to_upload = ensure_manifest(legacy_index)
+                if pages_to_upload:
+                    for page in pages_to_upload:
+                        put_json(page_path(page["page"]), page, "gallery: migrate page")
+                    put_json("media/index.json", manifest, "gallery: migrate index")
+
+                manifest = insert_entry(
+                    manifest,
+                    entry,
+                    lambda path: (get_json(path)[0] or {}),
+                    lambda path, value: put_json(path, value, "gallery: page"),
+                )
+                put_json("media/index.json", manifest, f"gallery: {meta['id']}")
+                return {
+                    "ok": True,
+                    "entry": entry,
+                    "count": manifest["stats"]["count"],
+                    "page_count": manifest.get("page_count", 1),
+                }
+            except g.GitHubError as e:
+                last_error = e
+                if e.status == 409 and attempt < 19:
+                    _time.sleep(3 + attempt * 2)
+                    continue
+                raise
+        raise RuntimeError(f"could not update gallery index: {last_error}")
+    finally:
+        release_lock()
 

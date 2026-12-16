@@ -8,6 +8,12 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | --- | --- |
 | `renderkit_render_video(project, render_id?, wait?)` | Validates the spec, commits it to `render-jobs`, dispatches the parallel GitHub Actions render. `wait=true` polls up to 90s (Worker) / 40min (local) and returns gallery URLs. |
 | `renderkit_render_status(run_id)` | Run status + per-job status. |
+| `renderkit_batch_render(projects)` | Dispatch up to 100 projects, each with a unique concurrency group; a new commit never cancels a running render. |
+| `renderkit_queue_status(limit)` | Recent Actions runs for orchestration. |
+| `renderkit_cancel_render(run_id)` | Cancel a queued/running render. |
+| `renderkit_lint_project(project)` | Catch missing durations, duplicate ids, real-time CSS transitions, caption overlap and more. |
+| `renderkit_project_schema()` | JSON Schema for Project and GraphicProject. |
+| `renderkit_example(name)` | Complete example project. |
 | `renderkit_create_graphic(project, graphic_id?, wait?)` | Render a social graphic pack (carousel, thumbnail, banner, logo). |
 | `renderkit_list_graphics()` | Graphics gallery index. |
 | `renderkit_get_graphic(graphic_id)` | One graphic pack. |

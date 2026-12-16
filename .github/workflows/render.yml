@@ -27,7 +27,7 @@ on:
       max_chunks:
         description: "Maximum parallel chunk jobs"
         required: false
-        default: "8"
+        default: "16"
 
 concurrency:
   group: render-${{ github.event.client_payload.render_id || github.event.inputs.render_id || github.run_id }}
@@ -104,7 +104,7 @@ jobs:
       - name: Prepare bundle
         run: |
           renderkit prepare "${{ steps.project.outputs.path }}" --bundle bundle \
-            --max-chunks '${{ github.event.client_payload.options.max_chunks || github.event.inputs.max_chunks || 8 }}'
+            --max-chunks '${{ github.event.client_payload.options.max_chunks || github.event.inputs.max_chunks || 16 }}'
 
       - name: Plan matrix
         id: plan
@@ -149,7 +149,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 16
       matrix:
         chunk: ${{ fromJSON(needs.prepare.outputs.chunks) }}
     steps:

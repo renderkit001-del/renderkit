@@ -227,7 +227,7 @@ class Transition(StrictModel):
     design.
     """
 
-    type: Literal["dip", "fade"] = "dip"
+    type: Literal["dip", "fade", "slide", "zoom", "wipe"] = "dip"
     duration: float = Field(default=0.6, ge=0.1, le=2.0)
     color: str = Field(default="#000000", description="CSS colour for the dip")
 
@@ -262,9 +262,9 @@ class RenderSettings(StrictModel):
     max_chunk_seconds: float = Field(default=25.0, ge=5.0, le=300.0)
     max_chunks: int = Field(default=16, ge=1, le=32)
     image_workers: int = Field(default=4, ge=1, le=8)
-    screenshot_format: Literal["png", "jpeg"] = "png"
+    screenshot_format: Literal["png", "jpeg"] = "jpeg"
     jpeg_quality: int = Field(default=95, ge=60, le=100)
-    encoder_preset: Literal["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"] = "medium"
+    encoder_preset: Literal["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"] = "veryfast"
     crf: int = Field(default=20, ge=15, le=30)
     maxrate_mbps: int = Field(default=10, ge=1, le=60)
     image_model: str = Field(default="auto", description="'auto' picks the fastest model that supports the size")
@@ -274,6 +274,7 @@ class RenderSettings(StrictModel):
     sfx_provider: Literal["stable-audio"] = Field(default="stable-audio", description="AI SFX provider")
     sfx_model: str = Field(default="stable-audio-3-small-sfx", description="Stable Audio 3 Small SFX GGUF")
     sfx_steps: int = Field(default=8, ge=1, le=50)
+    sfx_workers: int = Field(default=2, ge=1, le=4)
 
 
 class Scene(StrictModel):

@@ -285,7 +285,13 @@ function bytesToBase64(bytes: ArrayBuffer): string {
 }
 
 export class RenderKitMCP extends McpAgent<Env> {
-  server = new McpServer({ name: "renderkit", version: "1.0.0" });
+  server = new McpServer(
+    { name: "renderkit", version: "4.0.0" },
+    {
+      instructions:
+        "Zero-install RenderKit MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, optional URL assets, captions, AI sfx, dip/fade/slide/zoom/wipe transitions). Use renderkit_lint_project first, then renderkit_render_video or renderkit_batch_render, poll renderkit_queue_status/render_status, and fetch renderkit_get_video. Graphics use renderkit_create_graphic. No templates or presets: every visual is the agent's own code.",
+    },
+  );
 
   private getEnv(): Env {
     return (this as unknown as { env: Env }).env;
@@ -347,6 +353,83 @@ export class RenderKitMCP extends McpAgent<Env> {
         });
       },
     );
+
+    this.server.tool(
+      "renderkit_batch_render",
+      "Dispatch many video projects at once (up to 100). Each gets a unique render id and concurrency group, so a new commit never cancels a running render. No local installation.",
+      { projects: z.array(z.object({}).passthrough()).min(1).max(100), wait: z.boolean().optional() },
+      async ({ projects }) => {
+        try {
+          await ensureBranch(this.getEnv(), "render-jobs");
+          const items: Json[] = [];
+          const errors: Json[] = [];
+          const seen = new Set<string>();
+          for (let i = 0; i < projects.length; i++) {
+            const project = projects[i] as any;
+            if (!project || (!Array.isArray(project.scenes) && !Array.isArray(project.slides))) {
+              errors.push({ index: i, error: "project.scenes must be a non-empty array" });
+              continue;
+            }
+            let id = String(project.id || `batch-${i}`).toLowerCase();
+            if (seen.has(id)) id = `${id}-${i}`;
+            seen.add(id);
+            await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `render: ${id}`);
+            await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
+              method: "POST",
+              body: JSON.stringify({ event_type: "render.request", client_payload: { render_id: id, project_path: `jobs/${id}.json`, project_branch: "render-jobs" } }),
+            });
+            items.push({ render_id: id, project_path: `jobs/${id}.json` });
+          }
+          return text({ ok: errors.length === 0, dispatched: items.length, items, errors });
+        } catch (e) {
+          return text({ ok: false, error: String(e) });
+        }
+      },
+    );
+
+    this.server.tool("renderkit_queue_status", "Recent GitHub Actions runs and status.", { limit: z.number().int().min(1).max(50).default(20) }, async ({ limit }) => {
+      const data = await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs?per_page=${limit}`);
+      return text((data.workflow_runs || []).map((r: any) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, created_at: r.created_at, url: r.html_url })));
+    });
+
+    this.server.tool("renderkit_cancel_render", "Cancel a queued or running render by run id.", { run_id: z.number() }, async ({ run_id }) => {
+      const r = await fetch(`https://api.github.com/repos/${repo(this.getEnv())}/actions/runs/${run_id}/cancel`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${this.getEnv().GH_TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      });
+      return text({ ok: r.status === 202 || r.status === 200 || r.status === 409, status: r.status });
+    });
+
+    this.server.tool("renderkit_lint_project", "Catch common agent mistakes before rendering.", { project: z.object({}).passthrough() }, async ({ project }) => {
+      const p = project as any;
+      const errors: string[] = [];
+      const suggestions: string[] = [];
+      if (!p || !Array.isArray(p.scenes) || !p.scenes.length) errors.push("project.scenes must be a non-empty array");
+      const ids = new Set<string>();
+      for (const [i, s] of (p?.scenes || []).entries()) {
+        if (!s?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(s.id))) errors.push(`scene ${i}: bad id`);
+        if (ids.has(s?.id)) errors.push(`scene ${i}: duplicate id ${s.id}`);
+        ids.add(s?.id);
+        if (!s?.narration && s?.duration == null) errors.push(`scene ${s?.id}: needs narration or duration`);
+        if (s?.css && String(s.css).includes("transition:")) suggestions.push(`scene ${s?.id}: CSS transitions run on real time; use CSS animations or rk.t`);
+        if (s?.js && String(s.js).includes("setTimeout") && !String(s.js).includes("rk.")) suggestions.push(`scene ${s?.id}: use the virtual clock (rk.t) rather than wall-clock timers`);
+      }
+      if (!p?.transition) suggestions.push("add a transition (dip/fade/slide/zoom/wipe)");
+      if (!p?.sfx) suggestions.push("add AI sfx events");
+      return text({ ok: errors.length === 0, errors, suggestions });
+    });
+
+    this.server.tool("renderkit_project_schema", "JSON Schema for Project and GraphicProject specs.", {}, async () => {
+      const r = await fetch(`https://raw.githubusercontent.com/${repo(this.getEnv())}/main/docs/schema/project.schema.json`);
+      return text(r.ok ? await r.text() : { ok: false, error: `HTTP ${r.status}` });
+    });
+
+    this.server.tool("renderkit_example", "Return a complete example project or graphic.", { name: z.string().default("discipline") }, async ({ name }) => {
+      const r = await fetch(`https://raw.githubusercontent.com/${repo(this.getEnv())}/main/examples/${name}.json`);
+      if (r.ok) return text(await r.text());
+      const g = await fetch(`https://raw.githubusercontent.com/${repo(this.getEnv())}/main/examples/graphics/${name}.json`);
+      return text(g.ok ? await g.text() : { ok: false, error: `example '${name}' not found` });
+    });
 
     this.server.tool("renderkit_list_videos", "List every video in the public RenderKit gallery.", {}, async () => text(await galleryIndex(this.getEnv())));
 

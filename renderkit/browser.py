@@ -116,6 +116,33 @@ CLOCK_JS = r"""
     const el = document.getElementById('rk-transition');
     if (el) el.style.opacity = String(alpha);
   };
+  window.__rkTransition = (type, pin, pout) => {
+    const el = document.getElementById('rk-scene');
+    if (!el) return;
+    let opacity = 1;
+    let transform = 'none';
+    let clip = 'none';
+    let overlay = 0;
+    if (type === 'dip') {
+      overlay = Math.max(1 - pin, pout);
+    } else if (type === 'fade') {
+      opacity = Math.min(pin, 1 - pout);
+    } else if (type === 'slide') {
+      const x = (1 - pin) * 100 - pout * 100;
+      transform = `translateX(${x}%)`;
+    } else if (type === 'zoom') {
+      const scale = 1.08 - 0.08 * pin + pout * 0.08;
+      transform = `scale(${scale})`;
+      opacity = Math.min(1, 1 - pout * 0.2);
+    } else if (type === 'wipe') {
+      clip = `inset(0 ${(1 - pin) * 100}% 0 0)`;
+      if (pout > 0) clip = `inset(0 0 0 ${pout * 100}%)`;
+    }
+    el.style.opacity = String(opacity);
+    el.style.transform = transform;
+    el.style.clipPath = clip === 'none' ? 'none' : clip;
+    window.__rkSetFade(overlay);
+  };
   window.rk = {
     t: 0, frame: 0, fps: RK.fps, duration: RK.duration,
     scene: RK.scene, data: RK.data, project: RK.project, images: RK.images
@@ -164,7 +191,7 @@ STAGE_HTML = """<!doctype html>
 STAGE_CSS = """html,body{margin:0;padding:0;overflow:hidden}
 *{box-sizing:border-box}
 *,*::before,*::after{animation-play-state:paused!important}
-#rk-scene{position:absolute;inset:0;overflow:hidden}
+#rk-scene{position:absolute;inset:0;overflow:hidden;transform-origin:center;will-change:transform,opacity,clip-path}
 #rk-caption-layer{position:absolute;inset:0;pointer-events:none;z-index:9999}
 .rk-transition{position:absolute;inset:0;pointer-events:none;z-index:10000;opacity:0}
 img{display:block}
@@ -266,16 +293,25 @@ class _Server:
             pass
 
 
+def transition_params(project: Project, n_frames: int, frame: int, fps: int) -> tuple[str, float, float]:
+    """(type, progress_in, progress_out) for a frame."""
+    tr = project.transition
+    if not tr:
+        return "none", 1.0, 0.0
+    d = min(max(1, int(round(tr.duration * fps))), max(1, n_frames // 2))
+    pin = min(1.0, frame / d)
+    pout = max(0.0, (frame - (n_frames - d)) / d)
+    return tr.type, pin, pout
+
+
 def transition_alpha(project: Project, n_frames: int, frame: int, fps: int) -> float:
-    """Opacity of the dip overlay for a frame (0 = scene fully visible)."""
+    """Overlay opacity for dip/fade (kept for callers/tests)."""
     tr = project.transition
     if not tr or tr.type not in ("dip", "fade"):
         return 0.0
-    d = min(max(1, int(round(tr.duration * fps))), max(1, n_frames // 2))
-    if frame < d:
-        return 1.0 - (frame / d)
-    if frame >= n_frames - d:
-        return (frame - (n_frames - d)) / d
+    kind, pin, pout = transition_params(project, n_frames, frame, fps)
+    if kind == "dip":
+        return max(1.0 - pin, pout)
     return 0.0
 
 
@@ -397,7 +433,10 @@ def render_chunk(
                             page.evaluate("a => window.__rkSetActiveWord(a)", active)
                             last_active = active
                     if project.transition:
-                        page.evaluate("a => window.__rkSetFade(a)", transition_alpha(project, n_frames, f, fps))
+                        page.evaluate(
+                            "([t, a, b]) => window.__rkTransition(t, a, b)",
+                            list(transition_params(project, n_frames, f, fps)),
+                        )
                     # Give the compositor one real frame to commit the seeked CSS
                     # animation state before capturing. This keeps renders
                     # deterministic under CPU load.

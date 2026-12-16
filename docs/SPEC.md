@@ -164,11 +164,11 @@ A `GraphicProject` is a separate spec for social assets:
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `type` | `"dip"` or `"fade"` | `"dip"` | Fade outgoing scene to a colour and the next scene in from it. |
+| `type` | `"dip"`, `"fade"`, `"slide"`, `"zoom"`, `"wipe"` | `"dip"` | Generic entrance/exit motion; the scene design is untouched. |
 | `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. |
 | `color` | string | `#000000` | Any CSS colour. |
 
-The dip is a motion primitive, not a visual template: the scene's HTML/CSS/JS is unchanged. The first scene fades in from the colour, the last fades out to it.
+These are motion primitives, not visual templates: the scene's HTML/CSS/JS is unchanged. The first scene enters with the transition and the last exits with it. `dip` uses a colour overlay; `fade`, `slide`, `zoom` and `wipe` animate the scene container over the background.
 
 ## Render settings
 

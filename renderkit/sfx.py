@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -176,12 +177,17 @@ def generate_sfx(
 
 
 def generate_project_sfx(project: Project, bundle: Path) -> dict[str, tuple[Path, float]]:
+    """Generate all effects concurrently (audio.cpp is CPU-bound; 2 workers)."""
     out_dir = bundle / "audio" / "sfx"
     result: dict[str, tuple[Path, float]] = {}
-    for event in project.sfx:
-        path, dur = generate_sfx(event, project.render, out_dir)
-        result[event.name] = (path, dur)
-        LOG.info("AI sfx %s: %s %.2fs", event.name, path.name, dur)
+    workers = max(1, min(4, int(project.render.sfx_workers)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(generate_sfx, event, project.render, out_dir): event for event in project.sfx}
+        for fut in as_completed(futures):
+            event = futures[fut]
+            path, dur = fut.result()
+            result[event.name] = (path, dur)
+            LOG.info("AI sfx %s: %s %.2fs", event.name, path.name, dur)
     return result
 
 
