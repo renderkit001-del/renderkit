@@ -369,38 +369,10 @@ function openVideo(v, trigger) {
   $("#modal-vtt").href = v.captions_url || "#";
   $("#modal-vtt").hidden = !v.captions_url;
   setModalInstabox($("#modal-instabox"), $("#modal-instabox-note"), v.instabox);
-  const rail = $("#modal-up-next");
-  if (rail) {
-    const others = videos.filter((x) => x.id !== v.id).slice(0, 6);
-    rail.innerHTML = others.map((x) => `
-      <div class="up-next-item" role="button" tabindex="0" data-id="${escapeHtml(x.id)}">
-        <img loading="lazy" src="${escapeHtml(x.poster)}" alt="">
-        <div><strong>${escapeHtml(x.title)}</strong><small>${fmtDuration(x.duration)} · 60 FPS</small></div>
-      </div>`).join("");
-    $$(".up-next-item", rail).forEach((item) => {
-      const go = () => openVideo(videos.find((x) => x.id === item.dataset.id), item);
-      item.addEventListener("click", go);
-      item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-    });
-  }
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
   history.replaceState(null, "", `#v/${encodeURIComponent(v.id)}`);
   $(".modal-close", $("#modal"))?.focus();
-}
-
-function stepVideo(delta) {
-  if (!videos.length) return;
-  let i = videos.findIndex((v) => v.id === currentVideoId);
-  i = i < 0 ? 0 : (i + delta + videos.length) % videos.length;
-  openVideo(videos[i], null);
-}
-
-function stepGraphic(delta) {
-  if (!graphics.length) return;
-  let i = graphics.findIndex((g) => g.id === currentGraphicId);
-  i = i < 0 ? 0 : (i + delta + graphics.length) % graphics.length;
-  openGraphic(graphics[i], null);
 }
 
 function openGraphic(g, trigger) {
@@ -473,19 +445,8 @@ function bindUi() {
   $$("[data-close]").forEach((el) => el.addEventListener("click", closeVideoModal));
   $$("[data-close-graphic]").forEach((el) => el.addEventListener("click", closeGraphicModal));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeVideoModal(); closeGraphicModal(); return; }
-    if (!$("#modal").hidden) {
-      if (e.key === "ArrowRight") { e.preventDefault(); stepVideo(1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); stepVideo(-1); }
-    } else if (!$("#graphic-modal").hidden) {
-      if (e.key === "ArrowRight") { e.preventDefault(); stepGraphic(1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); stepGraphic(-1); }
-    }
+    if (e.key === "Escape") { closeVideoModal(); closeGraphicModal(); }
   });
-  $("#modal-prev").addEventListener("click", () => stepVideo(-1));
-  $("#modal-next").addEventListener("click", () => stepVideo(1));
-  $("#graphic-prev").addEventListener("click", () => stepGraphic(-1));
-  $("#graphic-next").addEventListener("click", () => stepGraphic(1));
   $("#modal-copy").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#v/${encodeURIComponent(currentVideoId)}`); btn.textContent = "Copied"; }
