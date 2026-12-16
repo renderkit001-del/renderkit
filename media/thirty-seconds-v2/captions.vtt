@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.150 --> 00:00:00.850
+Thirty seconds.
+
+2
+00:00:01.650 --> 00:00:03.030
+That is all the time this took,
+
+3
+00:00:03.450 --> 00:00:05.370
+from a single block of JSON to
+
+4
+00:00:05.410 --> 00:00:06.470
+a finished film. That is all the
+
+5
+00:00:06.510 --> 00:00:06.710
+time this took, from a single block
+
+6
+00:00:06.510 --> 00:00:07.210
+of JSON to a finished film.
+
+7
+00:00:07.150 --> 00:00:09.190
+Every frame is drawn by a browser,
+
+8
+00:00:09.850 --> 00:00:11.150
+on a clock the engine controls,
+
+9
+00:00:11.990 --> 00:00:14.250
+so the render is identical every single
+
+10
+00:00:14.290 --> 00:00:14.990
+time.
+
+11
+00:00:15.650 --> 00:00:18.450
+Four scenes, one voice track, burned-in
+
+12
+00:00:18.490 --> 00:00:21.070
+captions, and a gallery entry that publishes
+
+13
+00:00:21.110 --> 00:00:22.930
+itself when the last frame lands. Four
+
+14
+00:00:22.970 --> 00:00:23.170
+scenes, one voice track, burned-in captions,
+
+15
+00:00:23.070 --> 00:00:23.270
+and a gallery entry that has been
+
+16
+00:00:23.210 --> 00:00:23.910
+released in the past two years.
+
+17
+00:00:23.950 --> 00:00:24.650
+RenderKit.
+
+18
+00:00:25.270 --> 00:00:27.530
+Write the JSON, watch it render, publish
+
+19
+00:00:27.570 --> 00:00:29.210
+it to the gallery. That is the
+
+20
+00:00:29.250 --> 00:00:29.950
+whole loop.
