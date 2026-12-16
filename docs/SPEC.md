@@ -156,22 +156,35 @@ A `GraphicProject` is a separate spec for social assets:
 
 `GraphicFrame` has `id`, `html`, `css`, `js`, `images`, `capture_time` (0-30s), `background`, `data`.
 
-## Transitions
+## Transitions (v7)
 
 ```json
-"transition": {"type": "dip", "duration": 0.5, "color": "#05070c"}
+"transition": {"type": "auto", "duration": 0.55},
+"scenes": [
+  {"id": "a"},
+  {"id": "b", "transition": {"type": "whip", "dir": "left", "duration": 0.4}}
+]
 ```
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `type` | `"dip"`, `"fade"`, `"slide"`, `"zoom"`, `"wipe"`, `"custom"` | `"dip"` | Generic entrance/exit motion; the scene design is untouched. `custom` = authored entirely from scratch. |
-| `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. |
-| `color` | string | `#000000` | Any CSS colour. |
-| `html` | string | `""` | `custom` only: overlay HTML, injected above the captions. |
-| `css` | string | `""` | `custom` only: overlay CSS; may use `--rk-pin` / `--rk-pout` (per-frame entrance/exit progress, 0-1). |
-| `js` | string | `""` | `custom` only: optional JS defining `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`, called every frame. |
+| `type` | string | `"dip"` | `dip`/`fade`/`slide`/`zoom`/`wipe`, any of the **40 v7 cinematic built-ins** (see [TRANSITIONS.md](TRANSITIONS.md)), `"auto"` (deterministic per-boundary variety) or `"custom"`. |
+| `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. Entrance and exit may use different durations (per-scene transitions). |
+| `color` | string | `#000000` | Primary colour (dip base, wipe bar, door panels). |
+| `color2` | string | `""` | Secondary tint (burn glow, leak light band). |
+| `dir` | `"auto"`, `left/right/up/down/in/out` | `"auto"` | Direction the motion moves toward on exit; `auto` picks deterministically. |
+| `ease` / `easeOut` | string | per type | RKFX easing names for the entrance/exit. |
+| `soft` | number | `0.5` | 0-1 edge feather (wipe-soft, luma). |
+| `amount` | number | `0.5` | 0-1 intensity (glitch, shake, flash, strobe, burn). |
+| `pool` | string[] | `[]` | `auto` only: restrict the automatic draw to these built-ins. |
+| `html` / `css` / `js` | string | `""` | `custom` only: overlay HTML/CSS/JS authored from scratch (`window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` per frame; CSS reads `--rk-pin`/`--rk-pout`). |
 
-These are motion primitives, not visual templates: the scene's HTML/CSS/JS is unchanged. The first scene enters with the transition and the last exits with it. `dip` uses a colour overlay; `fade`, `slide`, `zoom` and `wipe` animate the scene container over the background.
+`project.transition` is the default for every scene. **`scene.transition`**
+overrides it for that scene's entrance — and the previous scene's exit
+automatically uses the incoming scene's look, so boundaries compose. With no
+per-scene overrides the behaviour is exactly v5/v6. `custom` is
+project-level only (one `__rkTransitionCustom` hook per stage page); the
+spec rejects `scene.transition.type == "custom"` with a clear message.
 
 ### From-scratch transitions (`type: "custom"`)
 
@@ -191,6 +204,18 @@ With `js` you receive the scene and overlay elements directly and can do anythin
 ```json
 "js": "window.__rkTransitionCustom = (pin, pout, scene, overlay) => { overlay.style.opacity = Math.max(1 - pin, pout); };"
 ```
+
+## Auto sound design (v7)
+
+```json
+"sound": {"auto": true, "whoosh": true, "impact": true, "riser": true, "volume": 0.6, "seed": null}
+```
+
+With `auto: true` prepare synthesizes the engine's own sound design (whooshes
+into every boundary, an opening impact, a closing riser) into the `sfx` list
+before anything mixes — same generation, cache and mixing path as manual
+events, deterministic per project, and manual events always win within
+0.25s. See [SFX.md](SFX.md).
 
 ## Render settings
 

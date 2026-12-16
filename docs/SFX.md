@@ -33,6 +33,29 @@ Both are stored in `~/.cache/renderkit/` and reused by every render. GitHub Acti
 
 **Event count: unlimited.** There is no cap on how many `sfx` events a project may carry; stack and overlap as many as the timeline needs. Identical prompt/duration/steps/seed combinations are cached, so a large sound design only costs generation time once. Chain multiple events back-to-back for sounds longer than 11 seconds.
 
+## Auto sound design (v7)
+
+```json
+"sound": {"auto": true, "volume": 0.6}
+```
+
+With `auto: true` the engine adds its own sound design around the narration,
+synthesized into the same generation/cache/mixing path as manual events:
+
+- a **whoosh** into every scene boundary (0.8s, starting 0.35s before the cut),
+- a soft **impact** under the opening frame (1.4s),
+- a **riser** under the closing seconds (1.9s),
+
+with per-boundary prompts drawn **deterministically** from curated variant
+libraries (4 whoosh, 2 impact, 2 riser variants, seeded by the project id or
+`sound.seed`): the same project always sounds the same, a 100-video batch
+varies boundary by boundary, and every variant is cached so a batch pays for
+each one exactly once. Toggles: `whoosh`, `impact`, `riser` (each default
+true). **Manual events always win**: an auto event is skipped when the agent
+already placed an effect within 0.25s of the same moment. The generated
+events are named `auto-whoosh-N`, `auto-impact-open` and `auto-riser-close`
+and appear in `meta.json` as `sfx_auto`.
+
 ## Generation
 
 `renderkit.sfx` builds:

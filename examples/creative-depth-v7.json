@@ -1,0 +1,77 @@
+{
+  "id": "creative-depth-v7",
+  "title": "Creative Depth: Every Layer Unlocked",
+  "description": "The v7 showcase: sentence-locked visuals that swap with every spoken sentence (zero timing code), the 40-transition cinematic library with auto per-boundary variety, the engine's own auto sound design, per-sentence hue recolouring, audio-reactive bars and the seven story archetypes.",
+  "tags": ["v7", "sentence-sync", "beat-swap", "auto-transitions", "auto-sfx", "showcase"],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": { "provider": "kokoro", "voice": "af_heart" },
+  "captions": {
+    "html": "<div class=\"cap\"><span class=\"cap-in\">{{words}}</span></div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:78%;padding:.34em .9em;border-radius:.3em;background:rgba(6,12,22,.72);backdrop-filter:blur(8px);font:700 clamp(20px,2.6vw,52px)/1.3 system-ui,sans-serif;color:#eaf4ff;letter-spacing:.005em}.cap .rk-w{white-space:pre;transition:none}.cap .rk-w.rk-active{color:hsl(var(--rk-shue) 90% 70%);text-shadow:0 0 24px hsl(var(--rk-shue) 90% 70% / .55)}"
+  },
+  "transition": { "type": "auto", "duration": 0.55 },
+  "sound": { "auto": true, "volume": 0.62 },
+  "scenes": [
+    {
+      "id": "hook",
+      "transition": { "type": "flash", "duration": 0.35, "amount": 0.7 },
+      "narration": "RenderKit v7 locks the picture to the script. Every sentence swaps the visual the moment it starts speaking.",
+      "lead_in": 0.2,
+      "tail": 0.35,
+      "html": "<div class=\"stage\">\n  <div id=\"panels\" data-rk-swap='{\"from\":\"zoom\",\"to\":\"top\"}'>\n    <div class=\"panel\"><div class=\"kicker\">v7 · SENTENCE SYNC</div><div class=\"big\">PICTURE FOLLOWS<br>THE SCRIPT</div></div>\n    <div class=\"panel\"><div class=\"kicker\">--rk-sentence / rk.beatSwap</div><div class=\"big\">EVERY SENTENCE<br>GETS ITS OWN VISUAL</div></div>\n  </div>\n  <div class=\"huebar\"></div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:hsl(var(--rk-shue,220) 60% 7%);color:#fff;font-family:system-ui,sans-serif}.panel{display:grid;place-items:center;text-align:center;padding:0 8%}.kicker{font:700 30px/1 system-ui;letter-spacing:.42em;margin-bottom:34px;color:hsl(var(--rk-shue,220) 85% 72%)}.big{font:900 108px/1.05 system-ui;letter-spacing:-.02em;text-shadow:0 14px 60px rgba(0,0,0,.5)}.huebar{position:absolute;left:0;bottom:0;height:10px;width:100%;background:linear-gradient(90deg,hsl(var(--rk-shue,220) 90% 60%),hsl(calc(var(--rk-shue,220) + 60) 90% 60%),hsl(calc(var(--rk-shue,220) + 140) 90% 60%))}",
+      "js": "(() => {\n  const bar = document.querySelector('.huebar');\n  requestAnimationFrame(function loop() {\n    bar.style.transform = 'scaleX(' + rk.clamp(rk.sentence.progress) + ')';\n    requestAnimationFrame(loop);\n  });\n})();"
+    },
+    {
+      "id": "beat-swap",
+      "transition": { "type": "whip", "duration": 0.4, "dir": "left" },
+      "narration": "This is the sentence layer in action. One panel per sentence, with zero timing code. The engine knows the boundary, so the visual never lags behind the words.",
+      "lead_in": 0.15,
+      "tail": 0.35,
+      "html": "<div class=\"stage\">\n  <div class=\"head\">rk.beatSwap('#p', {from:'random', to:'top'})</div>\n  <div id=\"p\">\n    <div class=\"panel p1\"><div class=\"num\">01</div><div>ONE PANEL<br>PER SENTENCE</div></div>\n    <div class=\"panel p2\"><div class=\"num\">02</div><div>ZERO AGENT<br>TIMING CODE</div></div>\n    <div class=\"panel p3\"><div class=\"num\">03</div><div>NEVER LAGS<br>THE SCRIPT</div></div>\n  </div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 36%,#101c30 0%,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}.head{position:absolute;left:50%;top:9%;transform:translateX(-50%);font:600 26px/1 ui-monospace,monospace;color:#7dd3fc;letter-spacing:.12em;white-space:nowrap}.panel{display:grid;place-items:center;text-align:center}.panel .num{font:800 150px/1 system-ui;color:hsl(var(--rk-shue,210) 85% 65%);text-shadow:0 0 60px hsl(var(--rk-shue,210) 85% 65% / .35)}.panel div:last-child{font:800 44px/1.2 system-ui;letter-spacing:.08em;color:#dbeafe;margin-top:20px}",
+      "js": "rk.beatSwap(document.getElementById('p'), { from: 'random', to: 'top', dur: 0.55 });"
+    },
+    {
+      "id": "transitions",
+      "transition": { "type": "glitch", "duration": 0.45, "amount": 0.6 },
+      "narration": "Sixty frames per second, and every boundary earns its own cinematic transition. Whip pans, glitch shatters, door splits, cube turns. Type auto, and the engine picks a different look each time.",
+      "lead_in": 0.15,
+      "tail": 0.35,
+      "html": "<div class=\"stage\">\n  <div class=\"head\">transition: {type: 'auto'}</div>\n  <div id=\"p\" data-rk-swap=\"random\">\n    <div class=\"panel\"><div class=\"big\">EVERY BOUNDARY<br>EARNS ITS LOOK</div><div class=\"chips\"><i>whip</i><i>glitch</i><i>doors</i><i>cube</i></div></div>\n    <div class=\"panel\"><div class=\"big\">40 CINEMATIC<br>BUILT-INS</div><div class=\"chips\"><i>ripple</i><i>burn</i><i>iris</i><i>morph</i><i>page</i></div></div>\n    <div class=\"panel\"><div class=\"big\">TYPE <span>AUTO</span></div><div class=\"chips\"><i>a different look</i><i>at every boundary</i><i>deterministic</i></div></div>\n  </div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#05070c,#0a1020);color:#fff;font-family:system-ui,sans-serif}.head{position:absolute;left:50%;top:8%;transform:translateX(-50%);font:600 26px/1 ui-monospace,monospace;color:#7dd3fc;letter-spacing:.12em;z-index:5}.panel{display:grid;place-items:center;text-align:center;padding:0 8%}.big{font:900 88px/1.06 system-ui;letter-spacing:-.015em;text-shadow:0 12px 60px rgba(0,0,0,.5)}.big span{color:hsl(var(--rk-shue,200) 90% 68%)}.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-top:46px}.chips i{font:700 32px/1 ui-monospace,monospace;font-style:normal;padding:16px 30px;border-radius:999px;border:1px solid hsl(var(--rk-shue,200) 80% 60% / .45);color:hsl(var(--rk-shue,200) 85% 75%);background:hsl(var(--rk-shue,200) 80% 20% / .35)}",
+      "js": "(() => {\n  // hue pulse while the sentence is spoken\n  requestAnimationFrame(function loop() {\n    document.querySelectorAll('.chips i').forEach((c, i) => {\n      c.style.boxShadow = '0 0 ' + (6 + 22 * rk.clamp(rk.sentence.progress)) + 'px hsl(var(--rk-shue,200) 90% 60% / ' + (0.12 + 0.25 * rk.clamp(rk.sentence.progress)).toFixed(2) + ')';\n    });\n    requestAnimationFrame(loop);\n  });\n})();"
+    },
+    {
+      "id": "sound-design",
+      "transition": { "type": "doors", "duration": 0.55, "color": "#041830" },
+      "narration": "The sound design now builds itself. A whoosh lands under every scene boundary. An impact opens the video, and a riser closes it.",
+      "lead_in": 0.15,
+      "tail": 0.35,
+      "html": "<div class=\"stage\">\n  <div id=\"p\" data-rk-swap='{\"from\":\"bottom\",\"to\":\"top\"}'>\n    <div class=\"panel\"><div class=\"title\">AUTO SOUND DESIGN</div><div class=\"bars\" data-bars></div><div class=\"tagline\">sound: {auto: true}</div></div>\n    <div class=\"panel\"><div class=\"title\">A WHOOSH LANDS<br>AT EVERY BOUNDARY</div><div class=\"bars\" data-bars></div><div class=\"tagline\">auto-whoosh-N · 5 boundaries</div></div>\n    <div class=\"panel\"><div class=\"title\">IMPACT OPENS<br>RISER CLOSES</div><div class=\"bars\" data-bars></div><div class=\"tagline\">auto-impact-open · auto-riser-close</div></div>\n  </div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 60%,#0c1830 0%,#05070c 75%);color:#fff;font-family:system-ui,sans-serif}.panel{display:grid;place-items:center;grid-template-rows:auto auto auto;align-content:center;gap:40px;text-align:center}.title{font:900 74px/1.05 system-ui}.bars{display:flex;gap:10px;align-items:flex-end;height:280px}.bars i{display:block;width:20px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,hsl(var(--rk-shue,190) 90% 65%),hsl(calc(var(--rk-shue,190) + 50) 90% 55% / .25));transform-origin:bottom}.tagline{font:600 30px/1 ui-monospace,monospace;color:#7dd3fc;letter-spacing:.04em}",
+      "js": "(() => {\n  const bars = [];\n  document.querySelectorAll('[data-bars]').forEach((holder) => {\n    for (let i = 0; i < 24; i++) { const b = document.createElement('i'); holder.appendChild(b); bars.push(b); }\n  });\n  requestAnimationFrame(function loop() {\n    const bands = rk.audio.bands(rk.t);\n    bars.forEach((b, i) => {\n      const v = bands.length ? bands[i % bands.length] : 0;\n      b.style.height = (8 + v * 260) + 'px';\n    });\n    requestAnimationFrame(loop);\n  });\n})();"
+    },
+    {
+      "id": "story",
+      "transition": { "type": "cube", "duration": 0.55, "dir": "left" },
+      "narration": "Seven story archetypes power the storytelling. Scroll-stopper, listicle, myth-bust, transformation, tutorial, data-story, and mini-doc. One branding, a hundred videos, no repeated structure.",
+      "lead_in": 0.15,
+      "tail": 0.35,
+      "html": "<div class=\"stage\">\n  <div class=\"title\">7 STORY ARCHETYPES</div>\n  <div class=\"cards\" id=\"cards\">\n    <div class=\"arc\"><span>01</span>scroll-stopper</div>\n    <div class=\"arc\"><span>02</span>listicle</div>\n    <div class=\"arc\"><span>03</span>myth-bust</div>\n    <div class=\"arc\"><span>04</span>transformation</div>\n    <div class=\"arc\"><span>05</span>tutorial</div>\n    <div class=\"arc\"><span>06</span>data-story</div>\n    <div class=\"arc\"><span>07</span>mini-doc</div>\n  </div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:hsl(var(--rk-shue,260) 55% 6%);color:#fff;font-family:system-ui,sans-serif}.title{position:absolute;left:50%;top:11%;transform:translateX(-50%);font:900 84px/1 system-ui;letter-spacing:-.01em}.cards{position:absolute;inset:0;display:grid;place-items:center}.arc{position:absolute;display:flex;align-items:center;gap:24px;font:800 60px/1 system-ui;letter-spacing:.02em;text-transform:uppercase}.arc span{font:800 34px/1 ui-monospace,monospace;color:hsl(var(--rk-shue,260) 80% 70%);border:2px solid hsl(var(--rk-shue,260) 80% 70% / .5);border-radius:12px;padding:10px 14px}",
+      "js": "rk.beatSwap(document.getElementById('cards'), { from: 'random', to: 'random', dur: 0.5, exitDur: 0.35 });"
+    },
+    {
+      "id": "payoff",
+      "narration": "Every creative layer is unlocked. The code renders, the story holds, and the picture follows every word.",
+      "lead_in": 0.2,
+      "tail": 0.6,
+      "html": "<div class=\"stage\">\n  <div id=\"p\" data-rk-swap='{\"from\":\"zoom\",\"to\":\"top\"}'>\n    <div class=\"panel\"><div class=\"glow\"></div><div class=\"big\">ALL LAYERS<br><span>UNLOCKED</span></div></div>\n    <div class=\"panel\"><div class=\"glow\"></div><div class=\"big\">THE PICTURE FOLLOWS<br><span>EVERY WORD</span></div></div>\n  </div>\n  <div class=\"sub\">renderkit v7 · creative depth</div>\n</div>",
+      "css": ".stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 44%,hsl(var(--rk-shue,210) 65% 14%) 0%,#04060b 72%);color:#fff;font-family:system-ui,sans-serif}.panel{display:grid;place-items:center;text-align:center;padding:0 6%}.glow{position:absolute;left:50%;top:44%;width:1000px;height:560px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,hsl(var(--rk-shue,210) 90% 60% / .30),transparent 62%);filter:blur(8px);pointer-events:none}.big{font:900 130px/1.04 system-ui;letter-spacing:-.02em;text-shadow:0 16px 80px rgba(0,0,0,.6)}.big span{color:hsl(var(--rk-shue,210) 90% 68%)}.sub{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font:700 30px/1 system-ui;color:#94a3b8;letter-spacing:.34em;white-space:nowrap}",
+      "js": "(() => {\n  const glow = document.querySelector('.glow');\n  requestAnimationFrame(function loop() {\n    const level = rk.audio.level(rk.t);\n    glow.style.transform = 'translate(-50%,-50%) scale(' + (1 + level * 0.3) + ')';\n    requestAnimationFrame(loop);\n  });\n})();"
+    }
+  ]
+}

@@ -2,6 +2,18 @@
   "topic": "(unset)",
   "audience": "general",
   "duration_seconds": 45,
+  "archetype": "data-story",
+  "archetype_name": "The Data Story",
+  "archetype_when": "Numbers-led narratives, market sizes, benchmarks, surprising stats",
+  "all_archetypes": {
+    "scroll-stopper": "The Scroll-Stopper",
+    "listicle": "The Listicle",
+    "myth-bust": "The Myth-Bust",
+    "transformation": "The Transformation",
+    "tutorial": "The Tutorial",
+    "data-story": "The Data Story",
+    "mini-doc": "The Mini-Doc"
+  },
   "scene_budget": {
     "scenes": 5,
     "seconds_per_scene": 9.0,
@@ -9,44 +21,44 @@
   },
   "structure": [
     {
-      "beat": "hook",
-      "share": 0.12,
-      "goal": "Stop the scroll in the first 1.5 seconds with the strongest claim, question or visual",
-      "narration": "One bold sentence about the topic - no greeting, no 'in this video'",
-      "visual": "Full-screen kinetic type or a bass-reactive hero graphic; text enters with rk.ease('outBack')",
-      "sound": "Deep impact SFX at 0.0s; riser under the last 0.5s"
+      "beat": "the number",
+      "share": 0.15,
+      "goal": "Lead with ONE number that means something (not the biggest - the strangest)",
+      "narration": "One sentence: the number and why it stings",
+      "visual": "Odometer counter animating with --rk-sp, huge type",
+      "sound": "Impact as the counter lands"
     },
     {
-      "beat": "problem / tension",
-      "share": 0.18,
-      "goal": "Name the pain or the misconception; make it specific and visual",
-      "narration": "2 sentences: what people get wrong, what it costs them",
-      "visual": "Split layout: wrong way vs reality; flip panels on --rk-cue",
-      "sound": "Low pulse or ticking SFX synced to --rk-a-bass"
-    },
-    {
-      "beat": "insight / turn",
+      "beat": "context",
       "share": 0.2,
-      "goal": "The one idea that reframes everything - this is the heart of the video",
-      "narration": "1-2 sentences, slow and clear; this is the line people quote",
-      "visual": "Big center-stage statement, word-by-word karaoke emphasis with --rk-wordp",
-      "sound": "Music drops out; single airy SFX as the line lands"
+      "goal": "Scale it to something the viewer knows",
+      "narration": "One comparison sentence",
+      "visual": "Bar chart, reference bar grows next to the number",
+      "sound": "Riser while the bar fills"
     },
     {
-      "beat": "steps / proof",
-      "share": 0.3,
-      "goal": "Concrete steps, numbers, or one mini-story that proves the insight",
-      "narration": "1 short sentence per step, 2-4 steps; each step is its own beat",
-      "visual": "Numbered cards or a 2D bone-rig diagram building up; every sentence swaps the card",
-      "sound": "Soft tick SFX on each step boundary (__rkBeatHook)"
-    },
-    {
-      "beat": "payoff / CTA",
+      "beat": "the reveal",
       "share": 0.2,
-      "goal": "Close the loop: repeat the hook line, then one clear action",
-      "narration": "Callback to the hook + a single specific CTA",
-      "visual": "Return to the hook visual but resolved; end card with rk.spring motion",
-      "sound": "Whoosh on the transition, final impact under the CTA"
+      "goal": "The hidden trend behind the headline number",
+      "narration": "1-2 sentences on what the trend really is",
+      "visual": "Chart flips to the real story (beatSwap panel 2)",
+      "sound": "Whoosh on the flip"
+    },
+    {
+      "beat": "why it matters",
+      "share": 0.25,
+      "goal": "Consequence for the viewer",
+      "narration": "2 sentences: what it changes for them",
+      "visual": "Before/after of the viewer's situation",
+      "sound": "Warm mids"
+    },
+    {
+      "beat": "the takeaway",
+      "share": 0.2,
+      "goal": "One actionable read of the data",
+      "narration": "One closing line + CTA",
+      "visual": "The number again, now with a caption",
+      "sound": "Final impact"
     }
   ],
   "narration_style": [
@@ -57,14 +69,16 @@
     "Read it aloud once; cut every word that does not move the story"
   ],
   "visual_beat_sync": [
-    "Layout changes on --rk-cue; motion inside a beat uses --rk-beat progress",
+    "One visual per sentence: rk.beatSwap('#panels', {from:'random', to:'top'}) is the zero-code path",
+    "Layout changes on --rk-sentence; motion inside a sentence uses --rk-sp progress",
+    "Recolour per sentence with --rk-shue (deterministic hue from the sentence text)",
     "Enter elements with rk.ease('outCubic'/'outBack'), exit with 'inQuad'",
-    "One idea per beat: if a beat needs 2 paragraphs of text, split the scene",
     "Audio-reactive layers (glows, scales, particles) fill the gaps between layout changes"
   ],
   "transitions_and_sound": [
-    "Custom HTML/CSS/JS transitions between scenes (type 'custom'); whoosh SFX across each",
-    "1-3 SFX per scene at beat boundaries; keep narration dominant (sfx volume 0.5-0.8)",
+    "transitions: use type 'auto' (different cinematic transition per boundary) or per-scene overrides",
+    "sound: {auto: true} adds whooshes at every boundary + opening impact + closing riser",
+    "1-3 manual SFX per scene at sentence boundaries if you want extra accents; narration stays dominant",
     "Music optional: music.source with volume 0.10-0.15 and fade_out 2s"
   ],
   "composition": [
@@ -73,7 +87,7 @@
     "Contrast beats: full-screen statement, then dense layout, then whitespace"
   ],
   "workflow": [
-    "renderkit_storytelling_guide -> write the script beats",
+    "renderkit_storytelling_guide -> write the script beats (one archetype per video in a batch)",
     "renderkit_creative_catalog -> pick the visual/sound layers",
     "renderkit_lint_project -> renderkit_render_video -> renderkit_get_video"
   ]

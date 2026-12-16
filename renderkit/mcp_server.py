@@ -24,19 +24,26 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
     server = FastMCP(
         "renderkit",
         instructions=(
-            "RenderKit v6 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
-            "Kokoro voice, Whisper word captions, unlimited AI SFX and fully custom transitions. "
-            "Every scene is the agent's own HTML/CSS/JS; there are no templates, no presets and "
-            "no AI image generation. Three creative layers are built in and should be used in "
-            "every video: (1) beat sync - rk.beat and the --rk-cue/--rk-beat/--rk-word CSS vars "
-            "know exactly which sentence and word is being spoken, so visuals change with the "
-            "script instead of lagging behind it; (2) audio reactivity - rk.audio.level(t)/"
-            "bands(t) and --rk-a-level/--rk-a-bass/--rk-a-mid/--rk-a-high drive visuals from the "
-            "mixed narration/SFX track; (3) RKFX - rk.easing, rk.track (keyframes), rk.spring, "
-            "rk.noise, rk.mat4/v3 (3D math) and rk.rig2d/rig3d (bone rigs) are injected into "
-            "every scene with no framework download. Call renderkit_creative_catalog for the "
-            "full list with copy-paste snippets and renderkit_storytelling_guide for the "
-            "storytelling playbook. Author a Project, validate it, then render."
+            "RenderKit v7 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
+            "Kokoro voice, Whisper word captions, unlimited AI SFX, an auto sound design "
+            "and a 40-transition cinematic library. Every scene is the agent's own "
+            "HTML/CSS/JS; there are no templates, no presets and no AI image generation. "
+            "Creative layers are built in and should be used in every video: "
+            "(1) sentence sync - captions cues never cross a sentence boundary; "
+            "rk.sentence + --rk-sentence/--rk-sp/--rk-shue expose the sentence being "
+            "spoken and rk.beatSwap('#panels', {from:'random'}) shows one visual PER "
+            "SENTENCE with zero timing code, so the picture always matches the script; "
+            "(2) beat sync - rk.beat and --rk-cue/--rk-beat/--rk-word know the exact cue "
+            "and word being spoken; (3) audio reactivity - rk.audio.level(t)/bands(t) and "
+            "the --rk-a-* CSS vars drive visuals from the mixed track; (4) RKFX - "
+            "rk.easing, rk.track (keyframes), rk.spring, rk.noise, rk.mat4/v3 (3D math) "
+            "and rk.rig2d/rig3d (bone rigs) are injected into every scene; (5) "
+            "transitions - 40 cinematic built-ins with per-scene overrides, or type 'auto' "
+            "for deterministic per-boundary variety; (6) auto sound design - "
+            "sound: {auto: true} places whooshes at scene boundaries, an opening impact "
+            "and a closing riser. Call renderkit_creative_catalog for the full list with "
+            "copy-paste snippets and renderkit_storytelling_guide (7 story archetypes) "
+            "before writing the script. Author a Project, validate it, then render."
         ),
         stateless_http=stateless,
         host=host,
@@ -181,13 +188,18 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         return json.dumps({"ok": r.status_code in (202, 200, 409), "status": r.status_code})
 
     def _uses_beat_sync(scene) -> bool:
-        """True when the scene reacts to the script: rk.beat, the __rkBeatHook
-        callback, the --rk-cue/--rk-beat/--rk-word CSS vars, or the audio
-        reactive --rk-a-* vars (all of these change the visuals as the
-        narration moves on)."""
+        """True when the scene reacts to the script: rk.beat, rk.sentence,
+        rk.beatSwap, the __rkBeatHook/__rkSentenceHook callbacks, the
+        --rk-cue/--rk-beat/--rk-sentence/--rk-word CSS vars, the data-rk-swap
+        auto panels, or the audio-reactive --rk-a-* vars (all of these change
+        the visuals as the narration moves on)."""
         import re
-        blob = str(scene.js or "") + str(scene.css or "")
-        return bool(re.search(r"rk\.beat|__rkBeatHook|--rk-cue|--rk-beat|--rk-word|--rk-a-", blob))
+        blob = str(scene.js or "") + str(scene.css or "") + str(scene.html or "")
+        return bool(re.search(
+            r"rk\.beat|rk\.sentence|rk\.beatSwap|__rkBeatHook|__rkSentenceHook|data-rk-swap|"
+            r"--rk-cue|--rk-beat|--rk-word|--rk-sentence|--rk-a-",
+            blob,
+        ))
 
     def _js_syntax_error(js: str) -> str | None:
         """Parse scene JS with node --check when node is available.
@@ -260,34 +272,64 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
             if scene.narration and len(scene.narration.split(".")) < 2 and not _uses_beat_sync(scene):
                 suggestions.append(
                     f"scene {scene.id}: narration is one long sentence; split into 2-3 sentence "
-                    "beats so visuals can change with each cue (rk.beat / --rk-beat)"
+                    "beats so visuals can change with each sentence (rk.beatSwap / --rk-sentence)"
                 )
             if scene.narration and len(scene.narration) > 240 and not _uses_beat_sync(scene):
                 suggestions.append(
-                    f"scene {scene.id}: long narration without beat-reactive visuals will look "
-                    "static; use rk.beat.index/--rk-cue to change the layout per sentence"
+                    f"scene {scene.id}: long narration without sentence-reactive visuals will look "
+                    "static; use rk.beatSwap('#panels', {from:'random'}) or --rk-sentence to change "
+                    "the layout with every sentence"
                 )
-        if not p.transition:
-            suggestions.append("add a transition (dip/fade/slide/zoom/wipe, or type 'custom' with your own HTML/CSS/JS for a fully from-scratch look)")
-        if not p.sfx:
-            suggestions.append("add AI sfx events for impacts/transitions; there is no count limit and they are generated locally")
+            if scene.narration and str(scene.html or "").count("<div") >= 2 and not _uses_beat_sync(scene):
+                suggestions.append(
+                    f"scene {scene.id}: several sibling blocks read perfectly as one-visual-per-"
+                    "sentence panels; add data-rk-swap to their container (zero JS)"
+                )
+        if not p.transition and not any(s.transition for s in p.scenes):
+            suggestions.append(
+                "add transitions: type 'auto' gives every boundary a different cinematic "
+                "transition, or pick from the 40 built-ins per scene"
+            )
+        elif p.transition and p.transition.type == "custom":
+            suggestions.append(
+                "custom transition is project-level; per-scene variety needs the 40 "
+                "built-ins or type 'auto' on each scene.transition"
+            )
+        if not p.sfx and not (p.sound and p.sound.auto):
+            suggestions.append(
+                "add AI sfx events, or sound: {auto: true} for the engine's own whoosh/"
+                "impact/riser sound design around the narration"
+            )
         if not p.captions.css or p.captions.css == Captions().css:
             suggestions.append("customize caption CSS for your visual identity")
         return json.dumps({"ok": not errors, "errors": errors, "suggestions": suggestions}, ensure_ascii=False)
 
     @server.tool()
     def renderkit_creative_catalog() -> str:
-        """The full v6 creative surface with copy-paste snippets: beat sync, audio reactivity, RKFX (easing/keyframes/springs/noise), 3D math, bone rigs, transitions, SFX, captions, graphics. Call this before designing a video."""
+        """The full v7 creative surface with copy-paste snippets: sentence sync (rk.sentence, rk.beatSwap), beat sync, audio reactivity, RKFX (easing/keyframes/springs/noise), 3D math, bone rigs, the 40-transition library with auto variety, auto sound design, SFX, captions, graphics. Call this before designing a video."""
         from .creative import creative_catalog
 
         return json.dumps(creative_catalog(), ensure_ascii=False)
 
     @server.tool()
-    def renderkit_storytelling_guide(topic: str = "", audience: str = "", duration_seconds: int = 0) -> str:
-        """The RenderKit storytelling playbook: hook/beat structure, scene-length targets, narration style, visual-beat sync patterns, sound design and CTA - tuned to the topic and duration. Use it before writing the script so the story never comes out flat."""
+    def renderkit_storytelling_guide(
+        topic: str = "",
+        audience: str = "",
+        duration_seconds: int = 0,
+        archetype: str = "",
+    ) -> str:
+        """The RenderKit v7 storytelling playbook: one of 7 story archetypes (scroll-stopper, listicle, myth-bust, transformation, tutorial, data-story, mini-doc) with beats, narration recipes, visual/sound direction per beat, scene-length targets and CTA - tuned to topic, audience and duration. Rotate archetypes across a batch so 100 videos under one branding never repeat a structure."""
         from .creative import storytelling_guide
 
-        return json.dumps(storytelling_guide(topic=topic, audience=audience, duration_seconds=duration_seconds), ensure_ascii=False)
+        return json.dumps(
+            storytelling_guide(
+                topic=topic,
+                audience=audience,
+                duration_seconds=duration_seconds,
+                archetype=archetype,
+            ),
+            ensure_ascii=False,
+        )
 
     @server.tool()
     def renderkit_project_schema() -> str:

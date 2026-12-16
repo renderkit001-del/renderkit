@@ -14,16 +14,29 @@ type Unit = {
 
 const FPS_VALUES = [24, 30, 60, 120];
 
-/** The members of the rk namespace the v6 scene runtime defines (clock + RKFX). */
+/** The members of the rk namespace the v7 scene runtime defines (clock + RKFX). */
 const RK_API = [
   "t", "frame", "fps", "duration", "scene", "data", "project", "images",
-  // beat sync + audio reactivity
-  "beat", "audio",
+  // beat sync + sentence sync + audio reactivity
+  "beat", "sentence", "beatSwap", "audio",
   // RKFX math + easing
   "clamp", "lerp", "smoothstep", "map", "easing", "ease", "track", "spring",
   "noise", "noise2", "fbm", "hash", "rng", "hsl", "lerpColor",
   // 3D + bones
   "v3", "mat4", "rig2d", "rig3d", "pose",
+];
+
+/** Mirrors renderkit.transitions.TRANSITION_TYPES + auto/custom (schema enum). */
+export const TRANSITION_TYPES = [
+  "dip", "fade", "slide", "zoom", "wipe",
+  "push", "whip", "lift", "roll", "swing", "shake", "tilt", "flip",
+  "spin", "dolly", "drop", "rise",
+  "wipe-soft", "jam", "doors", "blinds", "venetian", "iris", "diamond",
+  "luma", "ripple", "slice",
+  "flash", "strobe", "burn", "leak", "glitch", "rgb", "pixel", "grain",
+  "morph",
+  "cube", "door", "page", "card",
+  "auto", "custom",
 ];
 
 /** Mirrors renderkit.spec.KOKORO_VOICES; test/lint.test.ts fails if it drifts. */
@@ -176,25 +189,50 @@ export function lintHeuristics(project: any): LintResult {
     }
     for (const name of unknown) {
       suggestions.push(
-        `project.scenes.${i}: rk.${name} does not exist (v6 adds rk.beat/audio and the ` +
-          `RKFX members ${RK_API.slice(8).join(", ")}); animate from rk.t or the rAF timestamp`,
+        `project.scenes.${i}: rk.${name} does not exist (v7 adds rk.sentence, rk.beatSwap ` +
+          `and the RKFX members); animate from rk.t or the rAF timestamp`,
       );
     }
 
-    // v6 storytelling: the visual layer must follow the script, not lag behind it.
+    // v7 storytelling: the visual layer must follow the script, not lag behind it.
     const narration = String(scene?.narration || "");
-    const usesBeat = /rk\.beat|__rkBeatHook|--rk-cue|--rk-beat|--rk-word|--rk-a-/.test(String(scene?.js || "") + String(scene?.css || ""));
+    const usesBeat = /rk\.beat|rk\.sentence|rk\.beatSwap|__rkBeatHook|__rkSentenceHook|data-rk-swap|--rk-cue|--rk-beat|--rk-word|--rk-sentence|--rk-a-/.test(
+      String(scene?.js || "") + String(scene?.css || "") + String(scene?.html || ""),
+    );
     if (narration && narration.length > 240 && !usesBeat) {
       suggestions.push(
-        `project.scenes.${i}: long narration without beat-synced visuals (rk.beat / --rk-beat) ` +
-          `will look static while the script moves on; change the layout per sentence`,
+        `project.scenes.${i}: long narration without sentence-synced visuals ` +
+          `(rk.beatSwap / rk.sentence / --rk-sentence) will look static while the ` +
+          `script moves on; change the layout with every sentence`,
       );
     }
     const sentences = narration.split(/[.!?]+/).filter((s: string) => s.trim().length > 0);
     if (sentences.length === 1 && narration.length > 120 && !usesBeat) {
       suggestions.push(
         `project.scenes.${i}: one giant sentence is hard to visualize; split it into 2-3 ` +
-          `short beats so visuals can change with each cue`,
+          `short sentences so visuals can change with each one`,
+      );
+    }
+    const divCount = (String(scene?.html || "").match(/<div/g) || []).length;
+    if (narration && divCount >= 2 && !usesBeat) {
+      suggestions.push(
+        `project.scenes.${i}: several sibling blocks work perfectly as one-visual-per-` +
+          `sentence panels; add data-rk-swap to their container (zero JS)`,
+      );
+    }
+
+    // v7 per-scene transitions: built-ins or auto only (custom is project-level).
+    const sceneTr = scene?.transition;
+    if (sceneTr && !TRANSITION_TYPES.includes(String(sceneTr.type))) {
+      errors.push(
+        `project.scenes.${i}.transition.type: unknown type '${sceneTr.type}' ` +
+          `(pick from the 40 built-ins or 'auto')`,
+      );
+    }
+    if (sceneTr && String(sceneTr.type) === "custom") {
+      errors.push(
+        `project.scenes.${i}.transition: 'custom' is project-level only (one ` +
+          `__rkTransitionCustom hook per stage); use a built-in or 'auto' here`,
       );
     }
   });
@@ -208,11 +246,26 @@ export function lintHeuristics(project: any): LintResult {
     errors.push(`project.assets: duplicate name '${dupe}'`);
   }
 
-  if (!p.transition) {
-    suggestions.push("add a transition (dip/fade/slide/zoom/wipe, or type 'custom' with your own HTML/CSS/JS for a fully from-scratch look)");
+  const projectTr = p.transition;
+  if (projectTr && !TRANSITION_TYPES.includes(String(projectTr.type))) {
+    errors.push(
+      `project.transition.type: unknown type '${projectTr.type}' ` +
+        `(pick from the 40 built-ins, 'auto' or 'custom')`,
+    );
+  }
+  const hasSceneTr = (Array.isArray(p.scenes) ? p.scenes : []).some((s: any) => s?.transition);
+  if (!projectTr && !hasSceneTr) {
+    suggestions.push(
+      "add transitions: type 'auto' gives every boundary a different cinematic " +
+        "transition; or set per-scene built-ins (whip, glitch, doors, cube, ...)",
+    );
   }
   if (!p.sfx || !p.sfx.length) {
-    suggestions.push("add AI sfx events for impacts and transitions; there is no event-count limit");
+    if (p.sound?.auto) {
+      suggestions.push("auto sound design is on: whooshes at scene boundaries, an opening impact and a closing riser");
+    } else {
+      suggestions.push("add AI sfx events or sound: {auto: true} for the engine's own sound design; there is no event-count limit");
+    }
   }
   return { errors, suggestions };
 }

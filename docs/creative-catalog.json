@@ -1,10 +1,16 @@
 {
-  "version": "6",
+  "version": "7",
   "principle": "Every frame is the agent's own HTML/CSS/JS rendered by a deterministic virtual clock at exact 60fps. No templates, no presets, no AI image generation. All motion must be a function of rk.t / rk.frame.",
+  "sentence_sync": {
+    "what": "v7: captions cues never cross a sentence boundary, and the runtime exposes sentences as first-class events. rk.sentence knows which sentence is being spoken (index, text, progress, hue); --rk-sentence/--rk-sp/--rk-shue CSS vars follow it, and __rkSentenceHook fires the moment the script changes topic. The visual for sentence i stays until sentence i+1 starts speaking - the picture can never lag behind the script.",
+    "js": "rk.sentence // {index, count, text, progress, first, last, hue, start, end, wordCount}; window.__rkSentenceHook = (i, s) => {...} fires once per new sentence",
+    "css_vars": "--rk-sentence (index), --rk-sentences (count), --rk-sp (0..1 through the sentence), --rk-shue (deterministic hue per sentence). Example: .panel{background:hsl(var(--rk-shue) 70% 18%)} - the palette recolours itself per sentence",
+    "beat_swap": "rk.beatSwap('#panels', {from:'bottom', to:'top', dur:.55}) - the container's children become one visual PER SENTENCE with deterministic enter/exit motion; silent scenes cycle evenly. Pure HTML: <div data-rk-swap='zoom'>...</div> (or JSON options) auto-registers on the first frame. Zero timing code, full sentence-locked visuals."
+  },
   "beat_sync": {
-    "what": "The engine knows exactly which caption cue (sentence) and word is being spoken at every frame. Visuals can change with every sentence, so the picture always matches the script.",
-    "js": "if (rk.beat.index !== lastBeat) { lastBeat = rk.beat.index; panel.dataset.beat = rk.beat.index; } // rk.beat: index, count, text, word, wordIndex, progress, wordProgress; hook: window.__rkBeatHook = (i, beat) => {...} fires once per new cue",
-    "css_vars": "--rk-cue (cue index, -1 between), --rk-beat (0..1 progress through the current sentence), --rk-word (active word index), --rk-wordp (0..1 through the word). Example: .panel{opacity:calc(.25 + .75 * var(--rk-beat))}"
+    "what": "The engine knows exactly which caption cue (partial sentence) and word is being spoken at every frame. Cues are grouped inside sentences (v7), so --rk-cue boundaries and sentence boundaries always agree.",
+    "js": "if (rk.beat.index !== lastBeat) { lastBeat = rk.beat.index; panel.dataset.beat = rk.beat.index; } // rk.beat: index, count, text, word, wordIndex, progress, wordProgress; hooks: window.__rkBeatHook = (i, beat) => {...} per cue, window.__rkSentenceHook = (i, s) => {...} per sentence",
+    "css_vars": "--rk-cue (cue index, -1 between), --rk-beat (0..1 progress through the current cue), --rk-word (active word index), --rk-wordp (0..1 through the word). Example: .panel{opacity:calc(.25 + .75 * var(--rk-beat))}"
   },
   "audio_reactive": {
     "what": "The mixed narration+SFX track is analysed in prepare into a 24-band envelope; scenes read it as rk.audio.level(t) / rk.audio.bands(t) (scene-local seconds) or the --rk-a-* CSS variables. Pure visuals: bass pulses, mid swirls, high frequencies sparkle.",
@@ -39,12 +45,15 @@
     "performance.now() and Date.now() are virtualized - safe"
   ],
   "transitions": {
-    "primitives": "dip, fade, slide, zoom, wipe with custom duration and colour",
-    "custom": "type 'custom' with html/css/js: the engine publishes --rk-pin/--rk-pout progress and calls window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl) every frame. Author any look from scratch (shutters, wipes, glitch shatters, irises)."
+    "v7_builtins": "40 cinematic built-ins, all with duration/dir/ease/color and a per-type default: motion (slide, push, whip, lift, roll, swing, shake, tilt, flip, spin, zoom, dolly, drop, rise), wipes/masks (wipe, wipe-soft, jam, doors, blinds, venetian, iris, diamond, luma, ripple, slice), light/fx (flash, strobe, burn, leak, glitch, rgb, pixel, grain, morph) and 3D (cube, door, page, card) - plus dip/fade from v5.",
+    "per_scene": "scene.transition overrides project.transition for that scene's entrance (and the previous scene's exit): a video can whoosh into the demo, glitch into the proof, page-turn into the CTA.",
+    "auto_variety": "type 'auto' picks a different cinematic transition for every boundary, deterministically seeded from the project id (pool: [...] narrows the draw). Zero effort, endless variety, same video always renders the same.",
+    "custom": "type 'custom' with html/css/js stays fully agent-authored: --rk-pin/--rk-pout progress and window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl) every frame. Custom is project-level only; scene.transition accepts built-ins or 'auto'."
   },
   "sound": {
     "voice": "Kokoro TTS, 54 voices, local, no API key",
     "sfx": "Unlimited AI SFX events (Stable Audio 3 Small, local model): sfx: [{name, prompt, start, duration, volume}] - stack and overlap freely; cached by prompt/duration/steps/seed",
+    "auto_sound_design": "sound: {auto: true, volume: 0.6} - the engine adds a whoosh into every scene boundary, an opening impact and a closing riser, drawn deterministically from curated variant libraries. Manual sfx events always win within 0.25s.",
     "music": "music: {source: url-or-path, volume, fade_in, fade_out}",
     "whisper": "faster-whisper word timestamps drive captions and beat sync"
   },
@@ -63,8 +72,10 @@
     ]
   },
   "tips": [
-    "Change the visual on every beat: one panel/idea per sentence, animated via --rk-beat",
-    "Pair each scene with 1-3 SFX hits at its beat boundaries; whoosh on transitions",
+    "One visual per sentence: rk.beatSwap('#panels', {from:'random'}) does it with zero timing code",
+    "Recolour per sentence with --rk-shue: hsl(var(--rk-shue) 70% 18%)",
+    "Pair every scene boundary with a whoosh (sound: {auto: true} does it for you)",
+    "Let transitions vary: type 'auto' or per-scene overrides keep 100 videos under one branding fresh",
     "Bass-reactive glows make narration feel alive even on static layouts",
     "For 3D without WebGL, use rk.rig3d + rk.mat4.project and draw with absolutely positioned divs"
   ]

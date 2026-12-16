@@ -25,6 +25,25 @@ from .timeline import SceneTiming
 _WHISPER = None
 _WHISPER_NAME = ""
 
+_SENTENCE_END = re.compile(r"[.!?]+[\"')\]]*$")
+_ABBREV = {
+    "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "no",
+    "e.g", "i.e", "etc", "vs", "inc", "ltd", "co", "approx", "vs.",
+}
+
+
+def _word_closes_sentence(word_text: str) -> bool:
+    """True when a narration word ends its sentence (. ! ? with optional
+    closing quotes/brackets/ellipses). The NEXT word then starts a new one.
+    Common abbreviation periods (e.g., etc., Mr.) do not close a sentence."""
+    stripped = word_text.strip().lower()
+    if _SENTENCE_END.search(stripped):
+        stem = stripped.rstrip(".!?\"')]").rstrip(".!?")
+        if stem in _ABBREV:
+            return False
+        return True
+    return False
+
 
 def _get_whisper(model_name: str):
     global _WHISPER, _WHISPER_NAME
@@ -175,45 +194,68 @@ def build_cues(
     min_duration: float = 0.7,
     gap: float = 0.04,
 ) -> list[dict[str, Any]]:
+    """Group narration words into caption cues.
+
+    v7: cues never cross a sentence boundary. Words are first split into
+    sentences (a word ending with . ! or ? closes its sentence), then each
+    sentence is grouped into cues under the max_words/max_chars/pause rules.
+    Every cue carries ``sentence`` (its 0-based sentence index) so the beat
+    layer can expose per-sentence visual events (rk.sentence) and the
+    picture can change exactly when the script changes topic.
+    """
     if not words:
         return []
-    groups: list[list[dict[str, Any]]] = []
-    cur: list[dict[str, Any]] = []
-    chars = 0
+
+    # ---- split into sentences: a cue must never span two of them --------
+    sentence_groups: list[list[dict[str, Any]]] = []
+    cur_sentence: list[dict[str, Any]] = []
     for w in words:
-        text = w["word"]
-        clean_len = len(text.strip())
-        pause = (w["start"] - cur[-1]["end"]) if cur else 0.0
-        if cur and (
-            len(cur) >= max_words
-            or chars + clean_len + 1 > max_chars
-            or pause > 0.7
-        ):
-            groups.append(cur)
-            cur, chars = [], 0
-        cur.append(w)
-        chars += clean_len + 1
-    if cur:
-        groups.append(cur)
+        cur_sentence.append(w)
+        if _word_closes_sentence(str(w.get("word", ""))):
+            sentence_groups.append(cur_sentence)
+            cur_sentence = []
+    if cur_sentence:
+        sentence_groups.append(cur_sentence)
 
     cues: list[dict[str, Any]] = []
-    for g in groups:
-        start = float(g[0]["start"])
-        end = float(g[-1]["end"])
-        text = re.sub(r"\s+", " ", "".join(x["word"] for x in g)).strip()
-        if not text:
-            continue
-        cues.append(
-            {
-                "start": round(start, 3),
-                "end": round(end, 3),
-                "text": text,
-                "words": [
-                    {"start": round(float(x["start"]), 3), "end": round(float(x["end"]), 3), "word": x["word"]}
-                    for x in g
-                ],
-            }
-        )
+    for s_index, s_words in enumerate(sentence_groups):
+        groups: list[list[dict[str, Any]]] = []
+        cur: list[dict[str, Any]] = []
+        chars = 0
+        for w in s_words:
+            text = w["word"]
+            clean_len = len(text.strip())
+            pause = (w["start"] - cur[-1]["end"]) if cur else 0.0
+            if cur and (
+                len(cur) >= max_words
+                or chars + clean_len + 1 > max_chars
+                or pause > 0.7
+            ):
+                groups.append(cur)
+                cur, chars = [], 0
+            cur.append(w)
+            chars += clean_len + 1
+        if cur:
+            groups.append(cur)
+
+        for g in groups:
+            start = float(g[0]["start"])
+            end = float(g[-1]["end"])
+            text = re.sub(r"\s+", " ", "".join(x["word"] for x in g)).strip()
+            if not text:
+                continue
+            cues.append(
+                {
+                    "start": round(start, 3),
+                    "end": round(end, 3),
+                    "text": text,
+                    "sentence": s_index,
+                    "words": [
+                        {"start": round(float(x["start"]), 3), "end": round(float(x["end"]), 3), "word": x["word"]}
+                        for x in g
+                    ],
+                }
+            )
 
     # enforce minimum duration and a small gap, without overlapping the next cue
     for i, cue in enumerate(cues):
@@ -222,7 +264,11 @@ def build_cues(
             limit = cues[i + 1]["start"] - gap
             if cue["end"] > limit:
                 cue["end"] = max(cue["start"] + 0.2, limit)
-    return [c for c in cues if c["end"] > c["start"]]
+    out = [c for c in cues if c["end"] > c["start"]]
+    total = len(sentence_groups)
+    for c in out:
+        c["sentences"] = total
+    return out
 
 
 def linear_fallback_cues(

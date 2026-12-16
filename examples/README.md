@@ -12,6 +12,7 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, custom
 | `sfx-demo.json` | Sound Design, in Code | 1920x1080 60fps | 3 | af_bella | AI-generated whooshes/impacts/risers mixed under narration |
 | `creative-freedom.json` | Creative Freedom, From Scratch | 1920x1080 60fps | 4 | af_nova | v5 showcase: custom code-authored shutter transition, 8 stacked AI SFX, uncapped sound design |
 | `creative-layers-v6.json` | Every Creative Layer, One Video | 1920x1080 60fps | 5 | af_heart | v6 showcase: beat-synced layouts (`rk.beat`/`--rk-cue`), audio-reactive glow (`rk.audio`), RKFX springs/tracks, 2D bone-rig character, 3D projected cube, custom shutter transition |
+| `creative-depth-v7.json` | Creative Depth: Every Layer Unlocked | 1920x1080 60fps | 6 | af_heart | v7 showcase: sentence-locked `data-rk-swap`/`rk.beatSwap` panels, `--rk-shue` per-sentence recolouring, 40-transition library with per-scene overrides (`flash`/`whip`/`glitch`/`doors`/`cube`) + `auto`, the auto sound design (`sound.auto`), audio-reactive bars |
 
 ## Render one locally
 

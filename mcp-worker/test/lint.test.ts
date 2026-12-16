@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { KOKORO_VOICES, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
+import { KOKORO_VOICES, TRANSITION_TYPES, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
 
 const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
 const schema = bundle.project;
@@ -178,8 +178,60 @@ test("a beat-hook-only scene is not flagged as static", () => {
   const long = "This is a long static narration without any beat usage and it keeps going well past the threshold so the heuristic fires for sure, yes.";
   const lazy = { id: "b1", title: "b", scenes: [{ id: "a", narration: long, js: "el.textContent = 'x';" }] };
   const hooked = { id: "b2", title: "b", scenes: [{ id: "a", narration: long, js: "window.__rkBeatHook = (ci, b) => {};" }] };
-  const lazyNag = lintHeuristics(lazy as any).suggestions.some((s) => s.includes("beat"));
-  const hookedNag = lintHeuristics(hooked as any).suggestions.some((s) => s.includes("beat"));
-  assert.ok(lazyNag, "a flat scene must be nudged toward beat sync");
+  const lazyNag = lintHeuristics(lazy as any).suggestions.some((s) => s.includes("beat") || s.includes("sentence"));
+  const hookedNag = lintHeuristics(hooked as any).suggestions.some((s) => s.includes("static") || s.includes("hard to visualize"));
+  assert.ok(lazyNag, "a flat scene must be nudged toward sentence/beat sync");
   assert.ok(!hookedNag, "a __rkBeatHook scene must not be nagged");
+});
+
+test("v7: a beatSwap scene is not flagged as static", () => {
+  const long = "This is a long static narration without any beat usage and it keeps going well past the threshold so the heuristic fires for sure, yes.";
+  const swapped = {
+    id: "s1", title: "s",
+    scenes: [{ id: "a", narration: long, html: '<div data-rk-swap="random"><div>1</div><div>2</div></div>' }],
+  };
+  const nag = lintHeuristics(swapped as any).suggestions.some((s) => s.includes("static"));
+  assert.ok(!nag, "data-rk-swap panels change per sentence; no static nag");
+});
+
+test("v7: scene-level custom transitions are rejected, built-ins pass", () => {
+  const bad = {
+    id: "tr1", title: "tr",
+    scenes: [{ id: "a", narration: "hello", transition: { type: "custom", html: "<div></div>" } }],
+  };
+  const { errors } = lintHeuristics(bad as any);
+  assert.ok(errors.some((e) => e.includes("project-level only")), JSON.stringify(errors));
+
+  const good = {
+    id: "tr2", title: "tr",
+    scenes: [{ id: "a", narration: "hello", transition: { type: "whip", dir: "auto" } }],
+  };
+  assert.deepEqual(lintHeuristics(good as any).errors, []);
+
+  const bogus = {
+    id: "tr3", title: "tr",
+    scenes: [{ id: "a", narration: "hello", transition: { type: "teleport" } }],
+  };
+  assert.ok(
+    lintHeuristics(bogus as any).errors.some((e) => e.includes("unknown type 'teleport'")),
+    "unknown scene transition type must fail fast",
+  );
+});
+
+test("v7: every built-in transition type validates against the schema", () => {
+  for (const type of TRANSITION_TYPES) {
+    if (type === "custom") continue;
+    const errors = lintSchema(schema, base({ transition: { type, duration: 0.5, dir: "auto" } }));
+    assert.deepEqual(errors, [], type);
+  }
+});
+
+test("v7: auto sound design replaces the no-sfx nag with an info line", () => {
+  const quiet = { id: "q1", title: "q", scenes: [{ id: "a", narration: "hello" }] };
+  assert.ok(
+    lintHeuristics(quiet as any).suggestions.some((s) => s.includes("sound: {auto: true}")),
+    "silent projects are pointed at the auto sound design",
+  );
+  const autoSound = { ...quiet, sound: { auto: true } };
+  assert.deepEqual(lintHeuristics(autoSound as any).errors, []);
 });

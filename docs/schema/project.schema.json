@@ -400,6 +400,18 @@
             "additionalProperties": true,
             "title": "Data",
             "type": "object"
+          },
+          "transition": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Transition"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "v7: per-scene transition (entrance of this scene, exit of the previous one). Built-ins or 'auto' only - custom is project-level. Overrides project.transition."
           }
         },
         "required": [
@@ -479,18 +491,110 @@
         "title": "SfxEvent",
         "type": "object"
       },
+      "Sound": {
+        "additionalProperties": false,
+        "description": "The v7 auto sound-design layer.\n\n``auto: true`` makes the engine add an AI sound design around the\nnarration without the agent placing a single event: a whoosh into every\nscene boundary, an impact under the first frame and a riser under the\nclosing seconds. Prompts are drawn deterministically from a curated\nvariant library (seeded by the project id), so the same project always\nsounds the same, a 100-video batch varies boundary by boundary, and the\nper-variant WAVs are cached so a batch pays for each variant once.\n\nManually placed ``sfx`` events win: an auto event is skipped when the\nagent already put an effect within 0.25s of the same moment.",
+        "properties": {
+          "auto": {
+            "default": false,
+            "description": "Generate whooshes/impacts/risers around the narration",
+            "title": "Auto",
+            "type": "boolean"
+          },
+          "whoosh": {
+            "default": true,
+            "description": "auto: a whoosh into every scene boundary",
+            "title": "Whoosh",
+            "type": "boolean"
+          },
+          "impact": {
+            "default": true,
+            "description": "auto: a soft impact under the opening frame",
+            "title": "Impact",
+            "type": "boolean"
+          },
+          "riser": {
+            "default": true,
+            "description": "auto: a riser under the closing seconds",
+            "title": "Riser",
+            "type": "boolean"
+          },
+          "volume": {
+            "default": 0.6,
+            "description": "Base volume for auto events",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Deterministic seed override",
+            "title": "Seed"
+          }
+        },
+        "title": "Sound",
+        "type": "object"
+      },
       "Transition": {
         "additionalProperties": false,
-        "description": "A scene transition.\n\n``dip``/``fade``/``slide``/``zoom``/``wipe`` are generic motion\nprimitives: the colour and duration are yours, and every scene's own\nHTML/CSS/JS remains the design.\n\n``custom`` removes the last preset: the transition itself is authored\nfrom scratch. ``html`` is injected into the full-screen transition\noverlay, ``css`` styles it, and ``js`` may define\n``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the\nengine calls every frame with the entrance/exit progress. Even without\nJS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom\nproperties the engine updates every frame, so a transition can be built\nwith CSS alone. No preset look is imposed.",
+        "description": "A scene transition. v7 ships 40 cinematic built-ins plus ``custom``.\n\n``type`` picks the built-in (see docs/TRANSITIONS.md for the full list\nwith parameters): motion cuts (``slide`` ``push`` ``whip`` ``lift``\n``roll`` ``swing`` ``shake`` ``tilt`` ``flip`` ``spin`` ``zoom`` ``dolly``\n``drop`` ``rise``), wipes and masks (``wipe`` ``wipe-soft`` ``jam``\n``doors`` ``blinds`` ``venetian`` ``iris`` ``diamond`` ``luma`` ``ripple``\n``slice``), light and fx (``flash`` ``strobe`` ``burn`` ``leak``\n``glitch`` ``rgb`` ``pixel`` ``grain`` ``morph``) and 3D turns\n(``cube`` ``door`` ``page`` ``card``) - plus the v5 primitives ``dip`` and\n``fade``.\n\n``auto`` is the zero-effort variety mode: the engine deterministically\npicks a different cinematic transition for every scene boundary, seeded\nfrom the project id. ``pool`` narrows the draw to the listed types.\n\n``custom`` removes the last preset: the transition itself is authored\nfrom scratch. ``html`` is injected into the full-screen transition\noverlay, ``css`` styles it, and ``js`` may define\n``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the\nengine calls every frame with the entrance/exit progress. Even without\nJS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom\nproperties the engine updates every frame, so a transition can be built\nwith CSS alone. No preset look is imposed. ``custom`` is project-level\nonly: per-scene transitions must use the built-ins or ``auto`` (a stage\npage can host only one ``__rkTransitionCustom`` hook).\n\n``dir`` is the direction the motion moves toward on exit (left/right/\nup/down; in/out for axis-free types; ``auto`` = deterministic pick).\n``ease``/``easeOut`` name RKFX easing curves for the entrance/exit.\n``soft`` feathers wipe edges (0-1), ``amount`` scales light/glitch/shake\nintensity (0-1), ``color2`` is the secondary colour for two-tone\ntransitions and ``leak``/``burn`` tints.",
         "properties": {
           "type": {
             "default": "dip",
+            "description": "dip/fade/slide/zoom/wipe or any of the 40 v7 cinematic built-ins, 'auto' for deterministic per-boundary variety, or 'custom' (project-level only)",
             "enum": [
               "dip",
               "fade",
               "slide",
               "zoom",
               "wipe",
+              "push",
+              "whip",
+              "lift",
+              "roll",
+              "swing",
+              "shake",
+              "tilt",
+              "flip",
+              "spin",
+              "dolly",
+              "drop",
+              "rise",
+              "wipe-soft",
+              "jam",
+              "doors",
+              "blinds",
+              "venetian",
+              "iris",
+              "diamond",
+              "luma",
+              "ripple",
+              "slice",
+              "flash",
+              "strobe",
+              "burn",
+              "leak",
+              "glitch",
+              "rgb",
+              "pixel",
+              "grain",
+              "morph",
+              "cube",
+              "door",
+              "page",
+              "card",
+              "auto",
               "custom"
             ],
             "title": "Type",
@@ -505,9 +609,72 @@
           },
           "color": {
             "default": "#000000",
-            "description": "CSS colour for the dip",
+            "description": "Primary colour (dip base, wipe bar, door panels)",
             "title": "Color",
             "type": "string"
+          },
+          "color2": {
+            "default": "",
+            "description": "Secondary/tint colour for leak, burn and two-tone looks",
+            "title": "Color2",
+            "type": "string"
+          },
+          "dir": {
+            "default": "auto",
+            "description": "Motion direction on exit: left/right/up/down, in/out, or auto (deterministic)",
+            "title": "Dir",
+            "type": "string"
+          },
+          "ease": {
+            "default": "",
+            "description": "RKFX ease name for the entrance (default per type)",
+            "title": "Ease",
+            "type": "string"
+          },
+          "easeOut": {
+            "default": "",
+            "description": "RKFX ease name for the exit (default per type)",
+            "title": "Easeout",
+            "type": "string"
+          },
+          "soft": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Edge feather 0-1 (wipe-soft, luma)",
+            "title": "Soft"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Intensity 0-1 (glitch, shake, flash, burn)",
+            "title": "Amount"
+          },
+          "pool": {
+            "description": "type=auto: restrict the automatic draw to these built-ins",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Pool",
+            "type": "array"
           },
           "html": {
             "default": "",
@@ -654,6 +821,18 @@
           }
         ],
         "default": null
+      },
+      "sound": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Sound"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "v7 auto sound design: whooshes at scene boundaries, opening impact and closing riser, generated like any other AI SFX"
       },
       "sfx": {
         "items": {

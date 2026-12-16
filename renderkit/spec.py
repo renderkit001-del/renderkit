@@ -13,6 +13,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .transitions import ALL_TYPES, TRANSITION_TYPES
+
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 VOICE_RE = re.compile(r"^[a-z]{2}_[a-z0-9_]{2,32}$")
@@ -247,11 +249,21 @@ class Music(StrictModel):
 
 
 class Transition(StrictModel):
-    """A scene transition.
+    """A scene transition. v7 ships 40 cinematic built-ins plus ``custom``.
 
-    ``dip``/``fade``/``slide``/``zoom``/``wipe`` are generic motion
-    primitives: the colour and duration are yours, and every scene's own
-    HTML/CSS/JS remains the design.
+    ``type`` picks the built-in (see docs/TRANSITIONS.md for the full list
+    with parameters): motion cuts (``slide`` ``push`` ``whip`` ``lift``
+    ``roll`` ``swing`` ``shake`` ``tilt`` ``flip`` ``spin`` ``zoom`` ``dolly``
+    ``drop`` ``rise``), wipes and masks (``wipe`` ``wipe-soft`` ``jam``
+    ``doors`` ``blinds`` ``venetian`` ``iris`` ``diamond`` ``luma`` ``ripple``
+    ``slice``), light and fx (``flash`` ``strobe`` ``burn`` ``leak``
+    ``glitch`` ``rgb`` ``pixel`` ``grain`` ``morph``) and 3D turns
+    (``cube`` ``door`` ``page`` ``card``) - plus the v5 primitives ``dip`` and
+    ``fade``.
+
+    ``auto`` is the zero-effort variety mode: the engine deterministically
+    picks a different cinematic transition for every scene boundary, seeded
+    from the project id. ``pool`` narrows the draw to the listed types.
 
     ``custom`` removes the last preset: the transition itself is authored
     from scratch. ``html`` is injected into the full-screen transition
@@ -260,12 +272,40 @@ class Transition(StrictModel):
     engine calls every frame with the entrance/exit progress. Even without
     JS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom
     properties the engine updates every frame, so a transition can be built
-    with CSS alone. No preset look is imposed.
+    with CSS alone. No preset look is imposed. ``custom`` is project-level
+    only: per-scene transitions must use the built-ins or ``auto`` (a stage
+    page can host only one ``__rkTransitionCustom`` hook).
+
+    ``dir`` is the direction the motion moves toward on exit (left/right/
+    up/down; in/out for axis-free types; ``auto`` = deterministic pick).
+    ``ease``/``easeOut`` name RKFX easing curves for the entrance/exit.
+    ``soft`` feathers wipe edges (0-1), ``amount`` scales light/glitch/shake
+    intensity (0-1), ``color2`` is the secondary colour for two-tone
+    transitions and ``leak``/``burn`` tints.
     """
 
-    type: Literal["dip", "fade", "slide", "zoom", "wipe", "custom"] = "dip"
+    type: str = Field(
+        default="dip",
+        description="dip/fade/slide/zoom/wipe or any of the 40 v7 cinematic "
+                    "built-ins, 'auto' for deterministic per-boundary variety, "
+                    "or 'custom' (project-level only)",
+        json_schema_extra={"enum": list(ALL_TYPES)},
+    )
     duration: float = Field(default=0.6, ge=0.1, le=2.0)
-    color: str = Field(default="#000000", description="CSS colour for the dip")
+    color: str = Field(default="#000000", description="Primary colour (dip base, wipe bar, door panels)")
+    color2: str = Field(default="", description="Secondary/tint colour for leak, burn and two-tone looks")
+    dir: str = Field(
+        default="auto",
+        description="Motion direction on exit: left/right/up/down, in/out, or auto (deterministic)",
+    )
+    ease: str = Field(default="", description="RKFX ease name for the entrance (default per type)")
+    easeOut: str = Field(default="", description="RKFX ease name for the exit (default per type)")
+    soft: float | None = Field(default=None, ge=0.0, le=1.0, description="Edge feather 0-1 (wipe-soft, luma)")
+    amount: float | None = Field(default=None, ge=0.0, le=1.0, description="Intensity 0-1 (glitch, shake, flash, burn)")
+    pool: list[str] = Field(
+        default_factory=list, max_length=40,
+        description="type=auto: restrict the automatic draw to these built-ins",
+    )
     html: str = Field(default="", description="custom type: overlay HTML authored from scratch")
     css: str = Field(default="", description="custom type: overlay CSS (can use --rk-pin/--rk-pout)")
     js: str = Field(
@@ -273,11 +313,58 @@ class Transition(StrictModel):
         description="custom type: optional JS defining window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)",
     )
 
+    @field_validator("type")
+    @classmethod
+    def _known_type(cls, v: str) -> str:
+        if v not in ALL_TYPES:
+            raise ValueError(
+                f"unknown transition type '{v}'. Built-ins: {', '.join(ALL_TYPES)}"
+            )
+        return v
+
+    @field_validator("dir")
+    @classmethod
+    def _known_dir(cls, v: str) -> str:
+        if v not in ("auto", "left", "right", "up", "down", "in", "out"):
+            raise ValueError("dir must be auto, left, right, up, down, in or out")
+        return v
+
+    @field_validator("pool")
+    @classmethod
+    def _pool_types(cls, v: list[str]) -> list[str]:
+        bad = [t for t in v if t not in TRANSITION_TYPES]
+        if bad:
+            raise ValueError(f"transition pool must list built-ins (no auto/custom): {bad}")
+        return v
+
     @model_validator(mode="after")
     def _custom_needs_code(self) -> "Transition":
         if self.type == "custom" and not (self.html or self.css or self.js):
             raise ValueError("transition type 'custom' needs html, css or js authored from scratch")
         return self
+
+
+class Sound(StrictModel):
+    """The v7 auto sound-design layer.
+
+    ``auto: true`` makes the engine add an AI sound design around the
+    narration without the agent placing a single event: a whoosh into every
+    scene boundary, an impact under the first frame and a riser under the
+    closing seconds. Prompts are drawn deterministically from a curated
+    variant library (seeded by the project id), so the same project always
+    sounds the same, a 100-video batch varies boundary by boundary, and the
+    per-variant WAVs are cached so a batch pays for each variant once.
+
+    Manually placed ``sfx`` events win: an auto event is skipped when the
+    agent already put an effect within 0.25s of the same moment.
+    """
+
+    auto: bool = Field(default=False, description="Generate whooshes/impacts/risers around the narration")
+    whoosh: bool = Field(default=True, description="auto: a whoosh into every scene boundary")
+    impact: bool = Field(default=True, description="auto: a soft impact under the opening frame")
+    riser: bool = Field(default=True, description="auto: a riser under the closing seconds")
+    volume: float = Field(default=0.6, ge=0.0, le=1.0, description="Base volume for auto events")
+    seed: int | None = Field(default=None, ge=0, le=2**31 - 1, description="Deterministic seed override")
 
 
 class SfxEvent(StrictModel):
@@ -350,6 +437,12 @@ class Scene(StrictModel):
     images: list[ImageRef] = Field(default_factory=list, max_length=64)
     background: str = Field(default="#000000")
     data: dict[str, Any] = Field(default_factory=dict)
+    transition: Transition | None = Field(
+        default=None,
+        description="v7: per-scene transition (entrance of this scene, exit "
+                    "of the previous one). Built-ins or 'auto' only - custom "
+                    "is project-level. Overrides project.transition.",
+    )
 
     @field_validator("id")
     @classmethod
@@ -363,6 +456,12 @@ class Scene(StrictModel):
         names = [i.name for i in self.images]
         if len(names) != len(set(names)):
             raise ValueError(f"scene '{self.id}' has duplicate image names")
+        if self.transition is not None and self.transition.type == "custom":
+            raise ValueError(
+                f"scene '{self.id}': transition type 'custom' is project-level only "
+                "(one __rkTransitionCustom hook per stage page); use any of the 40 "
+                "built-ins or 'auto' here and keep the custom look on project.transition"
+            )
         return self
 
 
@@ -380,6 +479,11 @@ class Project(StrictModel):
     captions: Captions = Field(default_factory=Captions)
     music: Music | None = None
     transition: Transition | None = None
+    sound: Sound | None = Field(
+        default=None,
+        description="v7 auto sound design: whooshes at scene boundaries, opening "
+                    "impact and closing riser, generated like any other AI SFX",
+    )
     # No event-count cap: stack/overlap as many AI sound effects as the
     # timeline needs. Each event is cached by prompt/duration/steps/seed, so a
     # big sound design only costs generation time once.

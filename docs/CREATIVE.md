@@ -1,6 +1,6 @@
 # Creative surface: what is possible
 
-RenderKit has no templates or presets. The engine gives an agent a deterministic browser stage, a timing API and (since v6) three built-in creative layers: **beat sync**, **audio reactivity** and the **RKFX** motion library. Everything else is ordinary web code. Call the `renderkit_creative_catalog` MCP tool for the same list with copy-paste snippets.
+RenderKit has no templates or presets. The engine gives an agent a deterministic browser stage, a timing API and (since v7) six built-in creative layers: **sentence sync**, **beat sync**, **audio reactivity**, the **RKFX** motion library, the **40-transition library** and the **auto sound design**. Everything else is ordinary web code. Call the `renderkit_creative_catalog` MCP tool for the same list with copy-paste snippets.
 
 ## Visuals
 
@@ -12,22 +12,46 @@ RenderKit has no templates or presets. The engine gives an agent a deterministic
 - **URL images** — `images: [{name, url}]` copies direct image URLs (or local files) into the bundle; use them as `{{img:name}}`. There is no AI image generation; demos are code-only and a prompt without a url renders a deterministic designed fallback.
 - **Any aspect ratio** — 1920x1080, 1080x1920, square, or any even size up to 3840.
 
-## Beat sync (v6)
+## Sentence sync (v7)
 
-The engine knows exactly which sentence and word is being spoken at every frame, so the picture always follows the script instead of showing "the previous sentence's visual":
+Caption cues never cross a sentence boundary, and the runtime exposes sentences as first-class events. The visual for sentence *i* stays until sentence *i+1* starts speaking — the picture cannot lag behind the script:
 
 ```js
-if (rk.beat.index !== lastBeat) {        // a new sentence started
+const s = rk.sentence;   // {index, count, text, progress, first, last, hue, start, end, wordCount}
+window.__rkSentenceHook = (i, s) => { swapTheLayout(i); };  // fires once per sentence
+```
+
+- CSS variables: `--rk-sentence`, `--rk-sentences`, `--rk-sp` (0..1 through the sentence), `--rk-shue` (a deterministic hue derived from the sentence text — recolour the whole stage per sentence with `hsl(var(--rk-shue) 70% 18%)`).
+- **One visual per sentence with zero code:** `rk.beatSwap('#panels', {from:'random', to:'top'})` turns a container's children into per-sentence panels with deterministic enter/exit motion and a crossfade; silent scenes cycle the panels evenly. Pure HTML works too: `<div data-rk-swap="zoom">...</div>` auto-registers on the first frame.
+
+```html
+<div data-rk-swap='{"from":"random","to":"top"}'>
+  <div>visual for sentence one</div>
+  <div>visual for sentence two</div>
+  <div>visual for sentence three</div>
+</div>
+```
+
+## Beat sync (v6)
+
+The engine knows exactly which cue and word is being spoken at every frame, so the picture always follows the script instead of showing "the previous sentence's visual":
+
+```js
+if (rk.beat.index !== lastBeat) {        // a new cue started
   lastBeat = rk.beat.index;
   panel.dataset.beat = rk.beat.index;   // swap the layout here
 }
-const p = rk.beat.progress;              // 0..1 through the sentence
+const p = rk.beat.progress;              // 0..1 through the cue
 const w = rk.beat.wordProgress;          // 0..1 through the active word
 ```
 
 - `rk.beat`: `index` (-1 between cues), `count`, `text`, `word`, `wordIndex`, `progress`, `wordProgress`.
 - CSS variables updated every frame: `--rk-cue`, `--rk-beat`, `--rk-word`, `--rk-wordp` — layout changes and motion can be pure CSS.
 - `window.__rkBeatHook = (cueIndex, beat) => {}` fires once per new cue (drop a card, fire a tick, change the accent colour).
+
+## Transitions (v7)
+
+40 cinematic built-ins (motion cuts, wipes/masks, light/fx, 3D turns), per-scene overrides, `type: 'auto'` deterministic per-boundary variety, and the fully from-scratch `custom` type. See [TRANSITIONS.md](TRANSITIONS.md).
 
 ## Audio reactivity (v6)
 

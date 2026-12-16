@@ -50,7 +50,7 @@ Real time is the enemy of reproducible video. RenderKit removes it:
 - Each frame is captured at exactly `frame / fps` through one combined evaluate and written straight into FFmpeg's stdin; nothing depends on screenshot latency.
 - Encoding uses fixed parameters, so two renders of the same project produce byte-identical MP4s (verified by the smoke test).
 
-Scene animations should therefore be functions of time. Works with plain CSS keyframes, GSAP, Three.js, canvas/WebGL rAF loops, D3, anime.js, or any framework that animates through rAF/timers. The v6 creative layers (RKFX, beat sync, audio envelope) are pure functions of time by the same rule.
+Scene animations should therefore be functions of time. Works with plain CSS keyframes, GSAP, Three.js, canvas/WebGL rAF loops, D3, anime.js, or any framework that animates through rAF/timers. The v6/v7 creative layers (RKFX, beat sync, sentence sync, beatSwap, the audio envelope, the transition library) are pure functions of time by the same rule.
 
 ## Timeline math
 
@@ -73,7 +73,7 @@ Default: 15s per chunk, at most 24 chunks, `max-parallel: 16` in Actions.
 - Chromium headless shell with `--force-color-profile=srgb`, `--hide-scrollbars`, `--disable-lcd-text`, `--font-render-hinting=none`.
 - One browser per chunk, one page per scene, viewport at project resolution.
 - `add_init_script` installs the virtual clock **and the RKFX library** before any scene code runs, so even inline `<script>` in scene HTML sees `window.rk`.
-- `window.rk` exposes `t`, `frame`, `fps`, `duration`, `scene`, `data`, `project`, `images`, plus the v6 members: `rk.beat`, `rk.audio`, easing/track/spring/noise/colour helpers, `v3`/`mat4`, `rig2d`/`rig3d`/`pose`.
+- `window.rk` exposes `t`, `frame`, `fps`, `duration`, `scene`, `data`, `project`, `images`, plus `rk.beat`, `rk.sentence`, `rk.beatSwap`, `rk.audio`, easing/track/spring/noise/colour helpers, `v3`/`mat4`, `rig2d`/`rig3d`/`pose`.
 - Global cues are sliced per scene in Python (`scene_cues`) with caption markup prebuilt, so the page does a pure binary search per frame - this is the beat-sync source.
 - `audio-bands.js` (written by prepare from the final mix) is included when present; `__rkFrame` interpolates the envelope per frame.
 - Images are preloaded (`img.decode()` + `document.fonts.ready`) before the first frame.

@@ -32,6 +32,7 @@ from .timeline import (
     total_frames,
     write_timing_files,
 )
+from .transitions import transitions_summary
 from .voice import resolve_scene_audio
 
 
@@ -63,7 +64,6 @@ def prepare(
     ensure_dir(bundle / "audio" / "scenes")
     ensure_dir(bundle / "captions")
 
-    write_json_atomic(bundle / "project.json", project.model_dump(mode="json"))
     progress({"stage": "prepare", "phase": "start", "project": project.id, "scenes": len(project.scenes)})
 
     images = prepare_images(project, bundle, workers=image_workers, force=force_images)
@@ -90,6 +90,26 @@ def prepare(
         project.render.max_chunk_seconds,
         project.render.max_chunks,
     )
+
+    # v7 auto sound design: whooshes into every boundary, an opening impact
+    # and a closing riser - synthesized into the working project BEFORE the
+    # track is built so auto events flow through the same generation, cache
+    # and mixing path as manually placed ones. Manual events always win.
+    auto_sfx_count = 0
+    if project.sound and project.sound.auto:
+        from .sfx import auto_sfx_events
+
+        extra = auto_sfx_events(project, timings)
+        auto_sfx_count = len(extra)
+        if extra:
+            project = project.model_copy(update={"sfx": list(project.sfx) + extra})
+            LOG.info("auto sound design: %d events", auto_sfx_count)
+
+    # The bundle's project.json is the source of truth for chunk renders
+    # (local and CI alike); write it after the auto sound design is in the
+    # sfx list so every worker sees the same events.
+    write_json_atomic(bundle / "project.json", project.model_dump(mode="json"))
+
     build_audio_track(project, timings, bundle / "audio" / "narration.wav")
     sfx_files: dict[str, tuple[Path, float]] = {}
     if project.sfx:
@@ -145,6 +165,8 @@ def prepare(
         "chunk_plan": [{"index": c.index, "scenes": c.scene_ids, "frames": c.frames, "duration": round(c.duration, 2)} for c in chunks],
         "music": bool(music_file),
         "sfx_count": len(sfx_files),
+        "sfx_auto": auto_sfx_count,
+        "transitions": transitions_summary(project),
         "created_at": now_iso(),
         "started_at": now_iso(),
         "prepare_ms": int((time.time() - t0) * 1000),

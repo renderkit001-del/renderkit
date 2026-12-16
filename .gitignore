@@ -16,7 +16,9 @@ build/
 
 # Render artifacts (generated, not source)
 bundle/
+bundle-*/
 out/
+proof-*/
 *.mp4
 *.wav
 *.jpg

@@ -191,6 +191,96 @@ def generate_project_sfx(project: Project, bundle: Path) -> dict[str, tuple[Path
     return result
 
 
+# ---- v7 auto sound design ----------------------------------------------
+# Curated variant libraries. The engine picks deterministically per boundary
+# (seeded by the project id), so a 100-video batch sounds varied while each
+# individual video is stable across re-renders. Every variant is cached by
+# prompt/duration/steps/seed, so a batch pays for each variant exactly once.
+
+WHOOSH_PROMPTS = (
+    "fast cinematic air whoosh transition, left to right, clean tail",
+    "deep swoosh transition, smooth and warm",
+    "light airy swish, short and soft",
+    "reverse cymbal swell into a soft whoosh",
+)
+IMPACT_PROMPTS = (
+    "cinematic deep impact boom with sub bass, short",
+    "soft dramatic hit, low thud with air",
+)
+RISER_PROMPTS = (
+    "bright tension riser swelling upward, cinematic",
+    "dark cinematic riser with a subtle shimmer at the top",
+)
+
+
+def _seed_int(text: str) -> int:
+    return int(hashlib.sha1(text.encode("utf-8")).hexdigest()[:8], 16)
+
+
+def auto_sfx_events(project: Project, timings: list[Any]) -> list[SfxEvent]:
+    """The v7 auto sound design as concrete SfxEvent rows.
+
+    A whoosh into every scene boundary, a soft impact under the opening frame
+    and a riser under the closing seconds - only where the agent has not
+    already placed an effect within 0.25s (manual events always win). Prompts
+    and seeds are drawn deterministically from the project id (or sound.seed),
+    so the same project always sounds the same and a batch varies video by
+    video while reusing cached WAVs.
+    """
+    sound = project.sound
+    if not sound or not sound.auto or not timings:
+        return []
+    fps = project.fps
+    total = sum(t.frames for t in timings) / fps
+    base = sound.seed if sound.seed is not None else _seed_int(project.id)
+    manual_starts = [float(e.start) for e in project.sfx]
+    manual_names = {e.name for e in project.sfx}
+
+    def busy(moment: float) -> bool:
+        return any(abs(moment - m) <= 0.25 for m in manual_starts)
+
+    events: list[SfxEvent] = []
+    for i, t in enumerate(timings):
+        boundary = t.start_frame / fps
+        if i > 0 and sound.whoosh and not busy(boundary):
+            prompt = WHOOSH_PROMPTS[(base + i * 7) % len(WHOOSH_PROMPTS)]
+            events.append(
+                SfxEvent(
+                    name=f"auto-whoosh-{i}",
+                    prompt=prompt,
+                    start=round(max(0.0, boundary - 0.35), 3),
+                    duration=0.8,
+                    volume=round(max(0.0, min(1.0, sound.volume)), 3),
+                    seed=(base + i * 131) % (2**31 - 1),
+                )
+            )
+    if sound.impact and not busy(0.05):
+        events.append(
+            SfxEvent(
+                name="auto-impact-open",
+                prompt=IMPACT_PROMPTS[base % len(IMPACT_PROMPTS)],
+                start=0.0,
+                duration=1.4,
+                volume=round(max(0.0, min(1.0, sound.volume * 0.9)), 3),
+                seed=base % (2**31 - 1),
+            )
+        )
+    if sound.riser and total > 3.5:
+        rs = max(0.0, total - 2.0)
+        if not busy(rs + 0.5):
+            events.append(
+                SfxEvent(
+                    name="auto-riser-close",
+                    prompt=RISER_PROMPTS[base % len(RISER_PROMPTS)],
+                    start=round(rs, 3),
+                    duration=1.9,
+                    volume=round(max(0.0, min(1.0, sound.volume * 0.75)), 3),
+                    seed=(base + 977) % (2**31 - 1),
+                )
+            )
+    return [e for e in events if e.name not in manual_names]
+
+
 def mix_into_track(
     track: np.ndarray,
     events: list[SfxEvent],
