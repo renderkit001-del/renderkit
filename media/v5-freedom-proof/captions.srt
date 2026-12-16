@@ -1,0 +1,51 @@
+1
+00:00:00,150 --> 00:00:01,370
+This video was rendered end
+
+2
+00:00:01,410 --> 00:00:02,510
+to end from a single
+
+3
+00:00:02,550 --> 00:00:03,250
+URL.
+
+4
+00:00:04,010 --> 00:00:05,930
+No install, no clone, no
+
+5
+00:00:05,970 --> 00:00:07,330
+models on the agent machine.
+
+6
+00:00:08,200 --> 00:00:09,140
+The shutter you just saw
+
+7
+00:00:09,180 --> 00:00:09,920
+is not a preset.
+
+8
+00:00:10,740 --> 00:00:11,660
+It is a transition written
+
+9
+00:00:11,700 --> 00:00:13,060
+from scratch, in code.
+
+10
+00:00:13,950 --> 00:00:15,290
+Sound is unlimited now.
+
+11
+00:00:16,150 --> 00:00:17,350
+Six AI effects are stacked
+
+12
+00:00:17,390 --> 00:00:18,710
+in this short proof, and
+
+13
+00:00:18,750 --> 00:00:19,710
+there is no event cap.
