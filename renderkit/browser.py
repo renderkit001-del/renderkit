@@ -163,6 +163,7 @@ STAGE_HTML = """<!doctype html>
 
 STAGE_CSS = """html,body{margin:0;padding:0;overflow:hidden}
 *{box-sizing:border-box}
+*,*::before,*::after{animation-play-state:paused!important}
 #rk-scene{position:absolute;inset:0;overflow:hidden}
 #rk-caption-layer{position:absolute;inset:0;pointer-events:none;z-index:9999}
 .rk-transition{position:absolute;inset:0;pointer-events:none;z-index:10000;opacity:0}
