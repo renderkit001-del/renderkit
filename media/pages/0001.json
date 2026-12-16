@@ -2,6 +2,44 @@
   "page": 1,
   "videos": [
     {
+      "id": "openhands-mcp-live-test",
+      "title": "OpenHands MCP Live Test",
+      "description": "Proves a remote MCP server can render a video with zero local install.",
+      "tags": [
+        "mcp",
+        "test",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 8.43,
+      "duration_label": "0:08",
+      "created_at": "2026-12-16T06:37:47Z",
+      "scene_count": 2,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 93921,
+      "bytes": 1113128,
+      "sha256": "c342d3507fd10e4213e6c3b4c7ff6dea09d1ec7e79eca1c350eed7133ed73d40",
+      "poster": "media/openhands-mcp-live-test/poster.jpg",
+      "video_url": "media/openhands-mcp-live-test/video.mp4",
+      "captions_url": "media/openhands-mcp-live-test/captions.vtt",
+      "srt_url": "media/openhands-mcp-live-test/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-openhands-mcp-live-test/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrh3e5syyzzrtosb5ci3kzkcu",
+        "machine_name": "renderkit-20261216-063921",
+        "url": "https://8080-agrh3e5syyzzrtosb5ci3kzkcu.instabox.tech",
+        "video_url": "https://8080-agrh3e5syyzzrtosb5ci3kzkcu.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T07:39:32Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": ""
+    },
+    {
       "id": "renderkit-ten-minute-cut",
       "title": "The RenderKit Ten-Minute Cut",
       "description": "Five code-only chapters compiled into one ten-minute film: discipline, deep work, AI agents, code craft and a neon night. Every visual is HTML/CSS/JS; every sound is AI-generated.",
