@@ -17,7 +17,7 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
        -> optional InstaBox watch sandbox (auto-deleted)
 ```
 
-- **Full creative unlock**: every frame is your own HTML, CSS and JavaScript. No template, no preset, no lock-in.
+- **Full creative unlock**: every frame is your own HTML, CSS and JavaScript — DOM, SVG, canvas, WebGL/WebGPU, any framework you bundle. No template, no preset, no lock-in. See [docs/CREATIVE.md](docs/CREATIVE.md).
 - **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are frame-identical. Defaults use JPEG screenshots and x264 veryfast for maximum speed.
 - **Transitions**: dip, fade, slide, zoom or wipe between scenes with your own duration and colour; generic motion primitives, no preset effects.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840), with code-only visuals and optional URL assets.
@@ -197,7 +197,7 @@ An agent workflow (this is the whole product):
 4. `renderkit_render_status` → `renderkit_get_video` → returns the gallery/player/release URLs.
 
 Full tool reference, worker deployment and agent playbook: [docs/MCP.md](docs/MCP.md).
-Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](docs/GRAPHICS.md)
+Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](docs/GRAPHICS.md) · Creative surface: [docs/CREATIVE.md](docs/CREATIVE.md) · Speed: [docs/SPEED.md](docs/SPEED.md) · Market context: [docs/MARKET.md](docs/MARKET.md)
 
 ## Gallery
 
