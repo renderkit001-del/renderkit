@@ -294,7 +294,7 @@ export class RenderKitMCP extends McpAgent<Env> {
   async init() {
     this.server.tool(
       "renderkit_render_video",
-      "Render a full 60fps video from a project spec (scenes authored in HTML/CSS/JS). Commits the spec, dispatches a parallel GitHub Actions render, publishes to the gallery and a release. Set wait=true to poll for up to 90s; use renderkit_render_status for longer renders.",
+      "Render a full 60fps video from a project spec (scenes authored in HTML/CSS/JS). No local installation: the spec is committed and a parallel GitHub Actions render publishes to the gallery and a release. Set wait=true to poll up to 90s; use renderkit_render_status for longer renders.",
       { project: z.object({}).passthrough(), render_id: z.string().optional(), wait: z.boolean().optional() },
       async ({ project, render_id, wait }) => {
         try {
@@ -362,7 +362,7 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_create_graphic",
-      "Render a social graphic pack (Instagram carousel/single, YouTube thumbnail/banner, transparent logo) from a GraphicProject spec. Commits to render-jobs and dispatches the graphics workflow. wait=true polls up to 90s.",
+      "Render a social graphic pack (Instagram carousel/single, YouTube thumbnail/banner, transparent logo) from a GraphicProject spec. No local installation; the graphics workflow runs in GitHub Actions. wait=true polls up to 90s.",
       { project: z.object({}).passthrough(), graphic_id: z.string().optional(), wait: z.boolean().optional() },
       async ({ project, graphic_id, wait }) => {
         try {
@@ -408,7 +408,7 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_generate_sfx",
-      "Generate a sound effect with Stable Audio 3 Small SFX (downloaded automatically, no API key) and publish it as a release asset.",
+      "Generate a sound effect with Stable Audio 3 Small SFX (downloaded automatically, no API key) and publish it as a release asset. No local installation; the SFX workflow runs in GitHub Actions.",
       { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["stable-audio"]).default("stable-audio") },
       async ({ prompt, duration, sfx_id, provider }) => {
         try {
