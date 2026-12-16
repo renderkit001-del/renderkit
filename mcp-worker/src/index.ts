@@ -2,6 +2,7 @@ import { McpAgent } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { withRenderId } from "./ids";
 import { KOKORO_VOICES, lintProject, voicesFromSchema } from "./lint.js";
 
 export interface Env {
@@ -380,7 +381,8 @@ export class RenderKitMCP extends McpAgent<Env> {
           if (!project || !Array.isArray((project as any).scenes) || !(project as any).scenes.length) {
             return text({ ok: false, error: "project.scenes must be a non-empty array" });
           }
-          const lint = lintProject(await projectSchema(this.getEnv()), project);
+          const spec = withRenderId(project, render_id);
+          const lint = lintProject(await projectSchema(this.getEnv()), spec);
           if (lint.errors.length) {
             return text({
               ok: false,
@@ -391,7 +393,7 @@ export class RenderKitMCP extends McpAgent<Env> {
           }
           const id = (render_id || String((project as any).id || "render")).toLowerCase();
           await ensureBranch(this.getEnv(), "render-jobs");
-          await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `render: ${id}`);
+          await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(spec, null, 2), "render-jobs", `render: ${id}`);
           const since = Date.now();
           await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
             method: "POST",
@@ -452,17 +454,18 @@ export class RenderKitMCP extends McpAgent<Env> {
               errors.push({ index: i, error: "project.scenes must be a non-empty array" });
               continue;
             }
+            let id = String(project.id || `batch-${i}`).toLowerCase();
+            if (seen.has(id)) id = `${id}-${i}`;
+            seen.add(id);
+            const spec = withRenderId(project, id);
             if (Array.isArray(project.scenes)) {
-              const lint = lintProject(await projectSchema(this.getEnv()), project);
+              const lint = lintProject(await projectSchema(this.getEnv()), spec);
               if (lint.errors.length) {
                 errors.push({ index: i, id: project.id ?? null, errors: lint.errors });
                 continue;
               }
             }
-            let id = String(project.id || `batch-${i}`).toLowerCase();
-            if (seen.has(id)) id = `${id}-${i}`;
-            seen.add(id);
-            await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `render: ${id}`);
+            await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(spec, null, 2), "render-jobs", `render: ${id}`);
             await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
               method: "POST",
               body: JSON.stringify({ event_type: "render.request", client_payload: { render_id: id, project_path: `jobs/${id}.json`, project_branch: "render-jobs" } }),

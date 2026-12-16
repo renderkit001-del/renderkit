@@ -120,3 +120,12 @@ test("a scene that only uses rk.t raises no rk suggestion", () => {
   const { suggestions } = lintHeuristics(project as any);
   assert.ok(!suggestions.some((s) => s.includes("does not exist")));
 });
+
+test("a render id renames the spec so the gallery slot matches the release", async () => {
+  const { withRenderId } = await import("../src/ids.ts");
+  const project = { id: "thirty-seconds", scenes: [] };
+  assert.equal(withRenderId(project, "thirty-seconds-v2").id, "thirty-seconds-v2");
+  assert.equal(project.id, "thirty-seconds", "the caller's object must not change");
+  assert.equal(withRenderId(project, "THIRTY-SECONDS"), project, "an equal id is left alone");
+  assert.equal(withRenderId(project, undefined), project);
+});
