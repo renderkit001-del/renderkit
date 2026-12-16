@@ -1,0 +1,88 @@
+{
+  "id": "v5-freedom-proof-2",
+  "title": "v5 Freedom Proof",
+  "description": "Zero-install proof rendered through the public MCP URL: custom code-authored transition, stacked AI SFX, karaoke captions.",
+  "tags": [
+    "v5",
+    "proof",
+    "custom-transition"
+  ],
+  "orientation": "horizontal",
+  "width": 1280,
+  "height": 720,
+  "fps": 60.0,
+  "frames": 1220,
+  "duration": 20.333,
+  "scene_count": 3,
+  "scenes": [
+    {
+      "id": "proof",
+      "duration": 8.05,
+      "frames": 483,
+      "voice": "kokoro"
+    },
+    {
+      "id": "custom",
+      "duration": 5.75,
+      "frames": 345,
+      "voice": "kokoro"
+    },
+    {
+      "id": "sfx",
+      "duration": 6.533,
+      "frames": 392,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 13,
+  "caption_modes": {
+    "proof": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "custom": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "sfx": {
+      "mode": "whisper",
+      "cues": 4
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "proof",
+        "custom",
+        "sfx"
+      ],
+      "frames": 1220,
+      "duration": 20.33
+    }
+  ],
+  "music": false,
+  "sfx_count": 6,
+  "created_at": "2026-12-16T13:40:14Z",
+  "started_at": "2026-12-16T13:40:14Z",
+  "prepare_ms": 155030,
+  "bytes": 1066724,
+  "render_ms": 179908,
+  "total_ms": 179908,
+  "sha256": "e7c3c2cdf8eecf4ca31cb3fbd4caf22a80b435ab88f67696776e2e034243cb0e",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T13:43:13Z",
+  "join_ms": 1192,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
