@@ -122,7 +122,7 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         )
 
     @server.tool()
-    def renderkit_batch_render(projects: list[dict], wait: bool = False) -> str:
+    def renderkit_batch_render(projects: list[dict]) -> str:
         """Dispatch many video projects at once (up to 100). Each gets a unique render id and concurrency group, so new commits never cancel running renders. Returns project paths and run URLs when available."""
         from .github import dispatch_render
 

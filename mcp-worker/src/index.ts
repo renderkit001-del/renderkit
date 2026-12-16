@@ -357,7 +357,7 @@ export class RenderKitMCP extends McpAgent<Env> {
     this.server.tool(
       "renderkit_batch_render",
       "Dispatch many video projects at once (up to 100). Each gets a unique render id and concurrency group, so a new commit never cancels a running render. No local installation.",
-      { projects: z.array(z.object({}).passthrough()).min(1).max(100), wait: z.boolean().optional() },
+      { projects: z.array(z.object({}).passthrough()).min(1).max(100) },
       async ({ projects }) => {
         try {
           await ensureBranch(this.getEnv(), "render-jobs");
