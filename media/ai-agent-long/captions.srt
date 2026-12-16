@@ -3,213 +3,209 @@
 An AI agent is a loop with
 
 2
-00:00:01,750 --> 00:00:02,450
-a goal.
+00:00:01,750 --> 00:00:04,450
+a goal. It observes, acts, reads the
 
 3
-00:00:02,790 --> 00:00:04,950
-It observes, acts, reads the result and
+00:00:04,490 --> 00:00:05,550
+result and tries again.
 
 4
-00:00:04,990 --> 00:00:05,690
-tries again.
-
-5
 00:00:06,290 --> 00:00:07,950
 The loop is not magic. It is
 
-6
+5
 00:00:07,990 --> 00:00:10,010
 a decision repeated in a changing world.
 
-7
-00:00:10,690 --> 00:00:12,070
+6
+00:00:10,710 --> 00:00:12,050
 The quality of the loop depends on
 
-8
-00:00:12,110 --> 00:00:13,230
+7
+00:00:12,090 --> 00:00:13,230
 what it can see, what it can
 
-9
+8
 00:00:13,270 --> 00:00:14,350
 do, and what it remembers.
 
-10
-00:00:15,333 --> 00:00:16,053
+9
+00:00:15,333 --> 00:00:16,033
 Tools are hands.
 
-11
+10
 00:00:16,773 --> 00:00:18,593
 A tool call is not magic. It
 
-12
+11
 00:00:18,633 --> 00:00:19,953
 is a request with a shape and
 
-13
+12
 00:00:19,993 --> 00:00:20,693
 a result.
 
-14
+13
 00:00:21,153 --> 00:00:22,813
 A good agent does not collect tools.
 
-15
-00:00:23,513 --> 00:00:25,493
+14
+00:00:23,493 --> 00:00:25,493
 It chooses the smallest tool that answers
 
-16
+15
 00:00:25,533 --> 00:00:27,813
 the question, then reads the answer honestly
 
-17
+16
 00:00:27,853 --> 00:00:29,513
 enough to change its next move.
 
-18
+17
 00:00:30,317 --> 00:00:32,337
 Memory is a notebook. What worked yesterday
 
-19
-00:00:32,377 --> 00:00:34,977
+18
+00:00:32,377 --> 00:00:34,957
 should cost less today. A useful memory
 
-20
-00:00:35,017 --> 00:00:37,317
+19
+00:00:34,997 --> 00:00:37,317
 is not a transcript of everything. It
 
-21
-00:00:37,357 --> 00:00:38,757
+20
+00:00:37,357 --> 00:00:38,737
 is a short list of lessons that
 
-22
-00:00:38,797 --> 00:00:40,537
+21
+00:00:38,777 --> 00:00:40,517
 survived contact with the task.
 
-23
+22
 00:00:41,337 --> 00:00:42,597
 Write down what worked and let the
 
-24
+23
 00:00:42,637 --> 00:00:43,337
 rest go.
 
-25
+24
 00:00:43,933 --> 00:00:45,753
 An error is not a failure. It
 
-26
+25
 00:00:45,793 --> 00:00:47,433
 is the world returning a more accurate
 
-27
+26
 00:00:47,473 --> 00:00:48,173
 map.
 
-28
-00:00:48,613 --> 00:00:50,493
+27
+00:00:48,613 --> 00:00:50,473
 A good agent reads the error, changes
 
-29
-00:00:50,533 --> 00:00:52,153
+28
+00:00:50,513 --> 00:00:52,153
 one variable and tries again.
 
-30
-00:00:52,913 --> 00:00:54,713
+29
+00:00:52,893 --> 00:00:54,713
 A great agent notices the pattern across
 
-31
+30
 00:00:54,753 --> 00:00:57,273
 errors and stops repeating the same mistake.
 
-32
+31
 00:00:58,083 --> 00:00:59,123
 Guard rails are not cages.
 
-33
+32
 00:01:00,043 --> 00:01:01,083
 They are the edges that let an
 
-34
+33
 00:01:01,123 --> 00:01:03,823
 agent move fast without falling. Make the
 
-35
-00:01:03,863 --> 00:01:05,523
+34
+00:01:03,863 --> 00:01:05,503
 boundaries visible, make the consequences
 
-36
-00:01:05,563 --> 00:01:06,263
+35
+00:01:05,543 --> 00:01:06,243
 reversible,
 
-37
+36
 00:01:06,883 --> 00:01:08,303
 and give the loop away to stop.
 
-38
+37
 00:01:09,043 --> 00:01:10,823
 Speed without edges is just a faster
 
-39
+38
 00:01:10,863 --> 00:01:11,783
 way to get lost.
 
-40
+39
 00:01:12,700 --> 00:01:13,660
 Your job is to give it a
 
-41
+40
 00:01:13,700 --> 00:01:15,920
 goal worth looping for. The agent can
 
-42
-00:01:15,960 --> 00:01:17,680
+41
+00:01:15,960 --> 00:01:17,660
 search, write, test, and retry.
 
-43
+42
 00:01:18,540 --> 00:01:20,060
 Only you can decide what deserves the
 
-44
+43
 00:01:20,100 --> 00:01:21,980
 effort. A clear goal is a compass.
 
-45
+44
 00:01:22,560 --> 00:01:24,180
 A vague goal is a treadmill. Choose
 
-46
+45
 00:01:24,220 --> 00:01:26,000
 the direction, then let the loop run.
 
-47
+46
 00:01:26,817 --> 00:01:28,817
 The loop never really ends. It rests,
 
-48
-00:01:28,937 --> 00:01:30,697
-learns, and starts again with a better
+47
+00:01:28,877 --> 00:01:30,697
+learns and starts again with a better
 
-49
+48
 00:01:30,737 --> 00:01:31,437
 question.
 
-50
-00:01:31,917 --> 00:01:32,617
+49
+00:01:31,937 --> 00:01:32,637
 That is the point.
 
-51
+50
 00:01:33,377 --> 00:01:34,377
 Build the loop, give it a goal
 
-52
+51
 00:01:34,417 --> 00:01:36,077
-worth looping for, and let the work
+worth looping for and let the work
 
-53
+52
 00:01:36,117 --> 00:01:38,017
 become a little more honest every time
 
-54
+53
 00:01:38,057 --> 00:01:38,757
 it goes around.
