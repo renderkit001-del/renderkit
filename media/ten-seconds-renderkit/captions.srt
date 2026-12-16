@@ -1,5 +1,5 @@
 1
-00:00:00,200 --> 00:00:01,940
+00:00:00,200 --> 00:00:01,980
 Ten seconds. Six hundred frames.
 
 2
@@ -7,7 +7,7 @@ Ten seconds. Six hundred frames.
 Every frame authored in code,
 
 3
-00:00:05,220 --> 00:00:06,300
+00:00:05,220 --> 00:00:06,320
 not pulled from a template.
 
 4
