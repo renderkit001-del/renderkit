@@ -18,7 +18,7 @@
           "id": "thumb",
           "file": "01-thumb.png",
           "url": "media/graphics/the-deep-thumb/01-thumb.png",
-          "bytes": 559023,
+          "bytes": 561679,
           "width": 1280,
           "height": 720
         }
@@ -27,9 +27,9 @@
       "preview": "media/graphics/the-deep-thumb/preview.mp4",
       "zip": null,
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-the-deep-thumb/preview.mp4",
-      "bytes": 559023,
-      "created_at": "2026-12-16T03:38:27Z",
-      "render_ms": 1551,
+      "bytes": 561679,
+      "created_at": "2026-12-16T03:41:34Z",
+      "render_ms": 1610,
       "instabox": null
     },
     {
@@ -252,5 +252,5 @@
     "banners": 1,
     "logos": 1
   },
-  "updated_at": "2026-12-16T03:38:38Z"
+  "updated_at": "2026-12-16T03:41:42Z"
 }
