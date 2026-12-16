@@ -1,0 +1,19 @@
+1
+00:00:00,150 --> 00:00:01,790
+Sound effects generated on the render
+
+2
+00:00:01,830 --> 00:00:03,410
+runner, not on my machine.
+
+3
+00:00:04,233 --> 00:00:05,773
+The door seals, the riser lifts,
+
+4
+00:00:06,153 --> 00:00:07,033
+and the mixed lands on the
+
+5
+00:00:07,073 --> 00:00:07,773
+timeline.
