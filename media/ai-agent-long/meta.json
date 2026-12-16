@@ -64,11 +64,11 @@
   "model": "auto",
   "image_provider_counts": {},
   "whisper_model": "base.en",
-  "caption_cues": 54,
+  "caption_cues": 53,
   "caption_modes": {
     "loop": {
       "mode": "whisper",
-      "cues": 9
+      "cues": 8
     },
     "tools": {
       "mode": "whisper",
@@ -157,17 +157,17 @@
   ],
   "music": false,
   "sfx_count": 5,
-  "created_at": "2026-12-15T20:25:46Z",
-  "started_at": "2026-12-15T20:25:46Z",
-  "prepare_ms": 50667,
-  "bytes": 6216185,
-  "render_ms": 155820,
-  "total_ms": 155820,
-  "sha256": "d062f39fba7fa429b43842f90069a5948383a7c946d0344093fc73779a69bebe",
+  "created_at": "2026-12-16T04:04:48Z",
+  "started_at": "2026-12-16T04:04:48Z",
+  "prepare_ms": 127542,
+  "bytes": 6169759,
+  "render_ms": 199480,
+  "total_ms": 199480,
+  "sha256": "29a95467051ba5b63942f32ec2757768bab568b53054665b1ee8856451247ac9",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-15T20:28:21Z",
-  "join_ms": 2341,
+  "rendered_at": "2026-12-16T04:08:07Z",
+  "join_ms": 3337,
   "fits_pages": true
 }
