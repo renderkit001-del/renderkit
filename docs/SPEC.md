@@ -126,7 +126,7 @@ Reference with `{{asset:name}}`, e.g. `<script src="{{asset:gsap.min.js}}">` or 
 | `start` | number | `0` | Seconds on the final timeline. |
 | `duration` | number | `2.0` | 0.25-11s. |
 | `volume` | number | `0.8` | 0-1. |
-| `provider` | `procedural`, `stable-audio`, `auto` | `auto` | Procedural is zero-key; Stable Audio needs `HF_TOKEN`. |
+| `provider` | `"stable-audio"` | `"stable-audio"` | AI-only; model downloads automatically, no HF token. |
 | `steps` | int | `8` | Stable Audio diffusion steps. |
 | `seed` | int | `null` | Deterministic seed. |
 

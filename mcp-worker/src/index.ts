@@ -408,8 +408,8 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_generate_sfx",
-      "Generate a sound effect and publish it as a release asset. Uses RenderKit procedural synthesis by default (no key); stable-audio requires HF_TOKEN in the workflow.",
-      { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["procedural", "stable-audio", "auto"]).default("procedural") },
+      "Generate a sound effect with Stable Audio 3 Small SFX (downloaded automatically, no API key) and publish it as a release asset.",
+      { prompt: z.string(), duration: z.number().min(0.25).max(11).default(2), sfx_id: z.string().optional(), provider: z.enum(["stable-audio"]).default("stable-audio") },
       async ({ prompt, duration, sfx_id, provider }) => {
         try {
           const id = (sfx_id || `sfx-${Date.now().toString(36)}`).toLowerCase().replace(/[^a-z0-9-]/g, "-");
@@ -461,9 +461,10 @@ export class RenderKitMCP extends McpAgent<Env> {
       {},
       async () => text({
         creative: "Every video/graphic is authored in HTML/CSS/JS; no templates or presets.",
-        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "procedural or Stable Audio (HF_TOKEN)" },
+        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "Stable Audio 3 Small SFX, downloaded automatically, no API key" },
         graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"],
         mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
+        install: "none on the agent machine; all rendering in GitHub Actions",
       }),
     );
 

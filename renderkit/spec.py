@@ -235,9 +235,8 @@ class Transition(StrictModel):
 class SfxEvent(StrictModel):
     """A sound effect placed on the final timeline.
 
-    ``provider``: procedural (zero-key, deterministic synthesis), stable-audio
-    (Stable Audio Open Small / Stable Audio 3 Small SFX; needs HF_TOKEN and
-    license acceptance), or auto (procedural unless Stable Audio is available).
+    ``provider``: always ``stable-audio`` (Stable Audio 3 Small SFX, downloaded
+    locally with no API key).
     """
 
     name: str = Field(..., description="Unique slug used for the cached WAV")
@@ -245,7 +244,7 @@ class SfxEvent(StrictModel):
     start: float = Field(default=0.0, ge=0.0, le=3600)
     duration: float = Field(default=2.0, gt=0.0, le=11.0)
     volume: float = Field(default=0.8, ge=0.0, le=1.0)
-    provider: Literal["procedural", "stable-audio", "auto"] = "auto"
+    provider: Literal["stable-audio"] = "stable-audio"
     steps: int = Field(default=8, ge=1, le=50)
     seed: int | None = Field(default=None, ge=0, le=2**31 - 1)
 
@@ -272,8 +271,8 @@ class RenderSettings(StrictModel):
     image_providers: list[str] = Field(default_factory=lambda: ["lucid", "klein", "phoenix", "schnell"])
     whisper_model: str = Field(default="base.en")
     placeholder_on_image_error: bool = True
-    sfx_provider: Literal["procedural", "stable-audio", "auto"] = Field(default="procedural", description="Default SFX provider")
-    sfx_model: str = Field(default="stabilityai/stable-audio-open-small")
+    sfx_provider: Literal["stable-audio"] = Field(default="stable-audio", description="AI SFX provider")
+    sfx_model: str = Field(default="stable-audio-3-small-sfx", description="Stable Audio 3 Small SFX GGUF")
     sfx_steps: int = Field(default=8, ge=1, le=50)
 
 

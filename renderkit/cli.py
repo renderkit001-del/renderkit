@@ -333,7 +333,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--duration", type=float, default=2.0)
     p.add_argument("--out", default="sfx.wav")
     p.add_argument("--name", default="sfx")
-    p.add_argument("--provider", choices=["procedural", "stable-audio", "auto"], default="procedural")
+    p.add_argument("--provider", choices=["stable-audio"], default="stable-audio")
     p.add_argument("--steps", type=int, default=8)
     p.add_argument("--seed", type=int, default=None)
     p.set_defaults(func=_cmd_sfx)

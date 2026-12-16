@@ -1,5 +1,7 @@
 # RenderKit MCP Worker
 
+**Zero-install:** add the public URL to any MCP client. The agent does not clone the repo, install Python/Playwright/Chromium, or download models. All rendering runs in GitHub Actions.
+
 Public MCP endpoint for RenderKit, deployed on Cloudflare Workers with a Durable Object for MCP sessions.
 
 ```

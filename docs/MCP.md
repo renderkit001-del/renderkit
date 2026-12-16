@@ -11,7 +11,7 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | `renderkit_create_graphic(project, graphic_id?, wait?)` | Render a social graphic pack (carousel, thumbnail, banner, logo). |
 | `renderkit_list_graphics()` | Graphics gallery index. |
 | `renderkit_get_graphic(graphic_id)` | One graphic pack. |
-| `renderkit_generate_sfx(prompt, duration, provider)` | Procedural (zero-key) or Stable Audio SFX; the Worker dispatches an SFX workflow. |
+| `renderkit_generate_sfx(prompt, duration, provider)` | AI SFX with Stable Audio 3 Small SFX; the Worker dispatches an SFX workflow (no local install). |
 | `renderkit_instabox_delete(machine_id)` | Delete a preview sandbox. |
 | `renderkit_capabilities()` | Describe the pipeline and creative contract. |
 | `renderkit_list_videos()` | Full gallery index. |
@@ -27,7 +27,23 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 
 Resource: `gallery://index` returns the gallery JSON.
 
-## Local MCP (stdio)
+## Zero-install public MCP
+
+Add the public URL to any MCP client:
+
+```json
+{
+  "mcpServers": {
+    "renderkit": {
+      "url": "https://renderkit-mcp.renderkit-mcp.workers.dev/mcp"
+    }
+  }
+}
+```
+
+No clone, Python, Playwright, Chromium or model installation on the agent machine. The Worker validates the spec, dispatches GitHub Actions and polls the result. All rendering, voice, captions, AI SFX and browser work happen in the isolated Actions runner.
+
+## Local MCP (optional, for local rendering)
 
 ```json
 {

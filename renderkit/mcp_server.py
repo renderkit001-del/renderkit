@@ -142,16 +142,16 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         return json.dumps({"path": str(out), "duration": round(dur, 3), "voice": voice}, ensure_ascii=False)
 
     @server.tool()
-    def renderkit_generate_sfx(prompt: str, duration: float = 2.0, provider: str = "procedural") -> str:
-        """Generate a sound effect (procedural zero-key synthesis, or stable-audio with HF_TOKEN)."""
+    def renderkit_generate_sfx(prompt: str, duration: float = 2.0, provider: str = "stable-audio") -> str:
+        """Generate a sound effect with Stable Audio 3 Small SFX (local model, no API key)."""
         from .spec import RenderSettings, SfxEvent
         from .sfx import generate_sfx
 
         out = cache_dir() / "sfx" / f"mcp-{int(time.time() * 1000)}.wav"
-        settings = RenderSettings(sfx_provider="procedural" if provider == "auto" else provider)
-        event = SfxEvent(name="sfx", prompt=prompt, duration=max(0.25, min(11.0, duration)), provider=provider)
+        settings = RenderSettings()
+        event = SfxEvent(name="sfx", prompt=prompt, duration=max(0.25, min(11.0, duration)), provider="stable-audio")
         path, dur = generate_sfx(event, settings, out.parent)
-        return json.dumps({"path": str(path), "duration": round(dur, 3), "provider": provider}, ensure_ascii=False)
+        return json.dumps({"path": str(path), "duration": round(dur, 3), "provider": "stable-audio"}, ensure_ascii=False)
 
     @server.tool()
     def renderkit_transcribe(audio_path: str, model: str = "base.en") -> str:

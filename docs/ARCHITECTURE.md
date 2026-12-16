@@ -103,7 +103,7 @@ A `GraphicProject` reuses the same stage builder and image pipeline but renders 
 
 ## Sound effects
 
-`SfxEvent` entries are generated in `prepare` (procedural DSP by default, optional Stable Audio through `stable-audio-tools`) and mixed into the 24kHz narration track with numpy at their global `start` times. FFmpeg muxes the result as AAC 48kHz. If Stable Audio is gated or unavailable, the procedural synthesizer is used, so audio never blocks a render.
+`SfxEvent` entries are generated in `prepare` by Stable Audio 3 Small SFX through the portable audio.cpp CPU runtime. The model (~1.68GB) and runtime are downloaded once into the cache; there is no procedural fallback. Effects are converted to 24kHz mono, cached, mixed into the narration track at their global `start` times, and encoded as AAC 48kHz.
 
 ## Scalable index
 
