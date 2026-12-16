@@ -279,7 +279,7 @@ def publish_entry_to_github(
     import time as _time
 
     last_error: Exception | None = None
-    for attempt in range(8):
+    for attempt in range(20):
         try:
             legacy_index, _ = get_json("media/index.json")
             manifest, pages_to_upload = ensure_manifest(legacy_index)
@@ -303,8 +303,8 @@ def publish_entry_to_github(
             }
         except g.GitHubError as e:
             last_error = e
-            if e.status == 409 and attempt < 7:
-                _time.sleep(2 + attempt)
+            if e.status == 409 and attempt < 19:
+                _time.sleep(3 + attempt * 2)
                 continue
             raise
     raise RuntimeError(f"could not update gallery index: {last_error}")
