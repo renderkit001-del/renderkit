@@ -1,0 +1,75 @@
+{
+  "id": "openhands-mcp-live-test",
+  "title": "OpenHands MCP Live Test",
+  "description": "Proves a remote MCP server can render a video with zero local install.",
+  "tags": [
+    "mcp",
+    "test",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 506,
+  "duration": 8.433,
+  "scene_count": 2,
+  "scenes": [
+    {
+      "id": "a",
+      "duration": 2.733,
+      "frames": 164,
+      "voice": "kokoro"
+    },
+    {
+      "id": "b",
+      "duration": 5.7,
+      "frames": 342,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 5,
+  "caption_modes": {
+    "a": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "b": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "a",
+        "b"
+      ],
+      "frames": 506,
+      "duration": 8.43
+    }
+  ],
+  "music": false,
+  "sfx_count": 0,
+  "created_at": "2026-12-16T06:37:47Z",
+  "started_at": "2026-12-16T06:37:47Z",
+  "prepare_ms": 8068,
+  "bytes": 1113128,
+  "render_ms": 93921,
+  "total_ms": 93921,
+  "sha256": "c342d3507fd10e4213e6c3b4c7ff6dea09d1ec7e79eca1c350eed7133ed73d40",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T06:39:20Z",
+  "join_ms": 641,
+  "fits_pages": true
+}
