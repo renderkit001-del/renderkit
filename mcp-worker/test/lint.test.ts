@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { KOKORO_VOICES, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
+import { KOKORO_VOICES, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
 
 const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
 const schema = bundle.project;
@@ -98,4 +98,25 @@ test("every bundled voice is accepted, invented ones are not", () => {
   for (const bogus of ["am_george", "am_cho", "af_nope"]) {
     assert.ok(lintSchema(schema, base({ voice: { voice: bogus } })).length > 0, bogus);
   }
+});
+
+test("unknown rk members are suggested away", () => {
+  const project = {
+    id: "rk-api",
+    title: "rk api",
+    scenes: [{ id: "a", duration: 2, js: "rk.onFrame((t) => { el.style.opacity = rk.t; });" }],
+  };
+  const { errors, suggestions } = lintHeuristics(project as any);
+  assert.equal(errors.length, 0, "a bad rk member must not block a render");
+  assert.ok(
+    suggestions.some((s) => s.includes("rk.onFrame does not exist")),
+    "expected a suggestion naming rk.onFrame",
+  );
+  assert.ok(!suggestions.some((s) => s.includes("rk.t does not exist")), "rk.t is real");
+});
+
+test("a scene that only uses rk.t raises no rk suggestion", () => {
+  const project = { id: "ok", title: "ok", scenes: [{ id: "a", duration: 2, js: "el.style.opacity = rk.t / 2;" }] };
+  const { suggestions } = lintHeuristics(project as any);
+  assert.ok(!suggestions.some((s) => s.includes("does not exist")));
 });

@@ -7,6 +7,7 @@ custom HTML/CSS template (see spec.Captions) and also exported as VTT/SRT.
 from __future__ import annotations
 
 import bisect
+import difflib
 import html
 import json
 import os
@@ -56,14 +57,8 @@ def transcribe_words(
     wav_path: Path,
     model_name: str = "base.en",
     language: str | None = None,
-    initial_prompt: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Transcribe a narration WAV into word dicts with start/end/text.
-
-    ``initial_prompt`` is the narration text the audio was synthesized from. It
-    biases the decoder towards the words actually spoken, which stops proper
-    nouns being "corrected" ("JSON" came back as "Jason" without it).
-    """
+    """Transcribe a narration WAV into word dicts with start/end/text."""
     audio = _resample_16k(wav_path)
     if audio.size == 0:
         return []
@@ -77,7 +72,6 @@ def transcribe_words(
         beam_size=1,
         word_timestamps=True,
         vad_filter=False,
-        initial_prompt=(initial_prompt or None),
     )
     words: list[dict[str, Any]] = []
     for seg in segments:
@@ -90,6 +84,87 @@ def transcribe_words(
                 }
             )
     LOG.info("whisper: %d words, lang=%s, dur=%.2fs", len(words), info.language, info.duration)
+    return words
+
+
+def _norm_token(word: str) -> str:
+    return re.sub(r"[^0-9a-z']", "", word.lower())
+
+
+def align_script_words(
+    script: str,
+    heard: list[dict[str, Any]],
+    min_match: float = 0.5,
+) -> list[dict[str, Any]]:
+    """Take the words from the script and the timings from the transcription.
+
+    Whisper mishears ("JSON" as "Jason") and, over the silence most scenes end
+    with, invents words and repeats whole sentences. The script is known, so it
+    supplies the text; the transcription only says when each word is spoken.
+    Words the transcription missed get an interpolated slot between their
+    neighbours. Returns [] when too few words line up, so the caller can fall
+    back to linear timing rather than trust a bad alignment.
+    """
+    tokens = re.findall(r"\S+", script or "")
+    if not tokens or not heard:
+        return []
+
+    matcher = difflib.SequenceMatcher(
+        a=[_norm_token(w["word"]) for w in heard],
+        b=[_norm_token(t) for t in tokens],
+        autojunk=False,
+    )
+    blocks = [b for b in matcher.get_matching_blocks() if b.size]
+    matched = sum(b.size for b in blocks)
+    if matched < max(1, int(len(tokens) * min_match)):
+        return []
+
+    spans: list[tuple[float, float] | None] = [None] * len(tokens)
+    for block in blocks:
+        for k in range(block.size):
+            source = heard[block.a + k]
+            spans[block.b + k] = (float(source["start"]), float(source["end"]))
+
+    durations = sorted(max(0.08, span[1] - span[0]) for span in spans if span and span[1] > span[0])
+    typical = durations[len(durations) // 2] if durations else 0.25
+    # Words heard before the first match usually belong to the first script token
+    # ("Render Kit" heard for "RenderKit."), so they set where the gap starts.
+    lead = heard[: blocks[0].a]
+
+    index = 0
+    while index < len(tokens):
+        if spans[index] is not None:
+            index += 1
+            continue
+        end_of_gap = index
+        while end_of_gap < len(tokens) and spans[end_of_gap] is None:
+            end_of_gap += 1
+        previous = spans[index - 1] if index else None
+        following = spans[end_of_gap] if end_of_gap < len(tokens) else None
+        if previous and following:
+            step = max(0.0, following[0] - previous[1]) / (end_of_gap - index)
+            for k in range(index, end_of_gap):
+                start = previous[1] + step * (k - index)
+                spans[k] = (start, start + step)
+        elif following:
+            start = float(lead[0]["start"]) if lead else max(0.0, following[0] - typical * (end_of_gap - index))
+            step = max(0.0, following[0] - start) / (end_of_gap - index)
+            for k in range(index, end_of_gap):
+                spans[k] = (start + step * (k - index), start + step * (k - index + 1))
+        else:
+            start = previous[1] if previous else 0.0
+            for k in range(index, end_of_gap):
+                spans[k] = (start + typical * (k - index), start + typical * (k - index + 1))
+        index = end_of_gap
+
+    words: list[dict[str, Any]] = []
+    cursor = 0.0
+    for token, span in zip(tokens, spans):
+        start, end = span or (cursor, cursor + typical)
+        start = max(start, cursor)
+        end = max(end, start + 0.05)
+        words.append({"start": round(start, 3), "end": round(end, 3), "word": f" {token}"})
+        cursor = start
     return words
 
 
@@ -163,7 +238,7 @@ def linear_fallback_cues(
     total = len(words)
     step = duration / total
     word_dicts = [
-        {"start": round(start + i * step, 3), "end": round(start + (i + 1) * step, 3), "word": w}
+        {"start": round(start + i * step, 3), "end": round(start + (i + 1) * step, 3), "word": f" {w}"}
         for i, w in enumerate(words)
     ]
     cues = build_cues(word_dicts, cfg.max_words, cfg.max_chars, cfg.min_duration, cfg.gap)
@@ -190,12 +265,8 @@ def build_scene_cues(
     audio_offset = scene_start + timing.voice_offset
     if wav_path and wav_path.exists():
         try:
-            words = transcribe_words(
-                wav_path,
-                cfg.model or whisper_model,
-                cfg.language,
-                initial_prompt=scene.narration,
-            )
+            heard = transcribe_words(wav_path, cfg.model or whisper_model, cfg.language)
+            words = align_script_words(scene.narration, heard)
             if words:
                 cues = build_cues(words, cfg.max_words, cfg.max_chars, cfg.min_duration, cfg.gap)
                 for c in cues:

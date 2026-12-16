@@ -13,6 +13,9 @@ type Unit = {
 
 const FPS_VALUES = [24, 30, 60, 120];
 
+/** The only members of the rk namespace the scene runtime defines. */
+const RK_API = ["t", "frame", "fps"];
+
 /** Mirrors renderkit.spec.KOKORO_VOICES; test/lint.test.ts fails if it drifts. */
 export const KOKORO_VOICES = [
   "af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore",
@@ -141,6 +144,16 @@ export function lintHeuristics(project: any): LintResult {
     }
     if (scene?.js && String(scene.js).includes("setTimeout") && !String(scene.js).includes("rk.")) {
       suggestions.push(`project.scenes.${i}: use the virtual clock (rk.t) rather than wall-clock timers`);
+    }
+    const unknown = new Set<string>();
+    for (const match of String(scene?.js || "").matchAll(/\brk\.([A-Za-z_$][\w$]*)/g)) {
+      if (!RK_API.includes(match[1])) unknown.add(match[1]);
+    }
+    for (const name of unknown) {
+      suggestions.push(
+        `project.scenes.${i}: rk.${name} does not exist (rk exposes ${RK_API.join(", ")}); ` +
+          `animate from the requestAnimationFrame timestamp or rk.t`,
+      );
     }
   });
 
