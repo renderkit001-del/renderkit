@@ -1,0 +1,20 @@
+{
+  "id": "rk-thumb-check",
+  "title": "Thumbnail Check",
+  "description": "Verifies the graphics pipeline from the live MCP.",
+  "tags": [
+    "test",
+    "graphic"
+  ],
+  "kind": "youtube_thumbnail",
+  "slides": [
+    {
+      "id": "cover",
+      "capture_time": 1.5,
+      "background": "#05070c",
+      "html": "<div class=\"s\"><div class=\"k\">GRAPHICS PIPELINE</div><h1>THUMB<br><span>NAIL</span></h1><div class=\"bar\"></div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#12233d,#05070c 70%);color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 90px}.k{font-size:28px;letter-spacing:.4em;color:#38bdf8;margin-bottom:26px}h1{font-size:150px;line-height:.9;margin:0;font-weight:800;letter-spacing:-.02em}h1 span{color:#38bdf8}.bar{width:340px;height:10px;margin-top:38px;background:linear-gradient(90deg,#38bdf8,#a78bfa);border-radius:6px}",
+      "js": ""
+    }
+  ]
+}
