@@ -1,7 +1,7 @@
 {
   "id": "sound-design-demo",
   "title": "Sound Design, in Code",
-  "description": "A short demonstration of RenderKit SFX: procedural whooshes, impacts and risers mixed under Kokoro narration.",
+  "description": "A short demonstration of RenderKit SFX: AI-generated whooshes, impacts and risers mixed under Kokoro narration.",
   "tags": [
     "sfx",
     "sound-design",

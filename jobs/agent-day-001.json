@@ -28,33 +28,54 @@
     {
       "id": "loop",
       "narration": "An AI agent is a loop with a goal.",
-      "html": "<div class=\"s1\">\n  <img class=\"bg\" src=\"{{img:neural}}\">\n  <div class=\"veil\"></div>\n  <div class=\"kicker\">AI AGENTS · 101</div>\n  <h1>AGENT<br><span>=</span> LOOP</h1>\n  <div class=\"orbit\"><i></i><i></i><i></i></div>\n  <div class=\"foot\">01 · THE LOOP</div>\n</div>",
-      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:#04070c}\n.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.8)}\n.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,12,.3),rgba(4,7,12,.92))}\n.kicker{position:absolute;left:10%;top:8%;color:#c4b5fd;font:600 18px/1.4 system-ui;letter-spacing:.3em}\nh1{position:absolute;left:10%;top:24%;margin:0;color:#fff;font:800 140px/.92 system-ui;letter-spacing:-.04em}\nh1 span{color:#a78bfa}\n.orbit{position:absolute;left:50%;top:62%;width:520px;height:520px;margin-left:-260px}\n.orbit i{position:absolute;left:50%;top:50%;width:88%;height:88%;margin:-44% 0 0 -44%;border:1px solid rgba(167,139,250,.28);border-radius:50%;animation:spin 9s linear infinite}\n.orbit i:nth-child(2){animation-direction:reverse;animation-duration:13s;border-color:rgba(103,232,249,.22)}\n.orbit i:nth-child(3){animation-duration:7s;border-style:dashed;border-color:rgba(251,191,36,.25)}\n.foot{position:absolute;left:10%;top:74%;color:#64748b;font:600 15px/1.4 system-ui;letter-spacing:.3em}\n@keyframes spin{to{transform:rotate(360deg)}}",
-      "images": [
-        {
-          "name": "neural",
-          "prompt": "abstract glowing neural network nodes, dark violet and teal, vertical composition, cinematic depth of field, minimal, high detail"
-        }
-      ]
+      "html": "<div class=\"s1\">\n  <div class=\"bg\"></div>\n  <div class=\"veil\"></div>\n  <div class=\"kicker\">AI AGENTS · 101</div>\n  <h1>AGENT<br><span>=</span> LOOP</h1>\n  <div class=\"orbit\"><i></i><i></i><i></i></div>\n  <div class=\"foot\">01 · THE LOOP</div>\n</div>",
+      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:#04070c}\n.bg{background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.8)}\n.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,12,.3),rgba(4,7,12,.92))}\n.kicker{position:absolute;left:10%;top:8%;color:#c4b5fd;font:600 18px/1.4 system-ui;letter-spacing:.3em}\nh1{position:absolute;left:10%;top:24%;margin:0;color:#fff;font:800 140px/.92 system-ui;letter-spacing:-.04em}\nh1 span{color:#a78bfa}\n.orbit{position:absolute;left:50%;top:62%;width:520px;height:520px;margin-left:-260px}\n.orbit i{position:absolute;left:50%;top:50%;width:88%;height:88%;margin:-44% 0 0 -44%;border:1px solid rgba(167,139,250,.28);border-radius:50%;animation:spin 9s linear infinite}\n.orbit i:nth-child(2){animation-direction:reverse;animation-duration:13s;border-color:rgba(103,232,249,.22)}\n.orbit i:nth-child(3){animation-duration:7s;border-style:dashed;border-color:rgba(251,191,36,.25)}\n.foot{position:absolute;left:10%;top:74%;color:#64748b;font:600 15px/1.4 system-ui;letter-spacing:.3em}\n@keyframes spin{to{transform:rotate(360deg)}}"
     },
     {
       "id": "tools",
       "narration": "It calls tools, reads the result, and tries again.",
       "html": "<div class=\"s2\">\n  <div class=\"eyebrow\">02 · THE TOOLS</div>\n  <div class=\"stack\">\n    <div class=\"row\"><span>01</span><strong>CALL</strong><em>pick a tool</em></div>\n    <div class=\"row\"><span>02</span><strong>READ</strong><em>inspect the result</em></div>\n    <div class=\"row hi\"><span>03</span><strong>RETRY</strong><em>closer to the goal</em></div>\n  </div>\n  <div class=\"dotline\"><i></i><i></i><i></i></div>\n</div>",
-      "css": ".s2{position:absolute;inset:0;background:radial-gradient(circle at 50% 20%,#151027,#05070c 66%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:10%;top:9%;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}\n.stack{position:absolute;left:10%;right:10%;top:26%;display:flex;flex-direction:column;gap:22px}\n.row{border:1px solid #2a2444;border-radius:18px;padding:28px 32px;background:rgba(21,16,39,.7);opacity:0;transform:translateY(40px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}\n.row:nth-child(2){animation-delay:.18s}\n.row:nth-child(3){animation-delay:.36s}\n.row span{color:#64748b;font:600 16px/1.4 ui-monospace,monospace;letter-spacing:.2em}\n.row strong{display:inline-block;margin-left:16px;font:800 44px/1.1 system-ui;letter-spacing:.02em}\n.row em{display:block;margin-top:6px;color:#94a3b8;font:400 20px/1.4 system-ui;font-style:normal}\n.row.hi{border-color:#a78bfa;background:rgba(88,28,135,.32)}\n.row.hi strong{color:#c4b5fd}\n.dotline{position:absolute;left:10%;bottom:24%;display:flex;gap:14px}\n.dotline i{width:14px;height:14px;border-radius:50%;background:#a78bfa;opacity:.2}\n.dotline i:nth-child(2){opacity:.5}\n.dotline i:nth-child(3){opacity:1}\n@keyframes rise{to{opacity:1;transform:none}}"
+      "css": ".s2{position:absolute;inset:0;background:radial-gradient(circle at 50% 20%,#151027,#05070c 66%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:10%;top:9%;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.3em}\n.stack{position:absolute;left:10%;right:10%;top:26%;display:flex;flex-direction:column;gap:22px}\n.row{border:1px solid #2a2444;border-radius:18px;padding:28px 32px;background:rgba(21,16,39,.7);opacity:0;transform:translateY(40px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}\n.row:nth-child(2){animation-delay:.18s}\n.row:nth-child(3){animation-delay:.36s}\n.row span{color:#64748b;font:600 16px/1.4 ui-monospace,monospace;letter-spacing:.2em}\n.row strong{display:inline-block;margin-left:16px;font:800 44px/1.1 system-ui;letter-spacing:.02em}\n.row em{display:block;margin-top:6px;color:#94a3b8;font:400 20px/1.4 system-ui;font-style:normal}\n.row.hi{border-color:#a78bfa;background:rgba(88,28,135,.32)}\n.row.hi strong{color:#c4b5fd}\n.dotline{position:absolute;left:10%;bottom:24%;display:flex;gap:14px}\n.dotline i{width:14px;height:14px;border-radius:50%;background:#a78bfa;opacity:.2}\n.dotline i:nth-child(2){opacity:.5}\n.dotline i:nth-child(3){opacity:1}\n@keyframes rise{to{opacity:1;transform:none}}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}"
     },
     {
       "id": "memory",
       "narration": "It writes down what worked, so tomorrow costs less.",
       "html": "<div class=\"s3\">\n  <div class=\"eyebrow\">03 · THE MEMORY</div>\n  <div class=\"grid\" id=\"mem\"></div>\n  <div class=\"quote\">“what worked, kept.”</div>\n</div>",
-      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 30% 15%,#0b1a2a,#05070c 68%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:10%;top:9%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}\n.grid{position:absolute;left:10%;top:22%;display:grid;grid-template-columns:repeat(5,88px);gap:14px}\n.grid i{height:88px;border-radius:14px;background:#101b2c;border:1px solid #1e2f45}\n.grid i.on{background:linear-gradient(135deg,#0e7490,#7c3aed);box-shadow:0 0 22px rgba(124,58,237,.35)}\n.quote{position:absolute;left:10%;bottom:24%;font:italic 500 32px/1.4 Georgia,serif;color:#94a3b8}",
+      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 30% 15%,#0b1a2a,#05070c 68%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}\n.eyebrow{position:absolute;left:10%;top:9%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}\n.grid{position:absolute;left:10%;top:22%;display:grid;grid-template-columns:repeat(5,88px);gap:14px}\n.grid i{height:88px;border-radius:14px;background:#101b2c;border:1px solid #1e2f45}\n.grid i.on{background:linear-gradient(135deg,#0e7490,#7c3aed);box-shadow:0 0 22px rgba(124,58,237,.35)}\n.quote{position:absolute;left:10%;bottom:24%;font:italic 500 32px/1.4 Georgia,serif;color:#94a3b8}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}",
       "js": "const g=document.getElementById('mem');const cells=[];\nfor(let i=0;i<20;i++){const d=document.createElement('i');g.appendChild(d);cells.push(d)}\nrequestAnimationFrame(function loop(){\n  const n=Math.min(20,Math.floor(rk.t*3.2));\n  cells.forEach((c,i)=>c.classList.toggle('on',i<n));\n  requestAnimationFrame(loop);\n});"
     },
     {
       "id": "care",
       "narration": "Your job is to give it a goal worth looping for.",
       "html": "<div class=\"s4\">\n  <div class=\"eyebrow\">04 · THE GOAL</div>\n  <h1>GIVE IT A<br><span>GOAL</span><br>WORTH THE LOOP</h1>\n  <div class=\"line\"></div>\n  <div class=\"foot\">RENDERKIT · AI AGENTS · 60FPS</div>\n</div>",
-      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a1030,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:12%;width:100%;text-align:center;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh1{position:absolute;left:10%;top:26%;margin:0;font:800 88px/1.06 system-ui;letter-spacing:-.03em;opacity:0;transform:translateY(30px);animation:rise 1s .3s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span{color:#a78bfa}\n.line{position:absolute;left:10%;bottom:24%;width:0;height:2px;background:#7c3aed;animation:grow 1.2s 1s ease-out forwards}\n.foot{position:absolute;left:10%;top:76%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.28em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes rise{to{opacity:1;transform:none}}\n@keyframes grow{to{width:38%}}"
+      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a1030,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:12%;width:100%;text-align:center;color:#c4b5fd;font:600 17px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh1{position:absolute;left:10%;top:26%;margin:0;font:800 88px/1.06 system-ui;letter-spacing:-.03em;opacity:0;transform:translateY(30px);animation:rise 1s .3s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span{color:#a78bfa}\n.line{position:absolute;left:10%;bottom:24%;width:0;height:2px;background:#7c3aed;animation:grow 1.2s 1s ease-out forwards}\n.foot{position:absolute;left:10%;top:76%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.28em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes rise{to{opacity:1;transform:none}}\n@keyframes grow{to{width:38%}}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}"
+    }
+  ],
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.4,
+      "volume": 0.45
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 5.5,
+      "duration": 1.1,
+      "volume": 0.55
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 9.0,
+      "duration": 1.2,
+      "volume": 0.45
     }
   ]
 }

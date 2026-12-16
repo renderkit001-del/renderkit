@@ -1,0 +1,132 @@
+{
+  "id": "deep-work-long",
+  "title": "Deep Work: The Door",
+  "description": "A two-minute vertical field guide to attention, doors and the first noisy hour.",
+  "tags": [
+    "focus",
+    "deep-work",
+    "vertical",
+    "60fps"
+  ],
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "bf_emma",
+    "speed": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 7,
+    "max_chars": 48,
+    "html": "<div class=\"rk-caption\">{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;padding:.28em .7em;border-radius:.16em;background:rgba(4,8,14,.62);color:#fff;font:600 44px/1.32 system-ui;text-align:center}\n.rk-caption .rk-w{white-space:pre}.rk-caption .rk-active{color:#fbbf24}"
+  },
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.6,
+      "volume": 0.5
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 22.0,
+      "duration": 1.3,
+      "volume": 0.6
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 44.0,
+      "duration": 1.4,
+      "volume": 0.5
+    },
+    {
+      "name": "boom",
+      "prompt": "wide cinematic boom",
+      "start": 66.0,
+      "duration": 1.4,
+      "volume": 0.6
+    },
+    {
+      "name": "close",
+      "prompt": "soft closing whoosh",
+      "start": 130.0,
+      "duration": 1.6,
+      "volume": 0.45
+    }
+  ],
+  "render": {
+    "screenshot_format": "jpeg",
+    "jpeg_quality": 92,
+    "encoder_preset": "veryfast",
+    "crf": 21,
+    "maxrate_mbps": 5,
+    "max_chunk_seconds": 20,
+    "max_chunks": 16
+  },
+  "scenes": [
+    {
+      "id": "asset",
+      "narration": "Your attention is the most valuable thing you own. Guard it like a door, not a hallway. Every open tab is a small leak. Every notification is a hand on your shoulder. Deep work begins when you decide that one thing deserves the next hour.",
+      "html": "<div class=\"s\"><div class=\"k\">A FIELD GUIDE</div><h1>DEEP WORK<br><span>IS A DOOR</span></h1><div class=\"ring\"></div><div class=\"f\">01 · ATTENTION</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#0b1a2a,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:10%;top:12%;color:#7dd3fc;font:600 17px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:10%;top:27%;margin:0;font:800 122px/.94 system-ui;letter-spacing:-.04em}h1 span{color:#fbbf24}.ring{position:absolute;left:50%;top:62%;width:560px;height:560px;margin-left:-280px;border:1px solid rgba(103,232,249,.2);border-radius:50%;animation:spin 16s linear infinite}.f{position:absolute;left:10%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.25em}@keyframes spin{to{transform:rotate(360deg)}}",
+      "js": ""
+    },
+    {
+      "id": "door",
+      "narration": "Close the door behind you. A door is not a wall; it is a choice you can reopen. For the next hour, you are unreachable, unimportant, and unavailable. That is not rude. That is how something difficult finally gets the room it needs.",
+      "html": "<div class=\"s\"><div class=\"k\">02 · THE DOOR</div><div class=\"door\"><i></i></div><div class=\"quote\">“Close it behind you.”</div><div class=\"f\">ONE TASK</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#0b1220,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:10%;top:11%;color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.door{position:absolute;left:50%;top:27%;width:360px;height:620px;margin-left:-180px;border:2px solid #24304a;border-radius:12px;background:linear-gradient(90deg,rgba(15,23,42,.8),rgba(15,23,42,.2));overflow:hidden}.door i{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(251,191,36,.35),transparent 60%);animation:open 2s ease-out forwards}.quote{position:absolute;left:10%;top:68%;font:italic 500 32px/1.5 Georgia;color:#e2e8f0}.f{position:absolute;left:10%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.25em}@keyframes open{from{transform:translateX(-100%)}to{transform:none}}",
+      "js": ""
+    },
+    {
+      "id": "hour",
+      "narration": "One task. One tab. One hour. The first ten minutes are noise; stay past them. Attention is not a light switch. It is a slow door that opens when you stop feeding the hallway. Give the hour a chance to become quiet.",
+      "html": "<div class=\"s\"><div class=\"k\">03 · THE HOUR</div><div class=\"dial\"><svg viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"176\" class=\"track\"/><circle cx=\"200\" cy=\"200\" r=\"176\" class=\"arc\" id=\"arc\"/></svg><div class=\"time\">1:00:00</div></div><div class=\"note\">NOISE → SIGNAL</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1626,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:10%;transform:translateX(-50%);color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.dial{position:absolute;left:50%;top:24%;width:620px;height:620px;margin-left:-310px}.dial svg{width:100%;height:100%;transform:rotate(-90deg)}.track{fill:none;stroke:#1e293b;stroke-width:10}.arc{fill:none;stroke:#22d3ee;stroke-width:10;stroke-linecap:round;stroke-dasharray:1106;stroke-dashoffset:1106}.time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 84px/1 system-ui}.note{position:absolute;left:0;bottom:13%;width:100%;text-align:center;color:#94a3b8;font:600 19px/1.4 system-ui;letter-spacing:.28em}",
+      "js": "const a=document.getElementById('arc'),L=1106;requestAnimationFrame(function l(){a.style.strokeDashoffset=String(L*(1-Math.min(1,rk.t/rk.duration)));requestAnimationFrame(l)});"
+    },
+    {
+      "id": "noise",
+      "narration": "The noise is not a stop sign. It is the sound of your attention changing rooms. The impulse to check something is not information; it is withdrawal. Let the wave pass through you without answering it. The signal arrives after the noise gets bored.",
+      "html": "<div class=\"s\"><div class=\"k\">04 · THE NOISE</div><div class=\"wave\" id=\"wave\"></div><div class=\"quote\">“Stay past the noise.”</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(160deg,#101024,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:10%;top:11%;color:#c4b5fd;font:600 16px/1.4 system-ui;letter-spacing:.3em}.wave{position:absolute;left:8%;right:8%;top:30%;height:500px;display:flex;align-items:center;gap:6px}.wave i{flex:1;background:#22d3ee;border-radius:4px;opacity:.8}.quote{position:absolute;left:10%;bottom:14%;font:italic 500 32px/1.5 Georgia;color:#e2e8f0}",
+      "js": "const w=document.getElementById('wave');const b=[];for(let i=0;i<28;i++){const x=document.createElement('i');w.appendChild(x);b.push(x)}requestAnimationFrame(function l(){b.forEach((x,i)=>{x.style.height=(20+Math.abs(Math.sin(rk.t*2+i*.5))*460)+'px'});requestAnimationFrame(l)});"
+    },
+    {
+      "id": "return",
+      "narration": "Focus is a place you return to. Build the door, keep it small, and come back tomorrow. You are not training a perfect session. You are training a relationship with a room where one thing matters more than the ping.",
+      "html": "<div class=\"s\"><div class=\"k\">05 · THE RETURN</div><h1>RETURN<br><span>DAILY</span></h1><div class=\"line\"></div><div class=\"f\">BUILD THE DOOR</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0f2233,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:14%;transform:translateX(-50%);color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}h1{position:absolute;left:50%;top:33%;transform:translateX(-50%);margin:0;font:800 118px/.94 system-ui;letter-spacing:-.04em;text-align:center}h1 span{color:#fbbf24}.line{position:absolute;left:50%;top:62%;width:0;height:2px;background:#38bdf8;animation:grow 1.3s .5s ease-out forwards}.f{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.25em}@keyframes grow{to{width:30%}}",
+      "js": ""
+    },
+    {
+      "id": "close",
+      "narration": "The door is not a metaphor. It is a habit with a handle. Put the handle where your hand expects it. Protect the first hour. Let the rest of the day be loud. You will be surprised how much one quiet room can change.",
+      "html": "<div class=\"s\"><div class=\"k\">THE DOOR</div><h2>ONE TASK.<br>ONE HOUR.<br><span>ONE DOOR.</span></h2><div class=\"f\">RENDERKIT · CODE ONLY · 60FPS</div></div>",
+      "css": ".s{position:absolute;inset:0;background:linear-gradient(180deg,#0b1220,#04070c);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}h2{position:absolute;left:10%;top:30%;margin:0;font:800 96px/1.05 system-ui;letter-spacing:-.03em}h2 span{color:#fbbf24}.f{position:absolute;left:10%;bottom:10%;color:#475569;font:600 14px/1.4 system-ui;letter-spacing:.22em}",
+      "js": ""
+    },
+    {
+      "id": "epilogue",
+      "narration": "The door is a practice, not a place. You will forget it, break it, and rebuild it. That is the work. Return before you feel ready, stay past the noise, and let one quiet hour remind you that attention is still yours to give.",
+      "html": "<div class='s'><div class='k'>EPILOGUE</div><div class='door'></div><h2>RETURN<br><span>BEFORE READY</span></h2><div class='f'>THE DOOR · 60FPS · CODE ONLY</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2a,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:10%;top:10%;color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.door{position:absolute;left:50%;top:20%;width:420px;height:560px;margin-left:-210px;border:2px solid #24304a;border-radius:12px;background:linear-gradient(90deg,rgba(15,23,42,.7),rgba(15,23,42,.15))}.door:after{content:'';position:absolute;right:28px;top:50%;width:12px;height:12px;border-radius:50%;background:#fbbf24}h2{position:absolute;left:10%;top:62%;margin:0;font:800 82px/.98 system-ui;letter-spacing:-.03em}h2 span{color:#fbbf24}.f{position:absolute;left:10%;bottom:8%;color:#475569;font:600 13px/1.4 system-ui;letter-spacing:.2em}"
+    },
+    {
+      "id": "next-door",
+      "narration": "The next door is already waiting. It will not open by itself, and it will not stay open forever. That is the deal. You get to choose what deserves the next hour, and you get to choose it again tomorrow. Build the room, close the door, and give one thing your full attention. The world will still be loud when you come back.",
+      "html": "<div class='s'><div class='k'>THE NEXT DOOR</div><div class='door'></div><h2>CHOOSE<br><span>THE HOUR</span></h2><div class='f'>DEEP WORK · 60FPS · CODE ONLY</div></div>",
+      "css": ".s{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0b1a2a,#04070c 70%);color:#fff;font-family:system-ui}.k{position:absolute;left:50%;top:11%;transform:translateX(-50%);color:#7dd3fc;font:600 16px/1.4 system-ui;letter-spacing:.3em}.door{position:absolute;left:50%;top:18%;width:360px;height:480px;margin-left:-180px;border:2px solid #24304a;border-radius:12px;background:linear-gradient(90deg,rgba(15,23,42,.7),rgba(15,23,42,.1))}.door:after{content:'';position:absolute;right:24px;top:50%;width:11px;height:11px;border-radius:50%;background:#fbbf24}h2{position:absolute;left:50%;top:62%;transform:translateX(-50%);margin:0;font:800 78px/1 system-ui;letter-spacing:-.03em;text-align:center}h2 span{color:#fbbf24}.f{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);color:#475569;font:600 13px/1.4 system-ui;letter-spacing:.2em}"
+    }
+  ]
+}

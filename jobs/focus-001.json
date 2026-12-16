@@ -27,46 +27,57 @@
     {
       "id": "hook",
       "narration": "Your attention is the most valuable thing you own.",
-      "html": "<div class=\"s1\">\n  <img class=\"bg\" src=\"{{img:mist}}\">\n  <div class=\"veil\"></div>\n  <div class=\"kicker\">A 60 SECOND FIELD GUIDE</div>\n  <h1><span>DEEP</span><span>WORK</span><span>IS A</span><span class=\"amber\">DOOR</span></h1>\n  <div class=\"foot\">01 · ATTENTION</div>\n</div>",
-      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:#04070c}\n.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.62) contrast(1.1)}\n.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,12,.35),rgba(4,7,12,.9))}\n.kicker{position:absolute;left:10%;top:9%;color:#bae6fd;font:600 19px/1.4 system-ui;letter-spacing:.3em}\nh1{position:absolute;left:10%;top:26%;margin:0;color:#fff;font:800 138px/.92 system-ui;letter-spacing:-.04em}\nh1 span{display:block;opacity:0;transform:translateY(60px);animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span:nth-child(2){animation-delay:.16s}\nh1 span:nth-child(3){animation-delay:.32s;font-size:96px;color:#94a3b8}\nh1 span:nth-child(4){animation-delay:.48s;color:#fbbf24;font-size:96px}\n.foot{position:absolute;left:10%;bottom:16%;color:#64748b;font:600 17px/1.4 system-ui;letter-spacing:.26em}\n@keyframes rise{to{opacity:1;transform:none}}",
-      "js": "",
-      "images": [
-        {
-          "name": "mist",
-          "prompt": "misty pine valley at dawn, vertical composition, deep teal fog, cinematic minimal, high detail",
-          "width": 1080,
-          "height": 1920
-        }
-      ]
+      "html": "<div class=\"s1\">\n  <div class=\"bg\"></div>\n  <div class=\"veil\"></div>\n  <div class=\"kicker\">A 60 SECOND FIELD GUIDE</div>\n  <h1><span>DEEP</span><span>WORK</span><span>IS A</span><span class=\"amber\">DOOR</span></h1>\n  <div class=\"foot\">01 · ATTENTION</div>\n</div>",
+      "css": ".s1{position:absolute;inset:0;overflow:hidden;background:#04070c}\n.bg{background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.62) contrast(1.1)}\n.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,12,.35),rgba(4,7,12,.9))}\n.kicker{position:absolute;left:10%;top:9%;color:#bae6fd;font:600 19px/1.4 system-ui;letter-spacing:.3em}\nh1{position:absolute;left:10%;top:26%;margin:0;color:#fff;font:800 138px/.92 system-ui;letter-spacing:-.04em}\nh1 span{display:block;opacity:0;transform:translateY(60px);animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span:nth-child(2){animation-delay:.16s}\nh1 span:nth-child(3){animation-delay:.32s;font-size:96px;color:#94a3b8}\nh1 span:nth-child(4){animation-delay:.48s;color:#fbbf24;font-size:96px}\n.foot{position:absolute;left:10%;bottom:16%;color:#64748b;font:600 17px/1.4 system-ui;letter-spacing:.26em}\n@keyframes rise{to{opacity:1;transform:none}}",
+      "js": ""
     },
     {
       "id": "close",
       "narration": "Close the door behind you. One task, one tab, one hour.",
-      "html": "<div class=\"s2\">\n  <img class=\"bg\" src=\"{{img:door}}\">\n  <div class=\"veil\"></div>\n  <div class=\"big\">ONE<br>TASK.</div>\n  <div class=\"list\"><span>✓ one tab</span><span>✓ one hour</span><span>✓ no phone</span></div>\n</div>",
-      "css": ".s2{position:absolute;inset:0;overflow:hidden;background:#070b12}\n.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.8)}\n.veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,7,12,.88) 0%,rgba(4,7,12,.45) 60%,rgba(4,7,12,.25) 100%)}\n.big{position:absolute;left:10%;top:22%;margin:0;color:#fff;font:800 120px/.95 system-ui;letter-spacing:-.04em;text-shadow:0 8px 40px rgba(0,0,0,.5)}\n.list{position:absolute;left:10%;top:58%;display:flex;flex-direction:column;gap:22px}\n.list span{font:500 34px/1.4 system-ui;color:#cbd5e1;opacity:0;transform:translateX(-24px);animation:slide .6s cubic-bezier(.2,.7,.2,1) forwards}\n.list span:nth-child(2){animation-delay:.18s}\n.list span:nth-child(3){animation-delay:.36s;color:#fbbf24}\n@keyframes slide{to{opacity:1;transform:none}}",
-      "js": "",
-      "images": [
-        {
-          "name": "door",
-          "prompt": "warm lit doorway in dark concrete wall at night, vertical composition, cinematic light beam, minimal",
-          "width": 1080,
-          "height": 1920
-        }
-      ]
+      "html": "<div class=\"s2\">\n  <div class=\"bg\"></div>\n  <div class=\"veil\"></div>\n  <div class=\"big\">ONE<br>TASK.</div>\n  <div class=\"list\"><span>✓ one tab</span><span>✓ one hour</span><span>✓ no phone</span></div>\n</div>",
+      "css": ".s2{position:absolute;inset:0;overflow:hidden;background:#070b12}\n.bg{background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.8)}\n.veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,7,12,.88) 0%,rgba(4,7,12,.45) 60%,rgba(4,7,12,.25) 100%)}\n.big{position:absolute;left:10%;top:22%;margin:0;color:#fff;font:800 120px/.95 system-ui;letter-spacing:-.04em;text-shadow:0 8px 40px rgba(0,0,0,.5)}\n.list{position:absolute;left:10%;top:58%;display:flex;flex-direction:column;gap:22px}\n.list span{font:500 34px/1.4 system-ui;color:#cbd5e1;opacity:0;transform:translateX(-24px);animation:slide .6s cubic-bezier(.2,.7,.2,1) forwards}\n.list span:nth-child(2){animation-delay:.18s}\n.list span:nth-child(3){animation-delay:.36s;color:#fbbf24}\n@keyframes slide{to{opacity:1;transform:none}}",
+      "js": ""
     },
     {
       "id": "hour",
       "narration": "The first ten minutes are noise. Stay past them.",
       "html": "<div class=\"s3\">\n  <div class=\"eyebrow\">THE FIRST HOUR</div>\n  <div class=\"dial\"><svg viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"176\" class=\"track\"/><circle cx=\"200\" cy=\"200\" r=\"176\" class=\"arc\" id=\"arc\"/></svg><div class=\"time\">1:00:00</div></div>\n  <div class=\"label\">NOISE → SIGNAL</div>\n</div>",
-      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0b1626,#04070c 68%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:13%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em}\n.dial{position:absolute;left:50%;top:30%;width:640px;height:640px;transform:translateX(-50%)}\n.dial svg{width:100%;height:100%;transform:rotate(-90deg)}\n.track{fill:none;stroke:#1e293b;stroke-width:10}\n.arc{fill:none;stroke:#22d3ee;stroke-width:10;stroke-linecap:round;stroke-dasharray:1106;stroke-dashoffset:1106}\n.time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 86px/1 system-ui;letter-spacing:-.02em}\n.label{position:absolute;bottom:14%;width:100%;text-align:center;color:#94a3b8;font:600 20px/1.4 system-ui;letter-spacing:.3em}",
+      "css": ".s3{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0b1626,#04070c 68%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:13%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em}\n.dial{position:absolute;left:50%;top:30%;width:640px;height:640px;transform:translateX(-50%)}\n.dial svg{width:100%;height:100%;transform:rotate(-90deg)}\n.track{fill:none;stroke:#1e293b;stroke-width:10}\n.arc{fill:none;stroke:#22d3ee;stroke-width:10;stroke-linecap:round;stroke-dasharray:1106;stroke-dashoffset:1106}\n.time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 86px/1 system-ui;letter-spacing:-.02em}\n.label{position:absolute;bottom:14%;width:100%;text-align:center;color:#94a3b8;font:600 20px/1.4 system-ui;letter-spacing:.3em}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}",
       "js": "const arc=document.getElementById('arc');\nconst LEN=1106;\nrequestAnimationFrame(function loop(){\n  const p=Math.min(1,rk.t/Math.max(1,rk.duration));\n  arc.style.strokeDashoffset=String(LEN*(1-p));\n  requestAnimationFrame(loop);\n});"
     },
     {
       "id": "return",
       "narration": "Focus is a place you return to. Build the door.",
       "html": "<div class=\"s4\">\n  <div class=\"eyebrow\">THE RETURN</div>\n  <h1>RETURN<br><span>DAILY</span></h1>\n  <div class=\"line\"></div>\n  <div class=\"foot\">RENDERKIT · KOKORO · WHISPER</div>\n</div>",
-      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0f2233,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:18%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh1{position:absolute;top:34%;left:0;width:100%;text-align:center;margin:0;font:800 132px/.92 system-ui;letter-spacing:-.04em;opacity:0;transform:scale(.95);animation:pop 1.2s .35s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span{color:#fbbf24}\n.line{position:absolute;left:50%;top:62%;width:0;height:2px;background:#38bdf8;transform:translateX(-50%);animation:grow 1.3s 1s ease-out forwards}\n.foot{position:absolute;bottom:17%;width:100%;text-align:center;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}\n@keyframes grow{to{width:26%}}",
+      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#0f2233,#05070c 70%);color:#fff;font-family:system-ui,sans-serif}\n.eyebrow{position:absolute;top:18%;width:100%;text-align:center;color:#7dd3fc;font:600 18px/1.4 system-ui;letter-spacing:.34em;opacity:0;animation:fade 1s .1s forwards}\nh1{position:absolute;top:34%;left:0;width:100%;text-align:center;margin:0;font:800 132px/.92 system-ui;letter-spacing:-.04em;opacity:0;transform:scale(.95);animation:pop 1.2s .35s cubic-bezier(.2,.7,.2,1) forwards}\nh1 span{color:#fbbf24}\n.line{position:absolute;left:50%;top:62%;width:0;height:2px;background:#38bdf8;transform:translateX(-50%);animation:grow 1.3s 1s ease-out forwards}\n.foot{position:absolute;bottom:17%;width:100%;text-align:center;color:#475569;font:600 16px/1.4 system-ui;letter-spacing:.28em;opacity:0;animation:fade 1s 1.5s forwards}\n@keyframes fade{to{opacity:1}}\n@keyframes pop{to{opacity:1;transform:none}}\n@keyframes grow{to{width:26%}}\n.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#13263a,#05070c 72%);filter:saturate(.8) contrast(1.05) brightness(.85)}",
       "js": ""
+    }
+  ],
+  "transition": {
+    "duration": 0.5,
+    "color": "#05070c"
+  },
+  "sfx": [
+    {
+      "name": "whoosh",
+      "prompt": "cinematic whoosh",
+      "start": 0.1,
+      "duration": 1.4,
+      "volume": 0.45
+    },
+    {
+      "name": "impact",
+      "prompt": "deep cinematic impact",
+      "start": 5.5,
+      "duration": 1.1,
+      "volume": 0.55
+    },
+    {
+      "name": "riser",
+      "prompt": "tension riser",
+      "start": 9.0,
+      "duration": 1.2,
+      "volume": 0.45
     }
   ]
 }
