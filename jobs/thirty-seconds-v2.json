@@ -1,7 +1,7 @@
 {
-  "id": "thirty-seconds-v2",
-  "title": "Thirty Seconds of Light (v2)",
-  "description": "Second 30-second render, after the caption prompt fix.",
+  "id": "thirty-seconds",
+  "title": "Thirty Seconds of Light",
+  "description": "A 30-second proof render through the public MCP endpoint.",
   "tags": [
     "test",
     "30s",
