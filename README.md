@@ -148,7 +148,7 @@ curl -X POST -H "Authorization: Bearer $GH_PAT" -H "Accept: application/vnd.gith
 The run URL and the release tag `render-<id>` are returned. Outputs:
 
 - Release: `https://github.com/renderkit001-del/renderkit/releases/tag/render-<id>` with `video.mp4`, `poster.jpg`, `captions.vtt`, `captions.srt`.
-- Gallery: `https://renderkit001-del.github.io/renderkit/` (video embedded when ≤90MB, release link otherwise).
+- Gallery: `https://renderkit001-del.github.io/renderkit/` (video embedded when ≤10MB, release link otherwise).
 
 ### The "GitHub cancelled my old job" problem
 
@@ -256,9 +256,9 @@ renderkit instabox cleanup --max-age 6
 | Render run stays queued / older run cancelled | Unique `render-<id>` concurrency groups are already configured. Do not add a workflow-wide `concurrency: github.workflow`; give each render a distinct id. |
 | First render is slow | Models (Kokoro ~340MB, Whisper ~150MB, Chromium ~170MB) are downloaded once and cached by Actions cache. |
 | `Whisper` returns no words | The engine resamples narration to 16kHz before transcription; silent scenes use linear timing. |
-| Video missing from Pages | GitHub Pages has a 100MB file limit; files >90MB stay on the release and the gallery links there. |
+| Video missing from Pages | The gh-pages copy goes through the Contents API, which times out or rejects blobs over ~40MB. Videos above `MAX_EMBED_MB` (10MB) stay on the release and the gallery links there, so the entry still publishes. |
 | Private repo Pages 404 | GitHub Free Pages requires a public repository (or Pro/Team for private). |
-| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. Previews also self-delete at TTL. |
+| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. A full `quota_exceeded` plan now reclaims the oldest `renderkit-` sandbox and retries once. Previews also self-delete at TTL. |
 | AI SFX fails to start | First run downloads ~1.76GB into `~/.cache/renderkit`; ensure disk/network. The model is ungated and needs no HF token. |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
 | Optional image URL missing | The engine falls back to a designed gradient and keeps rendering; demos are code-only. |

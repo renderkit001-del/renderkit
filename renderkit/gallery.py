@@ -11,9 +11,16 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from .config import human_duration, now_iso, write_json_atomic
+from .config import LOG, human_duration, now_iso, write_json_atomic
 
-MAX_VIDEO_MB = 90  # GitHub Pages hard file limit is 100 MB
+# The gh-pages copy is pushed through the GitHub Contents API, which rejects
+# blobs above ~40 MB ("Sorry, the file is too large to be processed") and starts
+# timing out on large base64 bodies well before that. Anything bigger is served
+# from the release asset instead, so a long film still gets a gallery entry.
+MAX_EMBED_MB = 10.0
+MAX_VIDEO_MB = MAX_EMBED_MB  # kept for callers that still import the old name
+# Status codes that mean "this blob is too big for the Contents API".
+_TOO_LARGE_STATUSES = (403, 413, 422)
 
 
 def _sha256(path: Path) -> str:
@@ -125,18 +132,19 @@ def add_video(
             video_url = release_url
     if poster and poster.exists():
         shutil.copy2(poster, media / "poster.jpg")
-    if vtt and vtt.exists():
-        shutil.copy2(vtt, media / "captions.vtt")
-    if srt and srt.exists():
-        shutil.copy2(srt, media / "captions.srt")
+    copied: dict[str, str] = {}
+    for src, name in ((vtt, "captions.vtt"), (srt, "captions.srt")):
+        if src and src.exists() and src.stat().st_size:
+            shutil.copy2(src, media / name)
+            copied[name] = f"media/{meta['id']}/{name}"
     (media / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     entry = entry_from_meta(
         meta,
         poster=f"media/{meta['id']}/poster.jpg",
         video_url=video_url,
-        captions_url=f"media/{meta['id']}/captions.vtt",
-        srt_url=f"media/{meta['id']}/captions.srt",
+        captions_url=copied.get("captions.vtt", ""),
+        srt_url=copied.get("captions.srt", ""),
         download_url=release_url or video_url,
         instabox=instabox,
     )
@@ -257,11 +265,27 @@ def publish_entry_to_github(
     video_path = media_dir / "video.mp4"
     video_url = release_url
     if video_path.exists() and video_path.stat().st_size <= max_video_mb * 1e6:
-        put(f"{media_prefix}/video.mp4", video_path.read_bytes(), f"gallery: video {meta['id']}")
-        video_url = f"{media_prefix}/video.mp4"
+        try:
+            put(f"{media_prefix}/video.mp4", video_path.read_bytes(), f"gallery: video {meta['id']}")
+            video_url = f"{media_prefix}/video.mp4"
+        except g.GitHubError as e:
+            # A big blob can fail even below the documented limit. Keep the entry
+            # and point it at the release asset rather than losing the publish.
+            if e.status not in _TOO_LARGE_STATUSES:
+                raise
+            LOG.warning(
+                "gallery: video %s rejected by the Contents API (%s); serving the release asset",
+                meta["id"],
+                e.status,
+            )
+            video_url = release_url
+    if not video_url:
+        raise RuntimeError(
+            f"video {meta['id']} is too large to embed in gh-pages and no release URL was given"
+        )
     for name, filename in (("poster.jpg", "poster.jpg"), ("captions.vtt", "captions.vtt"), ("captions.srt", "captions.srt")):
         src = media_dir / filename
-        if src.exists():
+        if src.exists() and src.stat().st_size:
             put(f"{media_prefix}/{filename}", src.read_bytes(), f"gallery: {filename} {meta['id']}")
     meta_src = media_dir / "meta.json"
     if meta_src.exists():

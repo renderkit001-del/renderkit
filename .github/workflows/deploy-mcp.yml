@@ -36,6 +36,9 @@ jobs:
       - name: Build types
         working-directory: mcp-worker
         run: npx tsc --noEmit
+      - name: Test worker
+        working-directory: mcp-worker
+        run: npm test
       - name: Deploy Worker
         working-directory: mcp-worker
         env:

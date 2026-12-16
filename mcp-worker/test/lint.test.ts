@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { lintProject, lintSchema } from "../src/lint.ts";
+
+const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
+const schema = bundle.project;
+
+function base(patch: Record<string, unknown> = {}) {
+  return { id: "demo", title: "Demo", scenes: [{ id: "one", narration: "hello" }], ...patch };
+}
+
+test("accepts a minimal valid project", () => {
+  const result = lintProject(schema, base());
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.validated, true);
+});
+
+test("rejects crf above the engine limit", () => {
+  const errors = lintSchema(schema, base({ render: { crf: 31 } }));
+  assert.ok(errors.some((e) => e.includes("greater than 30")), JSON.stringify(errors));
+});
+
+test("rejects an unknown voice", () => {
+  const errors = lintSchema(schema, base({ voice: { voice: "xx_nope" } }));
+  assert.ok(errors.some((e) => e.includes("project.voice.voice")), JSON.stringify(errors));
+});
+
+test("accepts a real kokoro voice", () => {
+  assert.deepEqual(lintSchema(schema, base({ voice: { voice: "bf_emma" } })), []);
+});
+
+test("rejects more than 40 sfx events", () => {
+  const sfx = Array.from({ length: 41 }, (_, i) => ({ name: `hit-${i}`, prompt: "impact" }));
+  const errors = lintSchema(schema, base({ sfx }));
+  assert.ok(errors.some((e) => e.includes("too many items")), JSON.stringify(errors));
+});
+
+test("rejects unknown properties", () => {
+  const errors = lintSchema(schema, base({ nope: true }));
+  assert.ok(errors.some((e) => e.includes("project.nope")), JSON.stringify(errors));
+});
+
+test("reports every bad field in one pass", () => {
+  const sfx = Array.from({ length: 41 }, (_, i) => ({ name: `hit-${i}`, prompt: "impact" }));
+  const errors = lintSchema(schema, base({ render: { crf: 31 }, voice: { speed: 2 }, sfx }));
+  assert.ok(errors.some((e) => e.includes("greater than 30")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("greater than 1.6")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("too many items")), JSON.stringify(errors));
+});
+
+test("flags odd dimensions and unsupported fps", () => {
+  const { errors } = lintProject(schema, base({ width: 1601, height: 901, fps: 50 }));
+  assert.ok(errors.some((e) => e.includes("width: must be even")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("height: must be even")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("fps")), JSON.stringify(errors));
+});
+
+test("flags duplicate scene ids and silent scenes", () => {
+  const project = base({
+    scenes: [
+      { id: "one", narration: "hello" },
+      { id: "one", narration: "again" },
+      { id: "two" },
+    ],
+  });
+  const { errors } = lintProject(schema, project);
+  assert.ok(errors.some((e) => e.includes("duplicate id 'one'")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("needs narration, audio or duration")), JSON.stringify(errors));
+});
+
+test("flags duplicate sfx names", () => {
+  const sfx = [
+    { name: "boom", prompt: "impact" },
+    { name: "boom", prompt: "impact" },
+  ];
+  const { errors } = lintProject(schema, base({ sfx }));
+  assert.ok(errors.some((e) => e.includes("duplicate name 'boom'")), JSON.stringify(errors));
+});
+
+test("still lints when the schema cannot be fetched", () => {
+  const { errors, validated } = lintProject(null, base({ fps: 50 }));
+  assert.equal(validated, false);
+  assert.ok(errors.some((e) => e.includes("fps")), JSON.stringify(errors));
+});

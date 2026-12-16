@@ -123,3 +123,57 @@ def test_preview_page_escapes_title():
     assert "<script>x</script>" not in html
     assert "&lt;script&gt;" in html
     assert "<video" in html
+
+
+def test_create_sandbox_reclaims_quota_then_retries():
+    client = InstaBoxClient(api_key="ibk_test")
+    created = []
+
+    def fake_create(body):
+        created.append(body)
+        if len(created) == 1:
+            raise InstaBoxError("quota_exceeded", "sandbox limit reached (1 of 1)", status=429)
+        return {"id": "op_1", "machineId": "m_new", "state": "succeeded"}
+
+    deleted = []
+    client._create_operation = fake_create  # type: ignore[method-assign]
+    client.list_machines = lambda limit=100: [  # type: ignore[method-assign]
+        {"id": "m_old", "name": "renderkit-old", "createdAt": "2026-01-01T00:00:00Z"},
+        {"id": "m_other", "name": "someone-else", "createdAt": "2026-01-01T00:00:00Z"},
+    ]
+    client.delete_sandbox = lambda mid: deleted.append(mid)  # type: ignore[method-assign]
+    client.wait_running = lambda machine_id, max_wait=300: {"id": machine_id, "state": "running"}  # type: ignore[method-assign]
+
+    machine = client.create_sandbox(name="renderkit-new")
+    assert machine["id"] == "m_new"
+    assert deleted == ["m_old"]
+    assert len(created) == 2
+
+
+def test_create_sandbox_raises_when_nothing_can_be_reclaimed():
+    client = InstaBoxClient(api_key="ibk_test")
+
+    def fake_create(body):
+        raise InstaBoxError("quota_exceeded", "sandbox limit reached (1 of 1)", status=429)
+
+    client._create_operation = fake_create  # type: ignore[method-assign]
+    client.list_machines = lambda limit=100: []  # type: ignore[method-assign]
+    with pytest.raises(InstaBoxError) as exc:
+        client.create_sandbox(name="renderkit-new")
+    assert exc.value.code == "quota_exceeded"
+    assert "reclaimed" in exc.value.message
+
+
+def test_quota_errors_are_not_retried():
+    client = InstaBoxClient(api_key="ibk_test")
+    calls = []
+
+    def fake_request(method, url, **kwargs):
+        calls.append(url)
+        return FakeResponse(429, {"error": {"code": "quota_exceeded", "message": "sandbox limit reached", "retryable": True}})
+
+    client.session.request = fake_request  # type: ignore[assignment]
+    with pytest.raises(InstaBoxError) as exc:
+        client._request("POST", "/v1/machines", json_body={})
+    assert exc.value.code == "quota_exceeded"
+    assert len(calls) == 1

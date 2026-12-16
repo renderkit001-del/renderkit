@@ -136,3 +136,30 @@ def test_build_scene_cues_disabled():
     timing = SceneTiming(id="s", index=0, start_frame=0, frames=60, duration=1.0)
     cues, mode = build_scene_cues(scene, timing, 60, None, Captions(enabled=False), "base.en")
     assert cues == [] and mode == "disabled"
+
+
+def test_write_srt_skips_empty_track(tmp_path):
+    srt = tmp_path / "captions.srt"
+    assert write_srt([], srt) is False
+    assert not srt.exists()
+    assert write_vtt([], tmp_path / "captions.vtt") is False
+    assert not (tmp_path / "captions.vtt").exists()
+
+
+def test_build_project_cues_writes_no_files_when_captions_disabled(tmp_path):
+    from renderkit.captions import build_project_cues
+    from renderkit.spec import Project
+
+    project = Project.model_validate(
+        {
+            "id": "p",
+            "title": "t",
+            "captions": {"enabled": False},
+            "scenes": [{"id": "s", "narration": "Hello there", "duration": 2.0}],
+        }
+    )
+    timing = SceneTiming(id="s", index=0, start_frame=0, frames=120, duration=2.0)
+    info = build_project_cues(project, [timing], {}, tmp_path)
+    assert info["cues"] == []
+    assert not (tmp_path / "captions" / "captions.srt").exists()
+    assert not (tmp_path / "captions" / "captions.vtt").exists()
