@@ -1,3 +1,4 @@
+import { parse as parseJs } from "acorn";
 import { Validator } from "@cfworker/json-schema";
 
 export interface LintResult {
@@ -155,15 +156,18 @@ export function lintHeuristics(project: any): LintResult {
       suggestions.push(`project.scenes.${i}: use the virtual clock (rk.t) rather than wall-clock timers`);
     }
     // Scene JS must parse: the engine fails at chunk boot otherwise, which
-    // costs an Actions dispatch. V8 parses without running, so this is
-    // authoritative and cheap - bad specs fail here in a second, not in CI.
+    // costs an Actions dispatch. acorn is a real parser (no code generation,
+    // so it also works inside the Cloudflare Workers V8 sandbox where
+    // eval/new Function are disallowed) - bad specs fail here in a second.
     if (scene?.js && typeof scene.js === "string") {
       try {
-        // eslint-disable-next-line no-new-func
-        new Function(scene.js);
+        parseJs(scene.js, { ecmaVersion: "latest" });
       } catch (e: unknown) {
-        const msg = e instanceof SyntaxError ? e.message : String(e);
-        errors.push(`project.scenes.${i}.js: does not parse (${msg})`);
+        if (e instanceof SyntaxError) {
+          errors.push(`project.scenes.${i}.js: does not parse (${e.message})`);
+        } else {
+          throw e;
+        }
       }
     }
     const unknown = new Set<string>();
