@@ -1,0 +1,89 @@
+{
+  "id": "ten-seconds-renderkit",
+  "title": "Ten Seconds",
+  "description": "A ten-second kinetic type piece rendered entirely from HTML/CSS/JS: a frame counter, a wall of frames, and a wordmark.",
+  "tags": [
+    "10s",
+    "kinetic-type",
+    "60fps",
+    "renderkit"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 626,
+  "duration": 10.433,
+  "scene_count": 3,
+  "scenes": [
+    {
+      "id": "count",
+      "duration": 3.0,
+      "frames": 180,
+      "voice": "kokoro"
+    },
+    {
+      "id": "frames",
+      "duration": 4.033,
+      "frames": 242,
+      "voice": "kokoro"
+    },
+    {
+      "id": "mark",
+      "duration": 3.4,
+      "frames": 204,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 4,
+  "caption_modes": {
+    "count": {
+      "mode": "whisper",
+      "cues": 1
+    },
+    "frames": {
+      "mode": "whisper",
+      "cues": 2
+    },
+    "mark": {
+      "mode": "whisper",
+      "cues": 1
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "count",
+        "frames",
+        "mark"
+      ],
+      "frames": 626,
+      "duration": 10.43
+    }
+  ],
+  "music": false,
+  "sfx_count": 3,
+  "created_at": "2026-12-16T12:58:41Z",
+  "started_at": "2026-12-16T12:58:41Z",
+  "prepare_ms": 58623,
+  "bytes": 1726793,
+  "render_ms": 161753,
+  "total_ms": 161753,
+  "sha256": "df61cdb344033783dc4f17bd4472df1acea8265728512b0ca6492e3d0be286b1",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T13:01:22Z",
+  "join_ms": 1016,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
