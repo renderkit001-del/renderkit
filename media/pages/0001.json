@@ -2,6 +2,36 @@
   "page": 1,
   "videos": [
     {
+      "id": "openhands-sfx-demo",
+      "title": "OpenHands SFX Demo",
+      "description": "AI sound effects generated inside the render pipeline and placed on the timeline.",
+      "tags": [
+        "sfx",
+        "stable-audio",
+        "test"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 8.12,
+      "duration_label": "0:08",
+      "created_at": "2026-12-16T06:51:32Z",
+      "scene_count": 2,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 139569,
+      "bytes": 1014555,
+      "sha256": "f40edbdfbd0f88deee080a3e910297c360a932db1a72621bfcb317c90ca4fe22",
+      "poster": "media/openhands-sfx-demo/poster.jpg",
+      "video_url": "media/openhands-sfx-demo/video.mp4",
+      "captions_url": "media/openhands-sfx-demo/captions.vtt",
+      "srt_url": "media/openhands-sfx-demo/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-openhands-sfx-demo/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "openhands-mcp-live-test",
       "title": "OpenHands MCP Live Test",
       "description": "Proves a remote MCP server can render a video with zero local install.",
