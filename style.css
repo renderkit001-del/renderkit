@@ -239,14 +239,6 @@ button { cursor: pointer; }
 .modal-tags { display: flex; gap: 7px; flex-wrap: wrap; margin: 14px 0 18px; }
 .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .instabox-note { margin: 14px 0 0; font-size: 11.5px; }
-.up-next { display: flex; gap: 10px; overflow-x: auto; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.up-next-item { flex: 0 0 210px; display: flex; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); cursor: pointer; }
-.up-next-item:hover { border-color: var(--line-strong); }
-.up-next-item img { width: 78px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; }
-.up-next-item div { min-width: 0; }
-.up-next-item strong { display: block; font-size: 11.5px; line-height: 1.3; color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.up-next-item small { color: var(--dim); font-size: 9.5px; }
-#modal-prev, #graphic-prev { opacity: .75; }
 
 /* graphic modal */
 .graphic-card { width: min(1180px, 96vw); }
