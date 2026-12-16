@@ -1,0 +1,75 @@
+{
+  "id": "oh-smoke-all-features",
+  "title": "OpenHands Feature Smoke Test",
+  "description": "Validates AI image gen, karaoke captions, rk.t JS, sfx, transitions.",
+  "tags": [
+    "smoke"
+  ],
+  "orientation": "horizontal",
+  "width": 1280,
+  "height": 720,
+  "fps": 60.0,
+  "frames": 535,
+  "duration": 8.917,
+  "scene_count": 2,
+  "scenes": [
+    {
+      "id": "imgtest",
+      "duration": 4.7,
+      "frames": 282,
+      "voice": "kokoro"
+    },
+    {
+      "id": "second",
+      "duration": 4.217,
+      "frames": 253,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {
+    "placeholder": 1
+  },
+  "whisper_model": "base.en",
+  "caption_cues": 6,
+  "caption_modes": {
+    "imgtest": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "second": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 1,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "imgtest",
+        "second"
+      ],
+      "frames": 535,
+      "duration": 8.92
+    }
+  ],
+  "music": false,
+  "sfx_count": 1,
+  "created_at": "2026-12-16T07:04:23Z",
+  "started_at": "2026-12-16T07:04:23Z",
+  "prepare_ms": 22292,
+  "bytes": 929335,
+  "render_ms": 123643,
+  "total_ms": 123643,
+  "sha256": "578c62c6ad97229767f69cd156317a022ffaa9d4f29d402274bdae5d3df0e08e",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T07:06:26Z",
+  "join_ms": 965,
+  "fits_pages": true
+}
