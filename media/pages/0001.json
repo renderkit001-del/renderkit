@@ -2,6 +2,44 @@
   "page": 1,
   "videos": [
     {
+      "id": "v5-freedom-proof-2",
+      "title": "v5 Freedom Proof",
+      "description": "Zero-install proof rendered through the public MCP URL: custom code-authored transition, stacked AI SFX, karaoke captions.",
+      "tags": [
+        "v5",
+        "proof",
+        "custom-transition"
+      ],
+      "orientation": "horizontal",
+      "width": 1280,
+      "height": 720,
+      "fps": 60,
+      "duration": 20.33,
+      "duration_label": "0:20",
+      "created_at": "2026-12-16T13:40:14Z",
+      "scene_count": 3,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 179908,
+      "bytes": 1066724,
+      "sha256": "e7c3c2cdf8eecf4ca31cb3fbd4caf22a80b435ab88f67696776e2e034243cb0e",
+      "poster": "media/v5-freedom-proof-2/poster.jpg",
+      "video_url": "media/v5-freedom-proof-2/video.mp4",
+      "captions_url": "media/v5-freedom-proof-2/captions.vtt",
+      "srt_url": "media/v5-freedom-proof-2/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-v5-freedom-proof-2/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrh6f6gsfzai23ftlr3mf5qqm",
+        "machine_name": "renderkit-20261216-134314",
+        "url": "https://8080-agrh6f6gsfzai23ftlr3mf5qqm.instabox.tech",
+        "video_url": "https://8080-agrh6f6gsfzai23ftlr3mf5qqm.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T14:43:25Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": ""
+    },
+    {
       "id": "v5-freedom-proof",
       "title": "v5 Freedom Proof",
       "description": "Zero-install proof rendered through the public MCP URL: custom code-authored transition, stacked AI SFX, karaoke captions.",
