@@ -1,0 +1,78 @@
+{
+  "id": "labs-01-space",
+  "title": "EP 01 / SPACE - RenderKit Labs",
+  "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
+  "tags": [
+    "v6",
+    "brand-batch",
+    "labs"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "frames": 377,
+  "duration": 12.567,
+  "scene_count": 2,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 6.833,
+      "frames": 205,
+      "voice": "kokoro"
+    },
+    {
+      "id": "payoff",
+      "duration": 5.733,
+      "frames": 172,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 8,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "payoff": {
+      "mode": "whisper",
+      "cues": 4
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "payoff"
+      ],
+      "frames": 377,
+      "duration": 12.57
+    }
+  ],
+  "music": false,
+  "sfx_count": 2,
+  "created_at": "2026-12-16T16:46:00Z",
+  "started_at": "2026-12-16T16:46:00Z",
+  "prepare_ms": 64993,
+  "bytes": 922305,
+  "render_ms": 1321489,
+  "total_ms": 1321489,
+  "sha256": "3ed1efe6330aeb0e7601891820ad53efe2dd63126f601f43c6285508ee8b20a6",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T17:08:01Z",
+  "join_ms": 1096,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
