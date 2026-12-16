@@ -2,7 +2,7 @@ import { McpAgent } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { lintProject } from "./lint.js";
+import { KOKORO_VOICES, lintProject, voicesFromSchema } from "./lint.js";
 
 export interface Env {
   GH_TOKEN: string;
@@ -15,11 +15,6 @@ export interface Env {
 
 const API = "https://api.github.com";
 const INSTABOX = "https://api.instabox.sh";
-const KOKORO_VOICES = [
-  "af_heart", "af_bella", "af_sarah", "af_nicole", "af_nova", "af_river", "af_jessica",
-  "am_adam", "am_michael", "am_george", "am_cho", "bf_emma", "bf_isabella", "bm_george",
-];
-
 type Json = Record<string, unknown>;
 
 function repo(env: Env): string {
@@ -681,29 +676,22 @@ export class RenderKitMCP extends McpAgent<Env> {
       "renderkit_voices",
       "List Kokoro voices available for the 'voice' field (local Kokoro runs on the render runner; this Worker cannot synthesize).",
       {},
-      async () => text({ count: KOKORO_VOICES.length, voices: KOKORO_VOICES }),
+      async () => {
+        const voices = voicesFromSchema(await projectSchema(this.getEnv()));
+        const list = voices.length ? voices : KOKORO_VOICES;
+        return text({ count: list.length, voices: list, source: voices.length ? "schema" : "bundled" });
+      },
     );
 
     this.server.tool(
       "renderkit_validate_spec",
-      "Basic structural validation of a project spec (scenes, ids, dimensions, voice). Full validation runs on the render runner.",
+      "Structural validation of a project spec. Shares the validator behind renderkit_lint_project, so both tools always agree with the render engine.",
       { project: z.object({}).passthrough() },
       async ({ project }) => {
-        const errors: string[] = [];
         const p = project as any;
-        if (!p || typeof p !== "object") errors.push("project must be an object");
-        if (!p?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(p.id))) errors.push("project.id must be lowercase slug");
-        if (!Array.isArray(p?.scenes) || !p.scenes.length) errors.push("project.scenes must be a non-empty array");
-        const ids = new Set<string>();
-        for (const [i, s] of (p?.scenes || []).entries()) {
-          if (!s?.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(s.id))) errors.push(`scene ${i}: bad id`);
-          if (ids.has(s?.id)) errors.push(`scene ${i}: duplicate id ${s.id}`);
-          ids.add(s?.id);
-          if (!s?.narration && s?.duration == null) errors.push(`scene ${s?.id}: needs narration or duration`);
-        }
-        if (p?.width && p.width % 2) errors.push("width must be even");
-        if (p?.height && p.height % 2) errors.push("height must be even");
-        return text(errors.length ? { ok: false, errors } : { ok: true, id: p.id, scenes: ids.size, fps: p.fps || 60 });
+        const result = lintProject(await projectSchema(this.getEnv()), p);
+        if (result.errors.length) return text({ ok: false, errors: result.errors });
+        return text({ ok: true, id: p?.id, scenes: Array.isArray(p?.scenes) ? p.scenes.length : 0, fps: p?.fps || 60 });
       },
     );
 
