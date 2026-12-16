@@ -72,7 +72,8 @@
         "expires_at": "2026-12-16T14:43:25Z",
         "ttl_hours": 1.0
       },
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/v5-freedom-proof-2/hover.mp4"
     },
     {
       "id": "v5-freedom-proof",
@@ -102,7 +103,8 @@
       "srt_url": "media/v5-freedom-proof/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-v5-freedom-proof/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/v5-freedom-proof/hover.mp4"
     },
     {
       "id": "ten-seconds-renderkit",
@@ -133,7 +135,8 @@
       "srt_url": "media/ten-seconds-renderkit/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-ten-seconds-renderkit/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/ten-seconds-renderkit/hover.mp4"
     },
     {
       "id": "thirty-seconds-vertical",
@@ -164,7 +167,8 @@
       "srt_url": "media/thirty-seconds-vertical/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-thirty-seconds-vertical/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/thirty-seconds-vertical/hover.mp4"
     },
     {
       "id": "thirty-seconds-v2",
@@ -194,7 +198,8 @@
       "srt_url": "media/thirty-seconds-v2/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-thirty-seconds-v2/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/thirty-seconds-v2/hover.mp4"
     },
     {
       "id": "thirty-seconds",
@@ -232,7 +237,8 @@
         "expires_at": "2026-12-16T12:22:29Z",
         "ttl_hours": 1.0
       },
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/thirty-seconds/hover.mp4"
     },
     {
       "id": "oh-smoke-all-features",
@@ -260,7 +266,8 @@
       "srt_url": "media/oh-smoke-all-features/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-oh-smoke-all-features/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/oh-smoke-all-features/hover.mp4"
     },
     {
       "id": "openhands-sfx-demo",
@@ -290,7 +297,8 @@
       "srt_url": "media/openhands-sfx-demo/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-openhands-sfx-demo/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/openhands-sfx-demo/hover.mp4"
     },
     {
       "id": "openhands-mcp-live-test",
@@ -328,7 +336,8 @@
         "expires_at": "2026-12-16T07:39:32Z",
         "ttl_hours": 1.0
       },
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/openhands-mcp-live-test/hover.mp4"
     },
     {
       "id": "renderkit-ten-minute-cut",
@@ -367,7 +376,8 @@
         "expires_at": "2026-12-16T06:27:33Z",
         "ttl_hours": 1.0
       },
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/renderkit-ten-minute-cut/hover.mp4"
     },
     {
       "id": "the-deep-eleven-kilometres",
@@ -400,7 +410,8 @@
       "srt_url": "media/the-deep-eleven-kilometres/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-the-deep-eleven-kilometres/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/the-deep-eleven-kilometres/hover.mp4"
     },
     {
       "id": "neon-night-long",
@@ -431,7 +442,8 @@
       "srt_url": "media/neon-night-long/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-neon-night-long/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/neon-night-long/hover.mp4"
     },
     {
       "id": "ai-agent-long",
@@ -462,7 +474,8 @@
       "srt_url": "media/ai-agent-long/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-ai-agent-long/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/ai-agent-long/hover.mp4"
     },
     {
       "id": "discipline-system-long",
@@ -493,7 +506,8 @@
       "srt_url": "media/discipline-system-long/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-discipline-system-long/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/discipline-system-long/hover.mp4"
     },
     {
       "id": "deep-work-long",
@@ -524,7 +538,8 @@
       "srt_url": "media/deep-work-long/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-deep-work-long/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/deep-work-long/hover.mp4"
     },
     {
       "id": "code-craft-long",
@@ -555,7 +570,8 @@
       "srt_url": "media/code-craft-long/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-code-craft-long/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/code-craft-long/hover.mp4"
     },
     {
       "id": "sound-design-demo",
@@ -593,7 +609,8 @@
         "expires_at": "2026-12-16T04:56:59Z",
         "ttl_hours": 1.0
       },
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/sound-design-demo/hover.mp4"
     },
     {
       "id": "mcp-render-proof",
@@ -623,7 +640,8 @@
       "srt_url": "media/mcp-render-proof/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-mcp-render-proof/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/mcp-render-proof/hover.mp4"
     },
     {
       "id": "what-an-ai-agent-does-all-day",
@@ -655,7 +673,8 @@
       "srt_url": "media/what-an-ai-agent-does-all-day/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-what-an-ai-agent-does-all-day/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/what-an-ai-agent-does-all-day/hover.mp4"
     },
     {
       "id": "neon-district",
@@ -686,7 +705,8 @@
       "srt_url": "media/neon-district/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-neon-district/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/neon-district/hover.mp4"
     },
     {
       "id": "deep-work-in-60-seconds",
@@ -717,7 +737,8 @@
       "srt_url": "media/deep-work-in-60-seconds/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-deep-work-in-60-seconds/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/deep-work-in-60-seconds/hover.mp4"
     },
     {
       "id": "how-to-build-discipline",
@@ -748,7 +769,8 @@
       "srt_url": "media/how-to-build-discipline/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-to-build-discipline/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/how-to-build-discipline/hover.mp4"
     },
     {
       "id": "how-a-loop-works",
@@ -779,7 +801,8 @@
       "srt_url": "media/how-a-loop-works/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-how-a-loop-works/video.mp4",
       "instabox": null,
-      "release_tag": ""
+      "release_tag": "",
+      "hover": "media/how-a-loop-works/hover.mp4"
     }
   ]
 }
