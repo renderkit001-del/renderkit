@@ -460,10 +460,16 @@ export class RenderKitMCP extends McpAgent<Env> {
       },
     );
 
-    this.server.tool("renderkit_queue_status", "Recent GitHub Actions runs and status.", { limit: z.number().int().min(1).max(50).default(20) }, async ({ limit }) => {
-      const data = await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs?per_page=${limit}`);
-      return text((data.workflow_runs || []).map((r: any) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, created_at: r.created_at, url: r.html_url })));
-    });
+    this.server.tool(
+      "renderkit_queue_status",
+      "Recent render runs and status. Pages rebuilds and other workflows are hidden unless all=true.",
+      { limit: z.number().int().min(1).max(50).default(20), all: z.boolean().default(false) },
+      async ({ limit, all }) => {
+        const data = await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs?per_page=${all ? limit : Math.min(100, limit * 5)}`);
+        const runs = (data.workflow_runs || []).filter((r: any) => all || String(r.path || "").endsWith("/render.yml"));
+        return text(runs.slice(0, limit).map((r: any) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, created_at: r.created_at, url: r.html_url })));
+      },
+    );
 
     this.server.tool("renderkit_cancel_render", "Cancel a queued or running render by run id. Needs a GH_TOKEN with the Actions: write permission.", { run_id: z.number() }, async ({ run_id }) => {
       const r = await gh(this.getEnv(), `/repos/${repo(this.getEnv())}/actions/runs/${run_id}/cancel`, { method: "POST" });
@@ -703,7 +709,11 @@ export class RenderKitMCP extends McpAgent<Env> {
         const idx = await galleryIndex(this.getEnv());
         const videos = idx.videos || [];
         const total = videos.reduce((s: number, v: any) => s + (Number(v.duration) || 0), 0);
-        return text({ count: videos.length, total_seconds: total, vertical: videos.filter((v: any) => v.orientation === "vertical").length });
+        return text({
+          count: videos.length,
+          total_seconds: Math.round(total * 100) / 100,
+          vertical: videos.filter((v: any) => v.orientation === "vertical").length,
+        });
       },
     );
 

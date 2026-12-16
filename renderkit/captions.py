@@ -56,8 +56,14 @@ def transcribe_words(
     wav_path: Path,
     model_name: str = "base.en",
     language: str | None = None,
+    initial_prompt: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Transcribe a narration WAV into word dicts with start/end/text."""
+    """Transcribe a narration WAV into word dicts with start/end/text.
+
+    ``initial_prompt`` is the narration text the audio was synthesized from. It
+    biases the decoder towards the words actually spoken, which stops proper
+    nouns being "corrected" ("JSON" came back as "Jason" without it).
+    """
     audio = _resample_16k(wav_path)
     if audio.size == 0:
         return []
@@ -71,6 +77,7 @@ def transcribe_words(
         beam_size=1,
         word_timestamps=True,
         vad_filter=False,
+        initial_prompt=(initial_prompt or None),
     )
     words: list[dict[str, Any]] = []
     for seg in segments:
@@ -183,7 +190,12 @@ def build_scene_cues(
     audio_offset = scene_start + timing.voice_offset
     if wav_path and wav_path.exists():
         try:
-            words = transcribe_words(wav_path, cfg.model or whisper_model, cfg.language)
+            words = transcribe_words(
+                wav_path,
+                cfg.model or whisper_model,
+                cfg.language,
+                initial_prompt=scene.narration,
+            )
             if words:
                 cues = build_cues(words, cfg.max_words, cfg.max_chars, cfg.min_duration, cfg.gap)
                 for c in cues:
