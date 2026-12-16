@@ -12,8 +12,8 @@
   "width": 1920,
   "height": 1080,
   "fps": 60.0,
-  "frames": 608,
-  "duration": 10.133,
+  "frames": 600,
+  "duration": 10.0,
   "scene_count": 3,
   "scenes": [
     {
@@ -30,8 +30,8 @@
     },
     {
       "id": "mark",
-      "duration": 3.2,
-      "frames": 192,
+      "duration": 3.067,
+      "frames": 184,
       "voice": "kokoro"
     }
   ],
@@ -65,24 +65,24 @@
         "frames",
         "mark"
       ],
-      "frames": 608,
-      "duration": 10.13
+      "frames": 600,
+      "duration": 10.0
     }
   ],
   "music": false,
   "sfx_count": 3,
-  "created_at": "2026-12-16T13:13:21Z",
-  "started_at": "2026-12-16T13:13:21Z",
-  "prepare_ms": 70824,
-  "bytes": 1783845,
-  "render_ms": 139941,
-  "total_ms": 139941,
-  "sha256": "def22064ecdf74da9de7c2791207cc5f0f3c1712bf21ee8862c7f29b92a8e126",
+  "created_at": "2026-12-16T13:22:32Z",
+  "started_at": "2026-12-16T13:22:32Z",
+  "prepare_ms": 58679,
+  "bytes": 1777528,
+  "render_ms": 134365,
+  "total_ms": 134365,
+  "sha256": "798f26779c41bd16e2257d4597b55027b365435a37467bafa8620045b9270ab9",
   "vcodec": "h264",
   "acodec": "aac",
   "release_tag": "",
-  "rendered_at": "2026-12-16T13:15:40Z",
-  "join_ms": 1465,
+  "rendered_at": "2026-12-16T13:24:46Z",
+  "join_ms": 1267,
   "fits_pages": true,
   "has_captions": true,
   "video_url_mode": "pages"
