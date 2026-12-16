@@ -118,7 +118,28 @@ CLOCK_JS = r"""
   };
   window.__rkTransition = (type, pin, pout) => {
     const el = document.getElementById('rk-scene');
+    const overlayEl = document.getElementById('rk-transition');
     if (!el) return;
+    if (type === 'custom') {
+      // Fully agent-authored transition: the engine only publishes progress.
+      // CSS custom properties (readable by any rule) plus an optional JS hook
+      // give the agent complete freedom; the engine imposes no preset look.
+      try {
+        document.documentElement.style.setProperty('--rk-pin', String(pin));
+        document.documentElement.style.setProperty('--rk-pout', String(pout));
+      } catch (e) {}
+      if (typeof window.__rkTransitionCustom === 'function') {
+        // Keep the overlay container visible; the agent's own HTML/CSS/JS
+        // decides what is seen (set before the call so a hook value wins).
+        if (overlayEl) overlayEl.style.opacity = '1';
+        try { window.__rkTransitionCustom(pin, pout, el, overlayEl); } catch (e) { console.error(e); }
+        return;
+      }
+      // No hook: reveal the agent's overlay like a dip so the HTML/CSS alone
+      // still reads as an entrance/exit.
+      window.__rkSetFade(Math.max(1 - pin, pout));
+      return;
+    }
     let opacity = 1;
     let transform = 'none';
     let clip = 'none';
@@ -176,13 +197,15 @@ STAGE_HTML = """<!doctype html>
 <title>{title}</title>
 <style>{stage_css}</style>
 <style>{caption_css}</style>
+<style>{transition_css}</style>
 </head>
 <body style="width:{width}px;height:{height}px;background:{background}">
 <div id="rk-scene">{scene_html}</div>
 <div id="rk-caption-layer"></div>
-<div id="rk-transition" class="rk-transition" style="background:{transition_color}"></div>
+<div id="rk-transition" class="rk-transition" style="background:{transition_color}">{transition_html}</div>
 <script src="stages/{sid}/scene.js"></script>
 <script src="stages/{sid}/caption.js"></script>
+<script src="stages/{sid}/transition.js"></script>
 <script src="stages/{sid}/boot.js"></script>
 </body>
 </html>
@@ -240,7 +263,18 @@ def build_stage(
     (stage_dir / "scene.js").write_text(scene_js, encoding="utf-8")
     (stage_dir / "caption.js").write_text(project.captions.js, encoding="utf-8")
     (stage_dir / "boot.js").write_text(BOOT_JS, encoding="utf-8")
-    transition_color = project.transition.color if project.transition else "#000000"
+    tr = project.transition
+    transition_color = tr.color if tr else "#000000"
+    transition_html = ""
+    transition_css = ""
+    transition_js = ""
+    if tr and tr.type == "custom":
+        # The transition is authored from scratch by the agent: overlay HTML,
+        # CSS (free to use --rk-pin/--rk-pout) and an optional JS hook.
+        transition_html = apply_tokens(tr.html, project, scene, manifest, asset_manifest)
+        transition_css = apply_tokens(tr.css, project, scene, manifest, asset_manifest)
+        transition_js = apply_tokens(tr.js, project, scene, manifest, asset_manifest)
+    (stage_dir / "transition.js").write_text(transition_js, encoding="utf-8")
     html_doc = STAGE_HTML.format(
         title=html.escape(project.title),
         width=project.width,
@@ -249,7 +283,9 @@ def build_stage(
         scene_html=scene_html,
         stage_css=STAGE_CSS + "\n" + scene_css,
         caption_css=project.captions.css,
+        transition_css=transition_css,
         transition_color=transition_color,
+        transition_html=transition_html,
         sid=scene.id,
     )
     index = stage_dir / "index.html"
@@ -294,13 +330,18 @@ class _Server:
 
 
 def transition_params(project: Project, n_frames: int, frame: int, fps: int) -> tuple[str, float, float]:
-    """(type, progress_in, progress_out) for a frame."""
+    """(type, progress_in, progress_out) for a frame.
+
+    ``pin`` reaches 0 on the first frame and 1 ``d`` frames in; ``pout``
+    reaches exactly 1.0 on the scene's final frame, so a dip out of scene A
+    and the dip into scene B meet at full coverage with no one-frame pop.
+    """
     tr = project.transition
     if not tr:
         return "none", 1.0, 0.0
     d = min(max(1, int(round(tr.duration * fps))), max(1, n_frames // 2))
     pin = min(1.0, frame / d)
-    pout = max(0.0, (frame - (n_frames - d)) / d)
+    pout = min(1.0, max(0.0, (frame - (n_frames - 1 - d)) / d))
     return tr.type, pin, pout
 
 

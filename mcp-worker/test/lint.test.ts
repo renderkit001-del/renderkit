@@ -31,10 +31,20 @@ test("accepts a real kokoro voice", () => {
   assert.deepEqual(lintSchema(schema, base({ voice: { voice: "bf_emma" } })), []);
 });
 
-test("rejects more than 40 sfx events", () => {
-  const sfx = Array.from({ length: 41 }, (_, i) => ({ name: `hit-${i}`, prompt: "impact" }));
+test("accepts a very large sfx stack (no event-count cap)", () => {
+  // v5 removed the 40-event cap: sound design is limited only by generation
+  // time, and every event is cached by prompt/duration/steps/seed.
+  const sfx = Array.from({ length: 200 }, (_, i) => ({ name: `hit-${i}`, prompt: "impact" }));
+  assert.deepEqual(lintSchema(schema, base({ sfx })), []);
+});
+
+test("still rejects invalid sfx events inside a large stack", () => {
+  const sfx = [
+    { name: "hit", prompt: "impact", duration: 12 },
+    { name: "hit-2", prompt: "impact" },
+  ];
   const errors = lintSchema(schema, base({ sfx }));
-  assert.ok(errors.some((e) => e.includes("too many items")), JSON.stringify(errors));
+  assert.ok(errors.some((e) => e.includes("greater than 11")), JSON.stringify(errors));
 });
 
 test("rejects unknown properties", () => {
@@ -43,11 +53,19 @@ test("rejects unknown properties", () => {
 });
 
 test("reports every bad field in one pass", () => {
-  const sfx = Array.from({ length: 41 }, (_, i) => ({ name: `hit-${i}`, prompt: "impact" }));
-  const errors = lintSchema(schema, base({ render: { crf: 31 }, voice: { speed: 2 }, sfx }));
+  const errors = lintSchema(schema, base({ render: { crf: 31 }, voice: { speed: 2 } }));
   assert.ok(errors.some((e) => e.includes("greater than 30")), JSON.stringify(errors));
   assert.ok(errors.some((e) => e.includes("greater than 1.6")), JSON.stringify(errors));
-  assert.ok(errors.some((e) => e.includes("too many items")), JSON.stringify(errors));
+});
+
+test("accepts a custom from-scratch transition", () => {
+  const transition = {
+    type: "custom",
+    duration: 0.5,
+    html: '<div class="shutter"></div>',
+    css: ".shutter{position:absolute;inset:0;background:#111;transform:translateX(calc((1 - var(--rk-pin)) * -100%))}",
+  };
+  assert.deepEqual(lintSchema(schema, base({ transition })), []);
 });
 
 test("flags odd dimensions and unsupported fps", () => {

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renderkit"
-version = "4.0.0"
+version = "5.0.0"
 description = "RenderKit: AI video render engine - HTML/CSS/JS scenes to 60fps video with Kokoro voice, Whisper captions, Cloudflare images and GitHub Actions parallel backend"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -32,7 +32,6 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.2,<2"]
-sfx = ["torch>=2.5", "torchaudio>=2.5", "stable-audio-tools==0.0.19"]
 dev = ["pytest>=8.0"]
 all = ["mcp>=1.2,<2", "pytest>=8.0"]
 

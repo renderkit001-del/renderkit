@@ -19,14 +19,14 @@ RenderKit has no templates or presets. The engine gives an agent a deterministic
 - **`requestAnimationFrame`** — driven by a virtual clock; rAF-based frameworks work deterministically.
 - **Timers** — `setTimeout`/`setInterval` also follow the virtual clock.
 - **CSS keyframes** — paused and seeked by `animation.currentTime`.
-- **Transitions** — `dip`, `fade`, `slide`, `zoom`, `wipe` are generic entrance/exit primitives; the scene design is untouched.
+- **Transitions** — `dip`, `fade`, `slide`, `zoom`, `wipe` are generic entrance/exit primitives; the scene design is untouched. Type `custom` removes the last preset entirely: the transition overlay is your own HTML/CSS/JS, driven by `--rk-pin`/`--rk-pout` CSS properties or a `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` hook called every frame.
 - **Captions** — custom HTML/CSS; `{{words}}` gives karaoke word spans, `.rk-active` marks the current word; `captions.js` can define `window.__rkCaptionHook(markup, activeWord)`.
-- **SFX** — AI-generated Stable Audio 3 Small SFX, placed at any global time with volume.
+- **SFX** — AI-generated Stable Audio 3 Small SFX, placed at any global time with volume. No event-count cap: stack and overlap as many as the timeline needs.
 
 ## Audio
 
 - Kokoro narration (54 voices, local ONNX, no API key).
-- AI SFX via audio.cpp (no API key, model auto-downloads once).
+- AI SFX via audio.cpp (no API key, model auto-downloads once) — unlimited events.
 - Optional background music mixed under narration.
 - Pre-recorded narration per scene.
 - Word-level caption timing from faster-whisper.

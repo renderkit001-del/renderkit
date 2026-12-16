@@ -45,7 +45,7 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | `assets` | object[] | `[]` | Files copied into the bundle (fonts, frameworks). |
 | `data` | object | `{}` | Available to scene JS as `rk.project.data`. |
 | `render` | object | defaults | Engine knobs. |
-| `scenes` | object[] | required | 1-60 scenes, unique ids. |
+| `scenes` | object[] | required | 1-500 scenes, unique ids. |
 
 ## Scene
 
@@ -53,14 +53,14 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | --- | --- | --- | --- |
 | `id` | string | required | Lowercase slug, unique. |
 | `narration` | string | `""` | Spoken text. Empty = silent scene. |
-| `duration` | number | derived | Seconds. Required for silent scenes. If set, must fit the narration or it is extended. |
+| `duration` | number | derived | Seconds. Required for silent scenes. If set, must fit the narration or it is extended. Up to 3600 (one hour). |
 | `lead_in` | number | `0.15` | Silence before narration. |
 | `tail` | number | `0.35` | Silence after narration. |
 | `audio` | string | `""` | Pre-recorded narration URL/path; overrides TTS. |
 | `html` | string | `""` | Any HTML. Tokens below. |
 | `css` | string | `""` | Any CSS, inlined into the stage. |
 | `js` | string | `""` | Runs at load with `window.rk` and the virtual clock. |
-| `images` | object[] | `[]` | AI-generated or downloaded images. |
+| `images` | object[] | `[]` | AI-generated or downloaded images (up to 64 per scene). |
 | `background` | string | `#000000` | Page background. |
 | `data` | object | `{}` | Available to scene JS as `rk.data`. |
 
@@ -123,12 +123,14 @@ Reference with `{{asset:name}}`, e.g. `<script src="{{asset:gsap.min.js}}">` or 
 | --- | --- | --- | --- |
 | `name` | string | required | Unique slug. |
 | `prompt` | string | required | Sound description. |
-| `start` | number | `0` | Seconds on the final timeline. |
-| `duration` | number | `2.0` | 0.25-11s. |
+| `start` | number | `0` | Seconds on the final timeline (up to 14400). |
+| `duration` | number | `2.0` | 0.25-11s per event (model window). |
 | `volume` | number | `0.8` | 0-1. |
 | `provider` | `"stable-audio"` | `"stable-audio"` | AI-only; model downloads automatically, no HF token. |
 | `steps` | int | `8` | Stable Audio diffusion steps. |
 | `seed` | int | `null` | Deterministic seed. |
+
+**There is no event-count cap.** Stack and overlap as many effects as the timeline needs; identical prompt/duration/steps/seed combinations are cached, so repeats are free. Chain short events for longer sounds.
 
 ## Graphics
 
@@ -164,18 +166,40 @@ A `GraphicProject` is a separate spec for social assets:
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `type` | `"dip"`, `"fade"`, `"slide"`, `"zoom"`, `"wipe"` | `"dip"` | Generic entrance/exit motion; the scene design is untouched. |
+| `type` | `"dip"`, `"fade"`, `"slide"`, `"zoom"`, `"wipe"`, `"custom"` | `"dip"` | Generic entrance/exit motion; the scene design is untouched. `custom` = authored entirely from scratch. |
 | `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. |
 | `color` | string | `#000000` | Any CSS colour. |
+| `html` | string | `""` | `custom` only: overlay HTML, injected above the captions. |
+| `css` | string | `""` | `custom` only: overlay CSS; may use `--rk-pin` / `--rk-pout` (per-frame entrance/exit progress, 0-1). |
+| `js` | string | `""` | `custom` only: optional JS defining `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`, called every frame. |
 
 These are motion primitives, not visual templates: the scene's HTML/CSS/JS is unchanged. The first scene enters with the transition and the last exits with it. `dip` uses a colour overlay; `fade`, `slide`, `zoom` and `wipe` animate the scene container over the background.
+
+### From-scratch transitions (`type: "custom"`)
+
+No preset look is imposed: the transition overlay is your own code. The engine publishes `pin` (entrance progress, 0→1) and `pout` (exit progress, 0→1) every frame, both as CSS custom properties on `:root` (`--rk-pin`, `--rk-pout`) and to your JS hook. A CSS-only wipe:
+
+```json
+"transition": {
+  "type": "custom",
+  "duration": 0.5,
+  "html": "<div class='wipe'></div>",
+  "css": ".wipe{position:absolute;inset:0;background:#05070c;transform:translateX(calc((1 - var(--rk-pin)) * 100%))}"
+}
+```
+
+With `js` you receive the scene and overlay elements directly and can do anything — glitch, shutter, particle sweeps, 3D transforms, per-layer timing:
+
+```json
+"js": "window.__rkTransitionCustom = (pin, pout, scene, overlay) => { overlay.style.opacity = Math.max(1 - pin, pout); };"
+```
 
 ## Render settings
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `max_chunk_seconds` | number | `25` | 5-300. |
-| `max_chunks` | int | `16` | 1-32. Actions runs up to 10 chunks in parallel. |
+| `max_chunks` | int | `16` | 1-32. Actions runs up to 16 chunks in parallel. |
 | `image_workers` | int | `4` | Parallel image generation. |
 | `screenshot_format` | `"png"` or `"jpeg"` | `"png"` | PNG is crisp; JPEG is faster. |
 | `jpeg_quality` | int | `95` | 60-100. |

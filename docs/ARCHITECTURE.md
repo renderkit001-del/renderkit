@@ -111,4 +111,4 @@ A `GraphicProject` reuses the same stage builder and image pipeline but renders 
 
 ## Transitions
 
-`Project.transition` (`dip`/`fade`) adds a full-screen colour overlay. The renderer computes the overlay opacity from the scene-local frame and sets it before capture; the scene design is untouched, and the fade is deterministic.
+`Project.transition` adds a full-screen colour overlay for `dip` (and generic motion for `fade`/`slide`/`zoom`/`wipe`). The renderer computes entrance/exit progress (`pin`/`pout`) from the scene-local frame and applies it before capture; the exit ramp reaches full coverage exactly on the scene's final frame so the dip out of one scene meets the dip into the next with no pop. Type `custom` hands the transition to the agent entirely: the engine only publishes `--rk-pin`/`--rk-pout` CSS custom properties and calls `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` when defined. All of it is deterministic.

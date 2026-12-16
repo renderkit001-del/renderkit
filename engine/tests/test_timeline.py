@@ -131,9 +131,12 @@ def test_transition_alpha_dip():
     p = Project.model_validate({"id": "t", "title": "T", "transition": {"duration": 0.5}, "scenes": [{"id": "s", "narration": "x"}]})
     assert transition_alpha(p, 60, 0, 60) == pytest.approx(1.0)
     assert transition_alpha(p, 60, 15, 60) == pytest.approx(0.5)
-    assert transition_alpha(p, 60, 30, 60) == pytest.approx(0.0)
-    assert transition_alpha(p, 60, 45, 60) == pytest.approx(0.5)
-    assert transition_alpha(p, 60, 59, 60) > 0.9
+    # exit ramp begins right after the halfway point (frame 30 of 60, d=30)
+    assert transition_alpha(p, 60, 30, 60) == pytest.approx(1 / 30)
+    # The exit ramp now reaches full coverage on the final frame, so the dip
+    # out of one scene meets the dip into the next with no one-frame pop.
+    assert transition_alpha(p, 60, 45, 60) == pytest.approx(16 / 30)
+    assert transition_alpha(p, 60, 59, 60) == pytest.approx(1.0)
     plain = Project.model_validate({"id": "t", "title": "T", "scenes": [{"id": "s", "narration": "x"}]})
     assert transition_alpha(plain, 60, 10, 60) == 0.0
 
@@ -142,13 +145,13 @@ def test_transition_params_types():
     from renderkit.browser import transition_params, transition_alpha
     from renderkit.spec import Project
 
-    for kind in ("dip", "fade", "slide", "zoom", "wipe"):
-        p = Project.model_validate({"id": "t", "title": "T", "transition": {"type": kind, "duration": 0.5}, "scenes": [{"id": "s", "narration": "x"}]})
+    for kind in ("dip", "fade", "slide", "zoom", "wipe", "custom"):
+        p = Project.model_validate({"id": "t", "title": "T", "transition": {"type": kind, "duration": 0.5, "html": "<i></i>"}, "scenes": [{"id": "s", "narration": "x"}]})
         t, pin, pout = transition_params(p, 60, 0, 60)
         assert t == kind and pin == 0.0 and pout == 0.0
         t, pin, pout = transition_params(p, 60, 30, 60)
-        assert t == kind and pin == 1.0 and pout == 0.0
+        assert t == kind and pin == 1.0 and pout == pytest.approx(1 / 30)
         t, pin, pout = transition_params(p, 60, 59, 60)
-        assert pout > 0.9
+        assert pout == pytest.approx(1.0)
     p = Project.model_validate({"id": "t", "title": "T", "scenes": [{"id": "s", "narration": "x"}]})
     assert transition_params(p, 60, 10, 60) == ("none", 1.0, 0.0)

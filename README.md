@@ -4,6 +4,8 @@
 
 **Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
 
+**v5:** full creative freedom pass — unlimited AI SFX events, custom from-scratch transitions (HTML/CSS/JS, no preset look), 500-scene / 200-asset budgets, one-hour scenes, seamless transition seams, self-deleting InstaBox previews on every path, and an MCP lint crash fix.
+
 **v4:** zero-install MCP, batch rendering (100 projects), faster defaults, more transitions, AI-only Stable Audio 3 SFX, social graphics, a 10-minute single-video cut (Instagram carousels/posts, exact YouTube banner/thumbnail, transparent logos), a paginated gallery built for 100k videos, richer MCP tools and self-deleting InstaBox previews.
 
 RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, builds them entirely from code, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
@@ -19,7 +21,7 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 
 - **Full creative unlock**: every frame is your own HTML, CSS and JavaScript — DOM, SVG, canvas, WebGL/WebGPU, any framework you bundle. No template, no preset, no lock-in. See [docs/CREATIVE.md](docs/CREATIVE.md).
 - **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are frame-identical. Defaults use JPEG screenshots and x264 veryfast for maximum speed.
-- **Transitions**: dip, fade, slide, zoom or wipe between scenes with your own duration and colour; generic motion primitives, no preset effects.
+- **Transitions**: dip, fade, slide, zoom or wipe between scenes with your own duration and colour — or a fully **custom transition authored from scratch** in your own HTML/CSS/JS driven by per-frame progress. Generic motion primitives, no preset effects.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840), with code-only visuals and optional URL assets.
 - **Code-first visuals**: every demo is pure HTML/CSS/JS. Optional image URLs are supported, but no AI image generation is used in the default pipeline or the gallery.
 - **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
@@ -221,7 +223,7 @@ A `GraphicProject` has a `kind` (platform target) and one or more `slides`, each
 
 ## Sound design
 
-Add `sfx` events to any project (global timeline):
+Add `sfx` events to any project (global timeline). **There is no event-count cap** — stack and overlap as many effects as the timeline needs; each effect is cached by prompt/duration/steps/seed, so a large sound design only costs generation time once.
 
 ```json
 "sfx": [
@@ -258,8 +260,9 @@ renderkit instabox cleanup --max-age 6
 | `Whisper` returns no words | The engine resamples narration to 16kHz before transcription; silent scenes use linear timing. |
 | Video missing from Pages | The gh-pages copy goes through the Contents API, which times out or rejects blobs over ~40MB. Videos above `MAX_EMBED_MB` (10MB) stay on the release and the gallery links there, so the entry still publishes. |
 | Private repo Pages 404 | GitHub Free Pages requires a public repository (or Pro/Team for private). |
-| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. A full `quota_exceeded` plan now reclaims the oldest `renderkit-` sandbox and retries once. Previews also self-delete at TTL. |
+| InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. A full `quota_exceeded` plan now reclaims the oldest `renderkit-` sandbox and retries once. Previews also self-delete at TTL on both the Actions and Worker paths. |
 | AI SFX fails to start | First run downloads ~1.76GB into `~/.cache/renderkit`; ensure disk/network. The model is ungated and needs no HF token. |
+| AI image generation returns 429 | The Cloudflare Workers AI free plan has a daily neuron allocation; when it is exhausted the engine renders a designed gradient instead of failing (disable with `render.placeholder_on_image_error: false`). |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
 | Optional image URL missing | The engine falls back to a designed gradient and keeps rendering; demos are code-only. |
 
@@ -272,7 +275,8 @@ renderkit instabox cleanup --max-age 6
 | `examples/night-city.json` | 1920x1080 | 4 | Noir stills, typewriter text, monospace captions |
 | `examples/code-loop.json` | 1920x1080 | 4 | Typographic code explainer, no images, fast first render |
 | `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
-| `examples/sfx-demo.json` | 1920x1080 | 3 | Procedural SFX mixed under narration |
+| `examples/sfx-demo.json` | 1920x1080 | 3 | AI-generated SFX mixed under narration |
+| `examples/creative-freedom.json` | 1920x1080 | 4 | v5 showcase: custom code-authored shutter transition, stacked AI SFX, uncapped sound design |
 | `examples/graphics/*.json` | 1080x1350 / 1280x720 / 2560x1440 / 1080x1080 | 1-3 | Carousel, single post, thumbnail, banner, logo |
 | `examples/long/*.json` | 1920x1080 / 1080x1920 | 5-10 | Five ~2-minute code-only videos with transitions and SFX |
 | `examples/graphics/*.json` | various | 1-3 | Carousel, thumbnail, banner, logo, single post |

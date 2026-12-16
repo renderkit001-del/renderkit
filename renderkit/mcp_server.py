@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
 
 from .config import LOG, cache_dir, now_iso
-from .spec import Project, load_project
+from .spec import Captions, Project, load_project
 
 
 def _build_server(host: str, port: int, path: str, stateless: bool = True):
@@ -198,9 +199,9 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
             if p.captions.enabled and "position:absolute" in scene.css and "bottom:" in scene.css:
                 suggestions.append(f"scene {scene.id}: keep the bottom ~12% clear for captions")
         if not p.transition:
-            suggestions.append("add a transition (dip/fade/slide/zoom/wipe) for scene changes")
+            suggestions.append("add a transition (dip/fade/slide/zoom/wipe, or type 'custom' with your own HTML/CSS/JS for a fully from-scratch look)")
         if not p.sfx:
-            suggestions.append("add AI sfx events for impacts/transitions; they are generated locally")
+            suggestions.append("add AI sfx events for impacts/transitions; there is no count limit and they are generated locally")
         if not p.captions.css or p.captions.css == Captions().css:
             suggestions.append("customize caption CSS for your visual identity")
         return json.dumps({"ok": not errors, "errors": errors, "suggestions": suggestions}, ensure_ascii=False)
@@ -246,14 +247,20 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         return json.dumps({"path": str(out), "duration": round(dur, 3), "voice": voice}, ensure_ascii=False)
 
     @server.tool()
-    def renderkit_generate_sfx(prompt: str, duration: float = 2.0, provider: str = "stable-audio") -> str:
-        """Generate a sound effect with Stable Audio 3 Small SFX (local model, no API key)."""
+    def renderkit_generate_sfx(prompt: str, duration: float = 2.0, sfx_id: str = "", provider: str = "stable-audio") -> str:
+        """Generate a sound effect with Stable Audio 3 Small SFX (local model, no API key).
+
+        Each call writes its own uniquely named WAV; effects are cached by
+        prompt/duration/steps/seed, so repeats are free.
+        """
         from .spec import RenderSettings, SfxEvent
         from .sfx import generate_sfx
 
-        out = cache_dir() / "sfx" / f"mcp-{int(time.time() * 1000)}.wav"
+        slug = (sfx_id or f"sfx-{int(time.time() * 1000)}").lower()
+        slug = "-".join(part for part in re.split(r"[^a-z0-9-]+", slug) if part) or f"sfx-{int(time.time() * 1000)}"
+        out = cache_dir() / "sfx" / f"mcp-{int(time.time() * 1000)}"
         settings = RenderSettings()
-        event = SfxEvent(name="sfx", prompt=prompt, duration=max(0.25, min(11.0, duration)), provider="stable-audio")
+        event = SfxEvent(name=slug[:64], prompt=prompt, duration=max(0.25, min(11.0, duration)), provider="stable-audio")
         path, dur = generate_sfx(event, settings, out.parent)
         return json.dumps({"path": str(path), "duration": round(dur, 3), "provider": "stable-audio"}, ensure_ascii=False)
 

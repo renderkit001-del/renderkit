@@ -166,8 +166,12 @@ export function lintHeuristics(project: any): LintResult {
     errors.push(`project.assets: duplicate name '${dupe}'`);
   }
 
-  if (!p.transition) suggestions.push("add a transition (dip/fade/slide/zoom/wipe)");
-  if (!p.sfx || !p.sfx.length) suggestions.push("add AI sfx events for impacts and transitions");
+  if (!p.transition) {
+    suggestions.push("add a transition (dip/fade/slide/zoom/wipe, or type 'custom' with your own HTML/CSS/JS for a fully from-scratch look)");
+  }
+  if (!p.sfx || !p.sfx.length) {
+    suggestions.push("add AI sfx events for impacts and transitions; there is no event-count limit");
+  }
   return { errors, suggestions };
 }
 

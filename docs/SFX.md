@@ -24,12 +24,14 @@ Both are stored in `~/.cache/renderkit/` and reused by every render. GitHub Acti
 | --- | --- | --- | --- |
 | `name` | string | required | Unique slug, used for cache. |
 | `prompt` | string | required | Sound description. |
-| `start` | number | `0` | Seconds on the final timeline. |
-| `duration` | number | `2` | 0.25-11s. |
+| `start` | number | `0` | Seconds on the final timeline (up to 14400). |
+| `duration` | number | `2` | 0.25-11s per event (the model's generation window). |
 | `volume` | number | `0.8` | 0-1. |
 | `provider` | `"stable-audio"` | `"stable-audio"` | The only provider. |
 | `steps` | int | `8` | Diffusion steps. |
 | `seed` | int | `null` | Reproducibility. |
+
+**Event count: unlimited.** There is no cap on how many `sfx` events a project may carry; stack and overlap as many as the timeline needs. Identical prompt/duration/steps/seed combinations are cached, so a large sound design only costs generation time once. Chain multiple events back-to-back for sounds longer than 11 seconds.
 
 ## Generation
 
@@ -60,6 +62,8 @@ An AI agent using the public MCP URL only sends JSON. It does not clone the repo
 
 ## Limits
 
+- **No event-count cap**: a project may carry as many `sfx` events as it needs; only generation time applies, and every effect is cached.
+- Per-event duration is 0.25-11s (the model's window); chain events for longer sounds.
 - CPU inference: roughly 15s for a 2s effect on 2 cores; Actions runners are faster. Long SFX-heavy videos add generation time.
 - Model and runtime are ~1.76GB; first download needs disk/network.
 - Stable Audio 3 Small SFX is licensed under the Stability AI Community License; review it for your use.

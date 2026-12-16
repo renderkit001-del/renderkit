@@ -1,6 +1,6 @@
 # Examples
 
-Each project is a complete video authored in HTML/CSS/JS, with narration, custom caption styling, transitions, procedural SFX and code-only visuals. They are ready to render locally or through GitHub Actions.
+Each project is a complete video authored in HTML/CSS/JS, with narration, custom caption styling, transitions, AI-generated SFX and code-only visuals. They are ready to render locally or through GitHub Actions.
 
 | File | Video | Format | Scenes | Voice | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, custom
 | `code-loop.json` | How a Loop Works | 1920x1080 60fps | 4 | af_bella | Typographic code explainer, no images, fastest first render |
 | `ai-agent-day.json` | What an AI Agent Does All Day | 1080x1920 60fps | 4 | am_adam | Vertical AI explainer, orbit rings, memory grid, violet captions |
 | `sfx-demo.json` | Sound Design, in Code | 1920x1080 60fps | 3 | af_bella | AI-generated whooshes/impacts/risers mixed under narration |
+| `creative-freedom.json` | Creative Freedom, From Scratch | 1920x1080 60fps | 4 | af_nova | v5 showcase: custom code-authored shutter transition, 8 stacked AI SFX, uncapped sound design |
 
 ## Render one locally
 

@@ -248,17 +248,37 @@ class Music(StrictModel):
 
 
 class Transition(StrictModel):
-    """A generic scene transition.
+    """A scene transition.
 
-    ``dip`` (alias ``fade``) fades the outgoing scene to a colour and the next
-    scene in from it. It is a motion primitive, not a visual template: the
-    colour and duration are yours, and every scene's own HTML/CSS/JS remains the
-    design.
+    ``dip``/``fade``/``slide``/``zoom``/``wipe`` are generic motion
+    primitives: the colour and duration are yours, and every scene's own
+    HTML/CSS/JS remains the design.
+
+    ``custom`` removes the last preset: the transition itself is authored
+    from scratch. ``html`` is injected into the full-screen transition
+    overlay, ``css`` styles it, and ``js`` may define
+    ``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the
+    engine calls every frame with the entrance/exit progress. Even without
+    JS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom
+    properties the engine updates every frame, so a transition can be built
+    with CSS alone. No preset look is imposed.
     """
 
-    type: Literal["dip", "fade", "slide", "zoom", "wipe"] = "dip"
+    type: Literal["dip", "fade", "slide", "zoom", "wipe", "custom"] = "dip"
     duration: float = Field(default=0.6, ge=0.1, le=2.0)
     color: str = Field(default="#000000", description="CSS colour for the dip")
+    html: str = Field(default="", description="custom type: overlay HTML authored from scratch")
+    css: str = Field(default="", description="custom type: overlay CSS (can use --rk-pin/--rk-pout)")
+    js: str = Field(
+        default="",
+        description="custom type: optional JS defining window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)",
+    )
+
+    @model_validator(mode="after")
+    def _custom_needs_code(self) -> "Transition":
+        if self.type == "custom" and not (self.html or self.css or self.js):
+            raise ValueError("transition type 'custom' needs html, css or js authored from scratch")
+        return self
 
 
 class SfxEvent(StrictModel):
@@ -270,7 +290,7 @@ class SfxEvent(StrictModel):
 
     name: str = Field(..., description="Unique slug used for the cached WAV")
     prompt: str = Field(..., min_length=1, max_length=400)
-    start: float = Field(default=0.0, ge=0.0, le=3600)
+    start: float = Field(default=0.0, ge=0.0, le=14400)
     duration: float = Field(default=2.0, gt=0.0, le=11.0)
     volume: float = Field(default=0.8, ge=0.0, le=1.0)
     provider: Literal["stable-audio"] = "stable-audio"
@@ -315,14 +335,14 @@ class Scene(StrictModel):
 
     id: str
     narration: str = Field(default="", description="Spoken text. Empty = silent scene")
-    duration: float | None = Field(default=None, gt=0, le=1200)
+    duration: float | None = Field(default=None, gt=0, le=3600)
     lead_in: float = Field(default=0.15, ge=0.0, le=2.0)
     tail: float = Field(default=0.35, ge=0.0, le=5.0)
     audio: str = Field(default="", description="Pre-recorded narration (URL/path), overrides TTS")
     html: str = ""
     css: str = ""
     js: str = ""
-    images: list[ImageRef] = Field(default_factory=list, max_length=24)
+    images: list[ImageRef] = Field(default_factory=list, max_length=64)
     background: str = Field(default="#000000")
     data: dict[str, Any] = Field(default_factory=dict)
 
@@ -355,9 +375,12 @@ class Project(StrictModel):
     captions: Captions = Field(default_factory=Captions)
     music: Music | None = None
     transition: Transition | None = None
-    sfx: list[SfxEvent] = Field(default_factory=list, max_length=40)
-    assets: list[AssetRef] = Field(default_factory=list, max_length=40)
-    scenes: list[Scene] = Field(..., min_length=1, max_length=60)
+    # No event-count cap: stack/overlap as many AI sound effects as the
+    # timeline needs. Each event is cached by prompt/duration/steps/seed, so a
+    # big sound design only costs generation time once.
+    sfx: list[SfxEvent] = Field(default_factory=list)
+    assets: list[AssetRef] = Field(default_factory=list, max_length=200)
+    scenes: list[Scene] = Field(..., min_length=1, max_length=500)
     data: dict[str, Any] = Field(default_factory=dict)
     render: RenderSettings = Field(default_factory=RenderSettings)
 

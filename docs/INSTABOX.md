@@ -40,8 +40,8 @@ Environment: `INSTABOX_API_KEY`, optional `INSTABOX_TEMPLATE` (default `agent-br
 - Uploads are raw bytes: `PUT /v1/machines/{id}/files?path=...&parents=true` with `Content-Type: application/octet-stream`.
 - Port publish: `POST /v1/machines/{id}/ports` with `{"port":8080,"access":"public"}`; response contains `url`.
 - Delete requires `X-Confirm-Delete: <machine id>` and an `Idempotency-Key`.
-- Preview creates set `deleteAfterSeconds` to the TTL, so a sandbox removes itself even if the cleanup workflow has not run.
-- The free plan allows a small number of sandboxes; the cleanup workflow is what keeps the slot free for the next render.
+- Preview creates set `deleteAfterSeconds` to the TTL on **both** paths — the Python engine (Actions join job, CLI, local MCP) and the Cloudflare Worker (`renderkit_instabox_upload`, default 6h) — so a sandbox removes itself even if the cleanup workflow has not run.
+- The free plan allows a small number of sandboxes; the cleanup workflow and the quota-reclaim-on-429 retry keep a slot free for the next render.
 
 ## Security notes
 

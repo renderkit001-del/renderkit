@@ -18,9 +18,22 @@ def test_schema_carries_hard_limits_the_worker_enforces():
     schema = schema_bundle()
     render = schema["project"]["$defs"]["RenderSettings"]["properties"]
     assert (render["crf"]["minimum"], render["crf"]["maximum"]) == (15, 30)
-    assert schema["project"]["properties"]["sfx"]["maxItems"] == 40
+    # v5: sound effects are unlimited (no maxItems); scenes/assets/images
+    # carry the generous budgets the worker mirrors from the schema.
+    assert "maxItems" not in schema["project"]["properties"]["sfx"]
+    assert schema["project"]["properties"]["scenes"]["maxItems"] == 500
+    assert schema["project"]["properties"]["assets"]["maxItems"] == 200
+    scene_items = schema["project"]["$defs"]["Scene"]["properties"]["images"]
+    assert scene_items["maxItems"] == 64
     assert schema["project"]["$defs"]["Voice"]["properties"]["voice"]["pattern"]
     assert schema["project"]["$defs"]["Voice"]["properties"]["speed"]["maximum"] == 1.6
+
+
+def test_schema_advertises_the_custom_transition():
+    tr = schema_bundle()["project"]["$defs"]["Transition"]
+    assert "custom" in tr["properties"]["type"]["enum"]
+    for field in ("html", "css", "js"):
+        assert tr["properties"][field]["type"] == "string"
 
 
 def test_every_voice_in_the_pattern_is_accepted():

@@ -1,0 +1,63 @@
+{
+  "id": "creative-freedom",
+  "title": "Creative Freedom, From Scratch",
+  "description": "v5 showcase: a fully custom code-authored transition, stacked AI sound design and scenes built from nothing but HTML, CSS and JS.",
+  "tags": ["renderkit", "v5", "custom-transition", "sfx"],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": { "provider": "kokoro", "voice": "af_nova", "speed": 1.0 },
+  "transition": {
+    "type": "custom",
+    "duration": 0.6,
+    "color": "#05070c",
+    "html": "<div class='rk-shutter left'></div><div class='rk-shutter right'></div><div class='rk-flash'></div>",
+    "css": ".rk-shutter{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(180deg,#0b1220,#1b2740)}\n.rk-shutter.left{left:0;transform-origin:left;transform:scaleX(var(--rk-cover))}\n.rk-shutter.right{right:0;transform-origin:right;transform:scaleX(var(--rk-cover))}\n.rk-flash{position:absolute;inset:0;background:#67e8f9;opacity:var(--rk-flash)}",
+    "js": "window.__rkTransitionCustom = (pin, pout) => {\n  const cover = Math.max(1 - pin, pout);\n  const flash = Math.max(0, 1 - Math.abs(cover - 0.5) * 4);\n  document.documentElement.style.setProperty('--rk-cover', cover.toFixed(4));\n  document.documentElement.style.setProperty('--rk-flash', (flash * 0.35).toFixed(4));\n};"
+  },
+  "captions": {
+    "max_words": 5,
+    "html": "<div class='cap'><span class='rk-caption-text'>{{words}}</span></div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:80%;padding:.3em .9em;border-radius:.2em;background:rgba(5,9,18,.72);color:#eaf6ff;font:700 clamp(20px,3vw,56px)/1.25 system-ui,sans-serif;text-align:center;letter-spacing:.01em}\n.cap .rk-w{white-space:pre}\n.cap .rk-active{color:#8be9fd;text-shadow:0 0 18px rgba(103,232,249,.6)}"
+  },
+  "sfx": [
+    { "name": "shutter-slam", "prompt": "metallic camera shutter snap, tight, cinematic", "start": 0.0, "duration": 0.8, "volume": 0.9 },
+    { "name": "air-swell", "prompt": "soft airy swell, rising tension bed", "start": 0.9, "duration": 4.0, "volume": 0.35 },
+    { "name": "tick-burst", "prompt": "rapid clock ticking burst, mechanical", "start": 5.2, "duration": 1.6, "volume": 0.5 },
+    { "name": "deep-impact", "prompt": "deep cinematic impact boom with sub drop", "start": 7.0, "duration": 1.8, "volume": 0.85 },
+    { "name": "riser", "prompt": "cinematic riser, whoosh buildup", "start": 8.2, "duration": 4.4, "volume": 0.45 },
+    { "name": "sparkle", "prompt": "bright digital sparkle shimmer, short", "start": 12.4, "duration": 1.4, "volume": 0.4 },
+    { "name": "pulse", "prompt": "warm synth pulse, heartbeat-like, subtle", "start": 13.2, "duration": 6.5, "volume": 0.25 },
+    { "name": "final-slam", "prompt": "huge final door slam with reverb tail", "start": 18.6, "duration": 2.2, "volume": 0.9 }
+  ],
+  "scenes": [
+    {
+      "id": "no-presets",
+      "narration": "Nothing here is a preset. Every frame of this video is HTML, CSS and JavaScript, written from scratch.",
+      "html": "<div class='stage'><div class='grid'></div><h1>NO PRESETS<span>only code</span></h1></div>",
+      "css": ".stage{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 10%,#0b1220,#05070c)}\n.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(103,232,249,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(103,232,249,.07) 1px,transparent 1px);background-size:64px 64px;transform:perspective(600px) rotateX(58deg) translateY(24%) scale(2.2);transform-origin:center;opacity:.8}\nh1{position:relative;font:900 7.5vw/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em;text-align:center}\nh1 span{display:block;font:600 2vw/1.4 system-ui;color:#8be9fd;letter-spacing:.42em;margin-top:1.2vh;opacity:calc(.35 + .65 * min(1, rk.t / .6))}",
+      "js": "const h1 = document.querySelector('h1');\nrequestAnimationFrame(function frame(){\n  const t = rk.t;\n  h1.style.transform = 'translateY(' + (Math.sin(t * 2.2) * 6).toFixed(2) + 'px) scale(' + (0.985 + 0.015 * Math.min(1, t / 0.5)).toFixed(4) + ')';\n  requestAnimationFrame(frame);\n});"
+    },
+    {
+      "id": "unlimited-sound",
+      "narration": "Sound design has no event limit. Stack and overlap as many AI generated effects as the timeline needs.",
+      "html": "<div class='stage'><div class='wave' id='wave'></div><h2>UNLIMITED SFX</h2><p>each dot is one AI-generated effect</p></div>",
+      "css": ".stage{position:absolute;inset:0;background:#05070c;display:grid;place-items:center}\nh2{position:absolute;top:16%;left:50%;transform:translateX(-50%);font:900 5.6vw/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em}\np{position:absolute;top:26%;left:50%;transform:translateX(-50%);font:500 1.6vw/1.5 system-ui;color:#8b9ab3;white-space:nowrap}\n.wave{position:absolute;bottom:-4%;left:50%;transform:translateX(-50%);width:120%;aspect-ratio:2.4/1}",
+      "js": "const wave = document.getElementById('wave');\nconst NS = 'http://www.w3.org/2000/svg';\nconst svg = document.createElementNS(NS, 'svg');\nsvg.setAttribute('viewBox', '0 0 2400 1000');\nsvg.style.width = '100%'; svg.style.height = '100%';\nconst path = document.createElementNS(NS, 'path');\npath.setAttribute('fill', 'none'); path.setAttribute('stroke', '#67e8f9'); path.setAttribute('stroke-width', '7');\nsvg.appendChild(path); wave.appendChild(svg);\nconst dots = [];\nfor (let i = 0; i < 8; i++) {\n  const c = document.createElementNS(NS, 'circle');\n  c.setAttribute('r', 9); c.setAttribute('fill', i % 2 ? '#8be9fd' : '#67e8f9');\n  svg.appendChild(c); dots.push(c);\n}\nrequestAnimationFrame(function frame(){\n  const t = rk.t;\n  let d = 'M 0 500';\n  for (let x = 0; x <= 2400; x += 24) {\n    const y = 500 + Math.sin(x / 90 + t * 3.1) * 120 * (0.6 + 0.4 * Math.sin(t * 1.7)) + Math.sin(x / 23 + t * 6) * 22;\n    d += ' L ' + x + ' ' + y.toFixed(1);\n  }\n  path.setAttribute('d', d);\n  dots.forEach((c, i) => {\n    const x = 140 + i * 300;\n    const y = 500 + Math.sin(x / 90 + t * 3.1) * 120 * (0.6 + 0.4 * Math.sin(t * 1.7)) + Math.sin(x / 23 + t * 6) * 22;\n    c.setAttribute('cx', x); c.setAttribute('cy', y.toFixed(1));\n    c.setAttribute('opacity', (0.45 + 0.55 * Math.abs(Math.sin(t * 2 + i))).toFixed(3));\n  });\n  requestAnimationFrame(frame);\n});"
+    },
+    {
+      "id": "custom-transition",
+      "narration": "Transitions are code too. This shutter is not a preset effect; it is authored from scratch with CSS and a few lines of JavaScript.",
+      "html": "<div class='stage'><div class='bars'></div><h2>TRANSITIONS = CODE</h2></div>",
+      "css": ".stage{position:absolute;inset:0;background:linear-gradient(115deg,#05070c 55%,#0b1220)}\nh2{position:absolute;left:8%;top:44%;font:900 6vw/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em;clip-path:inset(0 calc(100% * (1 - min(1, rk.t / .9))) 0 0)}\n.bars{position:absolute;inset:0}\n.bars div{position:absolute;left:-5%;width:110%;height:2px;background:linear-gradient(90deg,transparent,#67e8f9,transparent);animation:slide 2.4s linear infinite}\n.bars div:nth-child(1){top:12%;animation-delay:0s}\n.bars div:nth-child(2){top:30%;animation-delay:.4s;opacity:.6}\n.bars div:nth-child(3){top:52%;animation-delay:.8s;opacity:.45}\n.bars div:nth-child(4){top:71%;animation-delay:1.2s;opacity:.3}\n@keyframes slide{from{transform:translateX(-30%)}to{transform:translateX(30%)}}",
+      "js": "for (let i = 0; i < 4; i++) document.querySelector('.bars').appendChild(document.createElement('div'));"
+    },
+    {
+      "id": "your-move",
+      "narration": "There is nothing left between the agent and the frame. The stage is yours.",
+      "html": "<div class='stage'><canvas id='c'></canvas><h1>YOUR MOVE</h1></div>",
+      "css": ".stage{position:absolute;inset:0;background:#05070c}\ncanvas{position:absolute;inset:0;width:100%;height:100%}\nh1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 8vw/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em;text-shadow:0 30px 90px rgba(0,0,0,.6)}",
+      "js": "const cv = document.getElementById('c');\nconst ctx = cv.getContext('2d');\nconst W = 1920, H = 1080; cv.width = W; cv.height = H;\nconst parts = Array.from({ length: 260 }, (_, i) => ({\n  a: (i / 260) * Math.PI * 2,\n  r: 120 + (i * 97 % 420),\n  s: 0.3 + (i * 31 % 70) / 100,\n}));\nrequestAnimationFrame(function frame(){\n  const t = rk.t;\n  ctx.clearRect(0, 0, W, H);\n  for (const p of parts) {\n    const x = W / 2 + Math.cos(p.a + t * p.s) * p.r * (1 + 0.08 * Math.sin(t));\n    const y = H / 2 + Math.sin(p.a * 1.3 + t * p.s) * p.r * 0.62;\n    ctx.beginPath();\n    ctx.arc(x, y, 2.6, 0, Math.PI * 2);\n    ctx.fillStyle = 'rgba(103,232,249,' + (0.25 + 0.5 * Math.abs(Math.sin(p.a + t))).toFixed(3) + ')';\n    ctx.fill();\n  }\n  requestAnimationFrame(frame);\n});"
+    }
+  ]
+}

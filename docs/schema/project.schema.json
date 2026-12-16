@@ -361,7 +361,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0,
-                "maximum": 1200,
+                "maximum": 3600,
                 "type": "number"
               },
               {
@@ -410,7 +410,7 @@
             "items": {
               "$ref": "#/$defs/ImageRef"
             },
-            "maxItems": 24,
+            "maxItems": 64,
             "title": "Images",
             "type": "array"
           },
@@ -448,7 +448,7 @@
           },
           "start": {
             "default": 0.0,
-            "maximum": 3600,
+            "maximum": 14400,
             "minimum": 0.0,
             "title": "Start",
             "type": "number"
@@ -504,7 +504,7 @@
       },
       "Transition": {
         "additionalProperties": false,
-        "description": "A generic scene transition.\n\n``dip`` (alias ``fade``) fades the outgoing scene to a colour and the next\nscene in from it. It is a motion primitive, not a visual template: the\ncolour and duration are yours, and every scene's own HTML/CSS/JS remains the\ndesign.",
+        "description": "A scene transition.\n\n``dip``/``fade``/``slide``/``zoom``/``wipe`` are generic motion\nprimitives: the colour and duration are yours, and every scene's own\nHTML/CSS/JS remains the design.\n\n``custom`` removes the last preset: the transition itself is authored\nfrom scratch. ``html`` is injected into the full-screen transition\noverlay, ``css`` styles it, and ``js`` may define\n``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the\nengine calls every frame with the entrance/exit progress. Even without\nJS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom\nproperties the engine updates every frame, so a transition can be built\nwith CSS alone. No preset look is imposed.",
         "properties": {
           "type": {
             "default": "dip",
@@ -513,7 +513,8 @@
               "fade",
               "slide",
               "zoom",
-              "wipe"
+              "wipe",
+              "custom"
             ],
             "title": "Type",
             "type": "string"
@@ -529,6 +530,24 @@
             "default": "#000000",
             "description": "CSS colour for the dip",
             "title": "Color",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "description": "custom type: overlay HTML authored from scratch",
+            "title": "Html",
+            "type": "string"
+          },
+          "css": {
+            "default": "",
+            "description": "custom type: overlay CSS (can use --rk-pin/--rk-pout)",
+            "title": "Css",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "description": "custom type: optional JS defining window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)",
+            "title": "Js",
             "type": "string"
           }
         },
@@ -663,7 +682,6 @@
         "items": {
           "$ref": "#/$defs/SfxEvent"
         },
-        "maxItems": 40,
         "title": "Sfx",
         "type": "array"
       },
@@ -671,7 +689,7 @@
         "items": {
           "$ref": "#/$defs/AssetRef"
         },
-        "maxItems": 40,
+        "maxItems": 200,
         "title": "Assets",
         "type": "array"
       },
@@ -679,7 +697,7 @@
         "items": {
           "$ref": "#/$defs/Scene"
         },
-        "maxItems": 60,
+        "maxItems": 500,
         "minItems": 1,
         "title": "Scenes",
         "type": "array"

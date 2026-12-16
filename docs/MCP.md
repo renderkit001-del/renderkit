@@ -11,7 +11,7 @@ RenderKit ships an MCP server so any AI agent can create videos end to end. The 
 | `renderkit_batch_render(projects)` | Dispatch up to 100 projects, each with a unique concurrency group; a new commit never cancels a running render. |
 | `renderkit_queue_status(limit)` | Recent Actions runs for orchestration. |
 | `renderkit_cancel_render(run_id)` | Cancel a queued/running render. The Worker's `GH_TOKEN` needs the Actions: write permission; a 403 says so instead of failing silently. |
-| `renderkit_lint_project(project)` | Validate against `docs/schema/project.schema.json` (same limits the engine enforces: crf, fps, voices, sfx count, unknown keys) plus cross-field rules (duplicate ids/names, even dimensions, silent scenes). Every bad field is reported in one pass. |
+| `renderkit_lint_project(project)` | Validate against `docs/schema/project.schema.json` (same limits the engine enforces: crf, fps, voices, scene/asset/image budgets, unknown keys — SFX events are uncapped) plus cross-field rules (duplicate ids/names, even dimensions, silent scenes). Every bad field is reported in one pass. |
 | `renderkit_project_schema()` | JSON Schema for Project and GraphicProject. |
 | `renderkit_example(name)` | Complete example project. |
 | `renderkit_create_graphic(project, graphic_id?, wait?)` | Render a social graphic pack (carousel, thumbnail, banner, logo). |

@@ -225,11 +225,18 @@ async function ibJson(env: Env, path: string, init: RequestInit = {}): Promise<a
   return r.json();
 }
 
-async function instaboxCreate(env: Env): Promise<any> {
+async function instaboxCreate(env: Env, ttlHours = 6): Promise<any> {
+  // Self-delete at the TTL (clamped to InstaBox's accepted window) so a
+  // preview never lingers even if the daily cleanup workflow has not run.
+  const deleteAfterSeconds = Math.max(60, Math.min(86400, Math.round(ttlHours * 3600)));
   return ibJson(env, "/v1/machines", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-    body: JSON.stringify({ templateId: "agent-browser", name: `renderkit-${Date.now().toString(36)}` }),
+    body: JSON.stringify({
+      templateId: "agent-browser",
+      name: `renderkit-${Date.now().toString(36)}`,
+      deleteAfterSeconds,
+    }),
   });
 }
 
@@ -249,7 +256,7 @@ async function instaboxDelete(env: Env, machineId: string): Promise<boolean> {
   return r.ok || r.status === 404;
 }
 
-async function instaboxUpload(env: Env, videoUrl: string, title: string): Promise<any> {
+async function instaboxUpload(env: Env, videoUrl: string, title: string, ttlHours = 6): Promise<any> {
   if (!env.INSTABOX_API_KEY) return { ok: false, error: "INSTABOX_API_KEY not configured" };
   const videoRes = await fetch(videoUrl);
   if (!videoRes.ok) return { ok: false, error: `video download HTTP ${videoRes.status}` };
@@ -257,7 +264,7 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string): Promis
   if (bytes.byteLength > 80 * 1024 * 1024) return { ok: false, error: "video larger than 80MB" };
   let op: any;
   try {
-    op = await instaboxCreate(env);
+    op = await instaboxCreate(env, ttlHours);
   } catch (e) {
     if (!(e instanceof InstaBoxError) || !e.quotaExceeded) return { ok: false, error: String(e) };
     // The free plan allows one sandbox: retire stale previews one at a time
@@ -270,7 +277,7 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string): Promis
     for (const preview of previews) {
       if (!(await instaboxDelete(env, preview.id))) continue;
       try {
-        op = await instaboxCreate(env);
+        op = await instaboxCreate(env, ttlHours);
         break;
       } catch (retryError) {
         lastError = retryError;
@@ -287,10 +294,19 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string): Promis
     op.state = next.state;
   }
   if (!machineId) return { ok: false, error: "InstaBox create did not return a machine" };
+  let running = false;
   for (let i = 0; i < 60; i++) {
     const m = await ibJson(env, `/v1/machines/${machineId}`);
-    if (m.state === "running") break;
+    if (m.state === "running") {
+      running = true;
+      break;
+    }
+    if (m.state === "error" || m.state === "deleted") break;
     await new Promise((r) => setTimeout(r, 3000));
+  }
+  if (!running) {
+    await instaboxDelete(env, machineId).catch(() => {});
+    return { ok: false, error: `sandbox ${machineId} never reached state=running` };
   }
   await fetch(`${INSTABOX}/v1/machines/${machineId}/exec`, {
     method: "POST",
@@ -302,7 +318,10 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string): Promis
     headers: { ...ibHeaders(env), "Content-Type": "application/octet-stream" },
     body: bytes,
   });
-  if (!up.ok) return { ok: false, error: `upload HTTP ${up.status}` };
+  if (!up.ok) {
+    await instaboxDelete(env, machineId).catch(() => {});
+    return { ok: false, error: `upload HTTP ${up.status}` };
+  }
   const page = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
 <style>body{margin:0;background:#05070c;color:#e8eef8;font:15px system-ui;display:grid;place-items:center;height:100vh}
 main{max-width:1280px;width:100%;padding:24px}video{width:100%;border-radius:14px;background:#000}
@@ -360,10 +379,10 @@ function bytesToBase64(bytes: ArrayBuffer): string {
 
 export class RenderKitMCP extends McpAgent<Env> {
   server = new McpServer(
-    { name: "renderkit", version: "4.0.0" },
+    { name: "renderkit", version: "5.0.0" },
     {
       instructions:
-        "Zero-install RenderKit MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, optional URL assets, captions, AI sfx, dip/fade/slide/zoom/wipe transitions). Use renderkit_lint_project first, then renderkit_render_video or renderkit_batch_render, poll renderkit_queue_status/render_status, and fetch renderkit_get_video. Graphics use renderkit_create_graphic. No templates or presets: every visual is the agent's own code.",
+        "Zero-install RenderKit MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, optional URL assets, captions, unlimited AI sfx events, and transitions: dip/fade/slide/zoom/wipe primitives or a fully custom transition authored in your own HTML/CSS/JS). Use renderkit_lint_project first, then renderkit_render_video or renderkit_batch_render, poll renderkit_queue_status/render_status, and fetch renderkit_get_video. Graphics use renderkit_create_graphic. No templates or presets: every visual is the agent's own code.",
     },
   );
 
@@ -664,7 +683,7 @@ export class RenderKitMCP extends McpAgent<Env> {
       {},
       async () => text({
         creative: "Every video/graphic is authored in HTML/CSS/JS; no templates or presets.",
-        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "Stable Audio 3 Small SFX, downloaded automatically, no API key" },
+        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "Stable Audio 3 Small SFX, unlimited events, downloaded automatically, no API key", transitions: "dip/fade/slide/zoom/wipe primitives plus fully custom HTML/CSS/JS transitions" },
         graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"],
         mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
         install: "none on the agent machine; all rendering in GitHub Actions",
@@ -673,11 +692,11 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_instabox_upload",
-      "Upload a public video URL (for example a release asset) to a temporary InstaBox sandbox and return a public watch URL. Auto-cleaned after TTL.",
-      { video_url: z.string(), title: z.string().default("RenderKit video") },
-      async ({ video_url, title }) => {
+      "Upload a public video URL (for example a release asset) to a temporary InstaBox sandbox and return a public watch URL. The sandbox self-deletes after the TTL (default 6h) and the daily cleanup workflow also prunes stale previews.",
+      { video_url: z.string(), title: z.string().default("RenderKit video"), ttl_hours: z.number().min(0.25).max(24).default(6) },
+      async ({ video_url, title, ttl_hours }) => {
         try {
-          return text(await instaboxUpload(this.getEnv(), video_url, title));
+          return text(await instaboxUpload(this.getEnv(), video_url, title, ttl_hours));
         } catch (e) {
           return text({ ok: false, error: String(e) });
         }

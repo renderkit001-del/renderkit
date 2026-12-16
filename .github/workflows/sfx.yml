@@ -1,8 +1,9 @@
 name: sfx
 
 # Generate a sound effect from a prompt and publish it as a release asset.
-# Procedural synthesis needs no model and no key. Stable Audio requires
-# HF_TOKEN and license acceptance; without it the generator falls back.
+# SFX are AI-only: Stable Audio 3 Small SFX runs on CPU through audio.cpp. The
+# GGUF model and portable runtime download automatically once (ungated, no
+# HF token, no API key) and are cached; there is no procedural fallback.
 
 on:
   repository_dispatch:
