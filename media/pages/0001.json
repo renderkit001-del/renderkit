@@ -2,6 +2,45 @@
   "page": 1,
   "videos": [
     {
+      "id": "labs-01-space",
+      "title": "EP 01 / SPACE - RenderKit Labs",
+      "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
+      "tags": [
+        "v6",
+        "brand-batch",
+        "labs"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 12.57,
+      "duration_label": "0:13",
+      "created_at": "2026-12-16T16:46:00Z",
+      "scene_count": 2,
+      "voice": "af_heart",
+      "model": "code",
+      "render_ms": 1321489,
+      "bytes": 922305,
+      "sha256": "3ed1efe6330aeb0e7601891820ad53efe2dd63126f601f43c6285508ee8b20a6",
+      "poster": "media/labs-01-space/poster.jpg",
+      "video_url": "media/labs-01-space/video.mp4",
+      "captions_url": "media/labs-01-space/captions.vtt",
+      "srt_url": "media/labs-01-space/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-labs-01-space/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrh7u2nqqty6go6ubzj5hmjwu",
+        "machine_name": "renderkit-20261216-170801",
+        "url": "https://8080-agrh7u2nqqty6go6ubzj5hmjwu.instabox.tech",
+        "video_url": "https://8080-agrh7u2nqqty6go6ubzj5hmjwu.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T18:08:27Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/labs-01-space/hover.mp4"
+    },
+    {
       "id": "labs-03-focus",
       "title": "EP 03 / FOCUS - RenderKit Labs",
       "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
