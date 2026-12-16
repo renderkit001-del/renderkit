@@ -1,0 +1,63 @@
+1
+00:00:00,150 --> 00:00:00,850
+30 seconds.
+
+2
+00:00:01,650 --> 00:00:02,990
+That is all the time this took
+
+3
+00:00:03,030 --> 00:00:05,370
+from a single block of Jason to
+
+4
+00:00:05,410 --> 00:00:06,310
+a finished film.
+
+5
+00:00:07,150 --> 00:00:09,190
+Every frame is drawn by a browser,
+
+6
+00:00:09,850 --> 00:00:11,150
+on a clock the engine controls,
+
+7
+00:00:11,990 --> 00:00:14,250
+so the render is identical every single
+
+8
+00:00:14,290 --> 00:00:14,990
+time.
+
+9
+00:00:15,650 --> 00:00:17,530
+Four scenes, one voice track,
+
+10
+00:00:18,290 --> 00:00:20,290
+burned in captions, and a gallery entry
+
+11
+00:00:20,330 --> 00:00:22,550
+that publishes itself when the last frame
+
+12
+00:00:22,590 --> 00:00:23,290
+lands.
+
+13
+00:00:23,950 --> 00:00:24,650
+Render Kit.
+
+14
+00:00:25,270 --> 00:00:27,530
+Write the JSON, watch it, render, publish
+
+15
+00:00:27,570 --> 00:00:29,210
+it to the gallery. That is the
+
+16
+00:00:29,250 --> 00:00:29,950
+whole loop.
