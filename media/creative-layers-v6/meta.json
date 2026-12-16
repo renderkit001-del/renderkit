@@ -1,0 +1,143 @@
+{
+  "id": "creative-layers-v6",
+  "title": "Every Creative Layer, One Video",
+  "description": "The v6 showcase: beat-synced layouts that change with every sentence, audio-reactive glow from the narration, RKFX springs and keyframe tracks, a 2D bone-rig character, a 3D projected cube, and a fully custom shutter transition.",
+  "tags": [
+    "v6",
+    "beat-sync",
+    "audio-reactive",
+    "rkfx",
+    "bones",
+    "3d",
+    "showcase"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 2823,
+  "duration": 47.05,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 8.767,
+      "frames": 526,
+      "voice": "kokoro"
+    },
+    {
+      "id": "beats",
+      "duration": 10.8,
+      "frames": 648,
+      "voice": "kokoro"
+    },
+    {
+      "id": "bones",
+      "duration": 9.217,
+      "frames": 553,
+      "voice": "kokoro"
+    },
+    {
+      "id": "cube",
+      "duration": 9.217,
+      "frames": 553,
+      "voice": "kokoro"
+    },
+    {
+      "id": "cta",
+      "duration": 9.05,
+      "frames": 543,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 25,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "beats": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "bones": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "cube": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "cta": {
+      "mode": "whisper",
+      "cues": 5
+    }
+  },
+  "placeholders": 0,
+  "chunks": 5,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook"
+      ],
+      "frames": 526,
+      "duration": 8.77
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "beats"
+      ],
+      "frames": 648,
+      "duration": 10.8
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "bones"
+      ],
+      "frames": 553,
+      "duration": 9.22
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "cube"
+      ],
+      "frames": 553,
+      "duration": 9.22
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "cta"
+      ],
+      "frames": 543,
+      "duration": 9.05
+    }
+  ],
+  "music": false,
+  "sfx_count": 8,
+  "created_at": "2026-12-16T14:56:22Z",
+  "started_at": "2026-12-16T14:56:22Z",
+  "prepare_ms": 46251,
+  "bytes": 4198995,
+  "render_ms": 210207,
+  "total_ms": 210207,
+  "sha256": "97361ac698c3ea1ef89fcb57ac7b97f4cae63ec480a9bf8674a21613673d0f7f",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T14:59:52Z",
+  "join_ms": 2750,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
