@@ -1,0 +1,96 @@
+{
+  "id": "thirty-seconds-vertical",
+  "title": "Thirty Seconds, Vertical",
+  "description": "A 30-second 9:16 render through the public MCP endpoint.",
+  "tags": [
+    "test",
+    "30s",
+    "vertical",
+    "60fps"
+  ],
+  "orientation": "vertical",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60.0,
+  "frames": 1800,
+  "duration": 30.0,
+  "scene_count": 3,
+  "scenes": [
+    {
+      "id": "open",
+      "duration": 9.5,
+      "frames": 570,
+      "voice": "kokoro"
+    },
+    {
+      "id": "bars",
+      "duration": 10.5,
+      "frames": 630,
+      "voice": "kokoro"
+    },
+    {
+      "id": "close",
+      "duration": 10.0,
+      "frames": 600,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 13,
+  "caption_modes": {
+    "open": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "bars": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "close": {
+      "mode": "whisper",
+      "cues": 4
+    }
+  },
+  "placeholders": 0,
+  "chunks": 2,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "open",
+        "bars"
+      ],
+      "frames": 1200,
+      "duration": 20.0
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "close"
+      ],
+      "frames": 600,
+      "duration": 10.0
+    }
+  ],
+  "music": false,
+  "sfx_count": 0,
+  "created_at": "2026-12-16T11:00:29Z",
+  "started_at": "2026-12-16T11:00:29Z",
+  "prepare_ms": 35895,
+  "bytes": 1737971,
+  "render_ms": 176418,
+  "total_ms": 176418,
+  "sha256": "0f5421e80c896b555020eeb0b726a8a283ab82ce61e70685154241930ce7eebd",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T11:03:25Z",
+  "join_ms": 1069,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
