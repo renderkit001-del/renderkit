@@ -30,7 +30,14 @@
       "captions_url": "media/renderkit-ten-minute-cut/captions.vtt",
       "srt_url": "media/renderkit-ten-minute-cut/captions.srt",
       "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-ten-minute-cut/ten-minute.mp4",
-      "instabox": null,
+      "instabox": {
+        "machine_id": "m_agrh2ulu75ahlyfigblbroq46e",
+        "machine_name": "renderkit-20261216-052657",
+        "url": "https://8080-agrh2ulu75ahlyfigblbroq46e.instabox.tech",
+        "video_url": "https://8080-agrh2ulu75ahlyfigblbroq46e.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T06:27:33Z",
+        "ttl_hours": 1.0
+      },
       "release_tag": ""
     },
     {
