@@ -1,0 +1,78 @@
+{
+  "id": "labs-02-compound",
+  "title": "EP 02 / COMPOUND - RenderKit Labs",
+  "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
+  "tags": [
+    "v6",
+    "brand-batch",
+    "labs"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "frames": 316,
+  "duration": 10.533,
+  "scene_count": 2,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.667,
+      "frames": 140,
+      "voice": "kokoro"
+    },
+    {
+      "id": "payoff",
+      "duration": 5.867,
+      "frames": 176,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 6,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "payoff": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "payoff"
+      ],
+      "frames": 316,
+      "duration": 10.53
+    }
+  ],
+  "music": false,
+  "sfx_count": 2,
+  "created_at": "2026-12-16T16:45:44Z",
+  "started_at": "2026-12-16T16:45:44Z",
+  "prepare_ms": 64331,
+  "bytes": 860680,
+  "render_ms": 143130,
+  "total_ms": 143130,
+  "sha256": "09590093787562e6527fb04d9b2009ba9f9d7aae82d21514c28aa57c840fea03",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T16:48:07Z",
+  "join_ms": 1179,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
