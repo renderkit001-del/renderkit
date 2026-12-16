@@ -1,0 +1,106 @@
+{
+  "id": "thirty-seconds-v2",
+  "title": "Thirty Seconds of Light (v2)",
+  "description": "Second 30-second render, after the caption prompt fix.",
+  "tags": [
+    "test",
+    "30s",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1825,
+  "duration": 30.417,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 7.0,
+      "frames": 420,
+      "voice": "kokoro"
+    },
+    {
+      "id": "grid",
+      "duration": 8.5,
+      "frames": 510,
+      "voice": "kokoro"
+    },
+    {
+      "id": "numbers",
+      "duration": 8.3,
+      "frames": 498,
+      "voice": "kokoro"
+    },
+    {
+      "id": "outro",
+      "duration": 6.617,
+      "frames": 397,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 20,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "grid": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "numbers": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "outro": {
+      "mode": "whisper",
+      "cues": 4
+    }
+  },
+  "placeholders": 0,
+  "chunks": 2,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "grid",
+        "numbers"
+      ],
+      "frames": 1428,
+      "duration": 23.8
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "outro"
+      ],
+      "frames": 397,
+      "duration": 6.62
+    }
+  ],
+  "music": false,
+  "sfx_count": 0,
+  "created_at": "2026-12-16T10:43:50Z",
+  "started_at": "2026-12-16T10:43:50Z",
+  "prepare_ms": 21100,
+  "bytes": 2921658,
+  "render_ms": 220810,
+  "total_ms": 220810,
+  "sha256": "ea88cc682a87dac89fd4423bed88ae782a87543e93d785b26c465877cf09d956",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T10:47:30Z",
+  "join_ms": 1104,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
