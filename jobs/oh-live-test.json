@@ -1,0 +1,41 @@
+{
+  "id": "openhands-mcp-live-test",
+  "title": "OpenHands MCP Live Test",
+  "description": "Proves a remote MCP server can render a video with zero local install.",
+  "tags": [
+    "mcp",
+    "test",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart",
+    "speed": 1.05
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 6,
+    "max_chars": 44
+  },
+  "transition": {
+    "type": "fade",
+    "duration": 0.4
+  },
+  "scenes": [
+    {
+      "id": "a",
+      "narration": "This video was rendered from a chat message.",
+      "html": "<div class=\"s\"><div class=\"g\"></div><div class=\"k\">REMOTE RENDER · NO INSTALL</div><h1>ZERO<br>LOCAL DEPS</h1><div class=\"r\"></div><div class=\"sub\">HTML, CSS, JS sent as JSON</div></div>",
+      "css": ".s{position:absolute;inset:0;overflow:hidden;background:#05070c;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-family:system-ui,sans-serif;color:#fff}.g{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 45%,#123049,#05070c 70%)}h1{position:relative;font-size:132px;line-height:.92;letter-spacing:-.02em;margin:0;background:linear-gradient(180deg,#fff,#7dd3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.k{position:relative;font:600 20px/1 ui-monospace,monospace;letter-spacing:.42em;color:#5eead4;margin-bottom:26px}.r{position:relative;width:120px;height:3px;background:#5eead4;margin:30px 0 22px}.sub{position:relative;font-size:26px;color:#94a3b8;letter-spacing:.02em}"
+    },
+    {
+      "id": "b",
+      "narration": "The worker commits a spec, GitHub Actions renders it, and a public URL comes back.",
+      "html": "<div class=\"s\"><div class=\"g\"></div><h1>SPEC → ACTIONS<br>→ MP4</h1><div class=\"r\"></div><div class=\"sub\">60 fps · Kokoro voice · burned captions</div></div>",
+      "css": ".s{position:absolute;inset:0;overflow:hidden;background:#05070c;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-family:system-ui,sans-serif;color:#fff}.g{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 55%,#3b1d4a,#05070c 72%)}h1{position:relative;font-size:104px;line-height:.98;letter-spacing:-.02em;margin:0;color:#fff}.r{position:relative;width:120px;height:3px;background:#f0abfc;margin:32px 0 22px}.sub{position:relative;font-size:26px;color:#c4b5fd}"
+    }
+  ]
+}
