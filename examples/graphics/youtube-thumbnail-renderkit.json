@@ -1,0 +1,20 @@
+{
+  "id": "renderkit-thumbnail-v6",
+  "title": "RenderKit V6 Thumbnail",
+  "description": "High-contrast 1280x720 YouTube thumbnail: three words maximum, one focal arrow, big numerals, dark-to-cyan energy gradient. Reads at 200px wide.",
+  "tags": [
+    "youtube",
+    "thumbnail",
+    "renderkit"
+  ],
+  "kind": "youtube_thumbnail",
+  "slides": [
+    {
+      "id": "thumb",
+      "capture_time": 0.5,
+      "background": "#04070d",
+      "html": "<div class=\"s\">\n  <div class=\"glow\"></div>\n  <div class=\"ring\"></div>\n  <div class=\"grid\"></div>\n  <div class=\"badge\">60 FPS</div>\n  <h1>RENDER<br>YOUR<br><span>SCRIPT</span></h1>\n  <div class=\"arrow\"><svg viewBox=\"0 0 120 120\" width=\"150\" height=\"150\"><path d=\"M14 78 C36 96 74 104 96 84\" stroke=\"#fbbf24\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M96 84 l-4 -26 l30 18 z\" fill=\"#fbbf24\"/></svg></div>\n  <div class=\"code\">scenes[] &rarr; video.mp4</div>\n</div>",
+      "css": ".s{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 78% 30%,#0e3242 0%,#04070d 62%);color:#fff;font-family:system-ui,sans-serif}\n.glow{position:absolute;right:-160px;top:-160px;width:640px;height:640px;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 62%)}\n.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(115deg,#000 30%,transparent 78%)}\n.ring{position:absolute;right:74px;bottom:64px;width:270px;height:270px;border:26px solid rgba(103,232,249,.9);border-radius:50%;box-shadow:0 0 70px rgba(103,232,249,.45),inset 0 0 40px rgba(103,232,249,.35)}\n.badge{position:absolute;left:44px;top:40px;background:#fbbf24;color:#150c02;font:800 30px/1 system-ui;padding:12px 18px;border-radius:10px;transform:rotate(-3deg);box-shadow:0 8px 30px rgba(251,191,36,.4)}\nh1{position:absolute;left:44px;top:110px;margin:0;font:900 108px/0.98 system-ui;letter-spacing:-.02em;text-shadow:0 8px 40px rgba(0,0,0,.6)}\nh1 span{color:#67e8f9}\n.arrow{position:absolute;right:150px;top:120px;transform:rotate(6deg)}\n.code{position:absolute;left:48px;bottom:44px;font:600 30px/1.3 ui-monospace,monospace;color:#8fd8e8;background:rgba(4,12,20,.7);padding:10px 16px;border-radius:10px;border:1px solid rgba(103,232,249,.35)}"
+    }
+  ]
+}

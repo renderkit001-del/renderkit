@@ -1,16 +1,14 @@
-"""Cloudflare Workers AI image generation for scene images.
+"""Scene image assets: URL/file download plus a deterministic designed fallback.
 
-Provider order is automatic and every provider is tried in turn, so a single
-model outage never blocks a render. Lucid Origin is the default because it is
-fast, sharp and accepts arbitrary aspect ratios (including 1080x1920 vertical
-and 1920x1080 horizontal at full resolution).
-
-All images are cached by (provider, model, prompt, size) so re-renders are
-cheap and a video can be regenerated without spending neurons again.
+v6: Cloudflare Workers AI image generation was removed completely. The only
+real image sources are ``url`` (direct image URL or local path). An ``ImageRef``
+with a ``prompt`` but no ``url`` renders the deterministic designed fallback
+(code-only: gradient, soft shapes, beam, grain - no model, no API key, no
+network) so a render is never blocked, and the agent is told to either supply
+a URL or draw the visual in HTML/CSS/JS.
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import io
 import json
@@ -23,21 +21,8 @@ from typing import Any
 import requests
 from PIL import Image, ImageDraw
 
-from .config import CF_ACCOUNT_ENV, CF_TOKEN_ENV, LOG, cache_dir, env_first, is_url
+from .config import LOG, cache_dir, is_url
 from .spec import ImageRef, Project, Scene
-
-CF_BASE = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
-
-PROVIDERS: dict[str, dict[str, str]] = {
-    "lucid": {"model": "@cf/leonardo/lucid-origin", "mode": "json"},
-    "klein": {"model": "@cf/black-forest-labs/flux-2-klein-4b", "mode": "multipart"},
-    "phoenix": {"model": "@cf/leonardo/phoenix-1.0", "mode": "json"},
-    "schnell": {"model": "@cf/black-forest-labs/flux-1-schnell", "mode": "json", "square_only": "1"},
-}
-MODEL_TO_PROVIDER = {v["model"]: k for k, v in PROVIDERS.items()}
-DEFAULT_ORDER = ["lucid", "klein", "phoenix", "schnell"]
-MAX_SIDE = 1920
-MIN_SIDE = 128
 
 
 @dataclass
@@ -51,115 +36,13 @@ class ImageResult:
     error: str = ""
 
 
-def _cf_creds() -> tuple[str, str]:
-    token = env_first(CF_TOKEN_ENV)
-    account = env_first(CF_ACCOUNT_ENV)
-    if not token or not account:
-        raise RuntimeError(
-            "Cloudflare credentials missing: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID "
-            "(or CF_API_TOKEN / CF_ACCOUNT_ID)"
-        )
-    return token, account
+def _designed_fallback(prompt: str, w: int, h: int) -> Image.Image:
+    """A deterministic, designed abstract background (gradient, soft shapes, grain).
 
-
-def _clamp_size(w: int, h: int) -> tuple[int, int]:
-    w = max(MIN_SIDE, min(MAX_SIDE, int(w)))
-    h = max(MIN_SIDE, min(MAX_SIDE, int(h)))
-    return w - (w % 2), h - (h % 2)
-
-
-def _size_attempts(w: int, h: int) -> list[tuple[int, int]]:
-    """Request native size first, then progressively smaller safe sizes."""
-    out: list[tuple[int, int]] = []
-    for limit in (1920, 1280, 1024, 768):
-        scale = min(1.0, limit / max(w, h))
-        sw, sh = _clamp_size(int(round(w * scale)), int(round(h * scale)))
-        if (sw, sh) not in out:
-            out.append((sw, sh))
-        if max(sw, sh) <= 768:
-            break
-    return out
-
-
-def _request_json_model(token: str, account: str, model: str, prompt: str, w: int, h: int, timeout: int) -> bytes:
-    url = CF_BASE.format(account=account, model=model)
-    r = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json={"prompt": prompt, "width": w, "height": h},
-        timeout=(15, timeout),
-    )
-    if r.status_code >= 400:
-        raise RuntimeError(f"{model} HTTP {r.status_code}: {r.text[:300]}")
-    ctype = r.headers.get("content-type", "")
-    if "json" in ctype:
-        data = r.json()
-        if not data.get("success", True):
-            raise RuntimeError(f"{model} API error: {json.dumps(data)[:300]}")
-        img = (data.get("result") or {}).get("image")
-        if not img:
-            raise RuntimeError(f"{model} returned no image")
-        return base64.b64decode(img)
-    if len(r.content) > 1000:
-        return r.content
-    raise RuntimeError(f"{model} returned unexpected content-type {ctype}")
-
-
-def _request_multipart_model(token: str, account: str, model: str, prompt: str, w: int, h: int, timeout: int) -> bytes:
-    url = CF_BASE.format(account=account, model=model)
-    r = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {token}"},
-        files={
-            "prompt": (None, prompt),
-            "width": (None, str(w)),
-            "height": (None, str(h)),
-        },
-        timeout=(15, timeout),
-    )
-    if r.status_code >= 400:
-        raise RuntimeError(f"{model} HTTP {r.status_code}: {r.text[:300]}")
-    data = r.json()
-    if not data.get("success", True):
-        raise RuntimeError(f"{model} API error: {json.dumps(data)[:300]}")
-    img = (data.get("result") or {}).get("image")
-    if not img:
-        raise RuntimeError(f"{model} returned no image")
-    return base64.b64decode(img)
-
-
-def _fetch_provider(
-    provider: str,
-    token: str,
-    account: str,
-    prompt: str,
-    w: int,
-    h: int,
-    timeout: int,
-) -> tuple[bytes, str, int, int]:
-    cfg = PROVIDERS[provider]
-    model = cfg["model"]
-    last_error: Exception | None = None
-    for aw, ah in _size_attempts(w, h):
-        if cfg.get("square_only") and aw != ah:
-            raise RuntimeError("square-only provider")
-        try:
-            if cfg["mode"] == "multipart":
-                raw = _request_multipart_model(token, account, model, prompt, aw, ah, timeout)
-            else:
-                raw = _request_json_model(token, account, model, prompt, aw, ah, timeout)
-            return raw, model, aw, ah
-        except Exception as e:  # noqa: BLE001 - try the next size
-            last_error = e
-            msg = str(e).lower()
-            if "width" in msg or "height" in msg or "size" in msg or " 400" in msg:
-                continue
-            raise
-    raise RuntimeError(f"all sizes failed for {model}: {last_error}")
-
-
-def _placeholder(prompt: str, w: int, h: int) -> Image.Image:
-    """A deterministic, designed abstract fallback (gradient, soft shapes, grain)."""
+    Pure code: seeded from the prompt, so the same prompt always yields the
+    same image. This is not AI generation - it is a procedural stand-in so a
+    missing URL never blocks a render.
+    """
     import numpy as np
     from PIL import ImageFilter
 
@@ -220,97 +103,63 @@ def _save_jpeg(raw: bytes, out_path: Path) -> tuple[int, int]:
     return im.size
 
 
-def generate_image(
+def _save_fallback(prompt: str, w: int, h: int, out_path: Path) -> ImageResult:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    im = _designed_fallback(prompt, w, h)
+    im.save(out_path, "JPEG", quality=92, optimize=True)
+    return ImageResult(out_path, w, h, "fallback", "designed-fallback", placeholder=True)
+
+
+def resolve_prompt_image(
     prompt: str,
     width: int,
     height: int,
     out_path: Path,
-    providers: list[str] | None = None,
-    model_override: str = "",
-    timeout: int = 300,
-    placeholder: bool = True,
-    cache: bool = True,
     force: bool = False,
 ) -> ImageResult:
-    """Generate one image, trying providers/sizes until one succeeds."""
-    provider_list = [p for p in (providers or DEFAULT_ORDER) if p in PROVIDERS]
-    custom_model = ""
-    if model_override and model_override != "auto":
-        if model_override in PROVIDERS:
-            provider_list = [model_override]
-        elif model_override in MODEL_TO_PROVIDER:
-            provider_list = [MODEL_TO_PROVIDER[model_override]]
-        else:
-            custom_model = model_override
-            provider_list = []
+    """Resolve a prompt-only ImageRef with the deterministic designed fallback.
 
-    w, h = _clamp_size(width, height)
-    key_src = "|".join(
-        [model_override or "auto", ",".join(provider_list) or custom_model, prompt, str(w), str(h)]
-    )
-    key = hashlib.sha1(key_src.encode("utf-8")).hexdigest()
+    There is no AI image generation in v6. The fallback is cached by
+    (prompt, size) so re-renders are free.
+    """
+    key = hashlib.sha1(f"fallback|{prompt}|{width}x{height}".encode("utf-8")).hexdigest()
     cache_path = cache_dir() / "images" / f"{key}.jpg"
-    if cache and not force and cache_path.exists() and cache_path.stat().st_size > 1000:
-        _save_jpeg(cache_path.read_bytes(), out_path)
+    if not force and cache_path.exists() and cache_path.stat().st_size > 1000:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        # byte-identical copy: never re-encode on a cache hit
+        out_path.write_bytes(cache_path.read_bytes())
         with Image.open(out_path) as im:
-            return ImageResult(out_path, im.width, im.height, "cache", "cache")
-
-    errors: list[str] = []
-    try:
-        token, account = _cf_creds()
-    except Exception as e:  # noqa: BLE001
-        errors.append(str(e))
-        token = account = ""
-
-    if token:
-        attempts: list[tuple[str, str]] = []
-        if custom_model:
-            attempts.append(("custom", custom_model))
-        for provider in provider_list:
-            attempts.append((provider, PROVIDERS[provider]["model"]))
-        for provider, model in attempts:
-            try:
-                if custom_model:
-                    try:
-                        raw = _request_json_model(token, account, model, prompt, w, h, timeout)
-                        aw, ah = w, h
-                    except Exception:
-                        raw = _request_multipart_model(token, account, model, prompt, w, h, timeout)
-                        aw, ah = w, h
-                else:
-                    raw, model, aw, ah = _fetch_provider(provider, token, account, prompt, w, h, timeout)
-                _save_jpeg(raw, out_path)
-                if cache:
-                    cache_path.parent.mkdir(parents=True, exist_ok=True)
-                    cache_path.write_bytes(out_path.read_bytes())
-                LOG.info("image ok: %s via %s (%sx%s)", out_path.name, model, aw, ah)
-                return ImageResult(out_path, aw, ah, provider, model)
-            except Exception as e:  # noqa: BLE001
-                errors.append(f"{provider or model}: {e}")
-                LOG.warning("image provider %s failed: %s", provider or model, e)
-                if "daily free allocation" in str(e).lower() or "quota" in str(e).lower():
-                    LOG.error(
-                        "Cloudflare Workers AI free neuron quota is exhausted; using the abstract "
-                        "fallback. It resets daily (00:00 UTC); re-render with --force-images afterwards."
-                    )
-                    break
-
-    if not placeholder:
-        raise RuntimeError("image generation failed: " + " | ".join(errors))
-    LOG.error("image generation failed, using placeholder: %s", errors[-1] if errors else "unknown")
-    im = _placeholder(prompt, w, h)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(out_path, "JPEG", quality=92, optimize=True)
-    return ImageResult(
-        out_path, w, h, "placeholder", "placeholder", placeholder=True, error=errors[-1] if errors else ""
+            return ImageResult(out_path, im.width, im.height, "fallback", "designed-fallback", placeholder=True)
+    LOG.warning(
+        "image '%s': no url and no AI image generation in v6; rendering the designed "
+        "fallback. Supply a direct image url or draw the visual in HTML/CSS/JS.",
+        out_path.name,
     )
+    res = _save_fallback(prompt, width, height, out_path)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_bytes(out_path.read_bytes())
+    return res
 
 
-def _download_url_image(url: str, out_path: Path) -> tuple[int, int]:
+def _download_url_image(url: str, out_path: Path, force: bool = False) -> tuple[int, int]:
+    key = hashlib.sha1(f"url|{url}".encode("utf-8")).hexdigest()
+    cache_path = cache_dir() / "images" / f"{key}.jpg"
+    if not force and cache_path.exists() and cache_path.stat().st_size > 1000:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        # byte-identical copy: never re-encode on a cache hit
+        out_path.write_bytes(cache_path.read_bytes())
+        with Image.open(out_path) as im:
+            return im.size
     with requests.get(url, stream=True, timeout=(15, 180)) as r:
         r.raise_for_status()
         raw = r.content
-    return _save_jpeg(raw, out_path)
+    width, height = _save_jpeg(raw, out_path)
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_bytes(out_path.read_bytes())
+    except OSError as e:  # cache write is best-effort
+        LOG.debug("image cache write failed: %s", e)
+    return width, height
 
 
 def collect_images(project: Project) -> list[tuple[Scene, ImageRef]]:
@@ -322,7 +171,7 @@ def collect_images(project: Project) -> list[tuple[Scene, ImageRef]]:
 
 
 def prepare_images(project: Project, bundle: Path, workers: int | None = None, force: bool = False) -> dict[str, Any]:
-    """Generate/download every scene image into the bundle, in parallel."""
+    """Resolve every scene image (URL/file download or designed fallback) into the bundle."""
     settings = project.render
     out_dir = bundle / "assets" / "images"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -340,7 +189,7 @@ def prepare_images(project: Project, bundle: Path, workers: int | None = None, f
         out = out_dir / f"{scene.id}__{ref.name}.jpg"
         if ref.url:
             if is_url(ref.url):
-                width, height = _download_url_image(ref.url, out)
+                width, height = _download_url_image(ref.url, out, force=force)
                 res = ImageResult(out, width, height, "url", "url")
             else:
                 src = Path(ref.url)
@@ -349,16 +198,7 @@ def prepare_images(project: Project, bundle: Path, workers: int | None = None, f
                 width, height = _save_jpeg(src.read_bytes(), out)
                 res = ImageResult(out, width, height, "file", "file")
         else:
-            res = generate_image(
-                ref.prompt,
-                w,
-                h,
-                out,
-                providers=settings.image_providers,
-                model_override=ref.model or (settings.image_model if settings.image_model != "auto" else ""),
-                placeholder=settings.placeholder_on_image_error,
-                force=force,
-            )
+            res = resolve_prompt_image(ref.prompt, w, h, out, force=force)
         return scene.id, ref.name, res
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

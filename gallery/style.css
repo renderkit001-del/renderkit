@@ -279,3 +279,38 @@ button { cursor: pointer; }
   .modal-card { max-height: 96vh; }
   .graphic-info { padding: 22px 18px; }
 }
+
+/* ------------------------------------------------ v6: dual gallery layouts */
+.layout-toggle { display: flex; gap: 8px; }
+.layout-toggle .chip { padding: 8px 13px; }
+
+/* Vertical UI: a tall, phone-style feed built for 9:16 videos. Every card is
+   cropped to portrait (the poster/video object-fit covers), the grid packs
+   narrow columns, and the modal player becomes a centered vertical screen. */
+body.layout-vertical .grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+body.layout-vertical .card { content-visibility: auto; contain-intrinsic-size: 480px; }
+body.layout-vertical .card .thumb { aspect-ratio: 9/16; }
+body.layout-vertical .card .thumb img,
+body.layout-vertical .card .thumb video { object-fit: cover; }
+body.layout-vertical .hero { grid-template-columns: 1fr; }
+body.layout-vertical .stats { max-width: 560px; }
+body.layout-vertical .card .badge-duration { bottom: auto; top: 12px; left: 12px; }
+body.layout-vertical .card .card-date { top: auto; bottom: 12px; }
+
+body.layout-vertical .modal-card {
+  width: min(560px, 96vw);
+  display: flex; flex-direction: column;
+}
+body.layout-vertical .player { flex: none; background: #000; border-radius: 20px 20px 0 0; }
+body.layout-vertical .player video {
+  width: auto; max-height: 74vh; margin: 0 auto; display: block;
+}
+body.layout-vertical .modal-body { flex: 1 1 auto; }
+body.layout-vertical .up-next-item { flex: 0 0 240px; }
+
+/* Keep the graphics modal side-by-side even in vertical mode; graphics are
+   their own aspect ratios and the strip needs the width. */
+body.layout-vertical .modal-card.graphic-card { width: min(1180px, 96vw); display: block; }

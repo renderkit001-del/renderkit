@@ -3,7 +3,7 @@
 
 Reads secrets from the environment and never prints them:
   GH_PAT                fine-grained PAT with repo + actions + pages + contents write
-  CLOUDFLARE_API_TOKEN  Workers AI token
+  CLOUDFLARE_API_TOKEN  Cloudflare token for deploying the MCP Worker (no Workers AI since v6)
   CF_ACCOUNT_ID         Cloudflare account id
   INSTABOX_API_KEY      InstaBox key (optional)
 

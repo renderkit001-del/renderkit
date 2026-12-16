@@ -90,10 +90,11 @@ npm install
 export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
 npx wrangler deploy
 printf '%s' "$GH_PAT" | npx wrangler secret put GH_TOKEN
-printf '%s' "$CLOUDFLARE_API_TOKEN" | npx wrangler secret put CLOUDFLARE_API_TOKEN
 printf '%s' "$INSTABOX_API_KEY" | npx wrangler secret put INSTABOX_API_KEY
-printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | npx wrangler secret put CF_ACCOUNT_ID
+printf '%s' "$MCP_TOKEN" | npx wrangler secret put MCP_TOKEN
 ```
+
+The Cloudflare token is only for deploying the Worker itself; the Worker no longer uses Workers AI, so no AI secrets are involved at all.
 
 Endpoint: `https://renderkit-mcp.renderkit-mcp.workers.dev/mcp`.
 
@@ -103,9 +104,9 @@ The deploy workflow does this automatically on pushes to `mcp-worker/**` when th
 
 System prompt fragment for an agent:
 
-> You make RenderKit videos. First write a script and split it into 3-6 scenes. Then build a project JSON: each scene has unique id, narration, HTML/CSS/JS (any layout, any animation), optional URL assets, and a caption style. Scene time is deterministic: use `rk.t`, rAF or CSS animations; do not rely on real time. Validate with `renderkit_validate_spec`, render with `renderkit_render_video`, then poll `renderkit_render_status` and fetch `renderkit_get_video`.
+> You make RenderKit videos. Start with `renderkit_storytelling_guide` (topic + duration) for the script spine, then `renderkit_creative_catalog` for the v6 layers. Write the script in beats (2-3 short sentences per scene), then build a project JSON: each scene has unique id, narration, HTML/CSS/JS (any layout, any animation), a caption style, SFX and a transition. Make the picture follow the script: change the layout on every beat (`rk.beat.index` / `--rk-cue`) and let `rk.audio` drive glows and motion. Scene time is deterministic: use `rk.t`, rAF or CSS animations; do not rely on real time. Validate with `renderkit_lint_project`, render with `renderkit_render_video`, then poll `renderkit_render_status` and fetch `renderkit_get_video`.
 
-Minimal call:
+Minimal call (code-only, no AI image generation):
 
 ```json
 {
@@ -117,8 +118,7 @@ Minimal call:
         "id": "hook",
         "narration": "Discipline is a system, not a feeling.",
         "html": "<div class=\"hero\"><h1>DISCIPLINE IS A SYSTEM</h1></div>",
-        "css": ".hero{position:absolute;inset:0;display:grid;place-items:center;background:#05070c;color:#fff;font:800 110px system-ui}",
-        "images": [{ "name": "bg", "prompt": "dark cinematic architecture, teal light, minimal" }]
+        "css": ".hero{position:absolute;inset:0;display:grid;place-items:center;background:#05070c;color:#fff;font:800 110px system-ui;opacity:calc(.35 + .65 * var(--rk-beat))}"
       }
     ]
   },
@@ -130,6 +130,7 @@ Minimal call:
 
 - The Worker's `wait=true` caps at 90s (Workers request lifetime); use `renderkit_render_status` for longer renders.
 - `generate_voice` and `transcribe` require the local Python server; the Worker returns Kokoro voices but cannot synthesize.
+- `renderkit_creative_catalog` and `renderkit_storytelling_guide` are served by both servers; the Worker fetches `docs/creative-catalog.json` and `docs/story-playbook.json` from the main branch.
 - Specs are committed to the `render-jobs` branch because dispatch payloads are limited to 64KB.
-- Renders need repository secrets (`CLOUDFLARE_API_TOKEN`, `CF_ACCOUNT_ID`); set them with `scripts/bootstrap.py`.
+- Renders need no Cloudflare secrets since v6 removed Workers AI image generation; only the Worker deploy needs `CLOUDFLARE_API_TOKEN`/`CF_ACCOUNT_ID`. Set everything with `scripts/bootstrap.py`.
 - The Worker needs `GH_TOKEN` with contents write and actions read/write; the Actions `GITHUB_TOKEN` cannot be reused outside a run.

@@ -1,0 +1,80 @@
+{
+  "topic": "(unset)",
+  "audience": "general",
+  "duration_seconds": 45,
+  "scene_budget": {
+    "scenes": 5,
+    "seconds_per_scene": 9.0,
+    "rule": "2-3 short sentences per scene; one visual idea per sentence (beat)"
+  },
+  "structure": [
+    {
+      "beat": "hook",
+      "share": 0.12,
+      "goal": "Stop the scroll in the first 1.5 seconds with the strongest claim, question or visual",
+      "narration": "One bold sentence about the topic - no greeting, no 'in this video'",
+      "visual": "Full-screen kinetic type or a bass-reactive hero graphic; text enters with rk.ease('outBack')",
+      "sound": "Deep impact SFX at 0.0s; riser under the last 0.5s"
+    },
+    {
+      "beat": "problem / tension",
+      "share": 0.18,
+      "goal": "Name the pain or the misconception; make it specific and visual",
+      "narration": "2 sentences: what people get wrong, what it costs them",
+      "visual": "Split layout: wrong way vs reality; flip panels on --rk-cue",
+      "sound": "Low pulse or ticking SFX synced to --rk-a-bass"
+    },
+    {
+      "beat": "insight / turn",
+      "share": 0.2,
+      "goal": "The one idea that reframes everything - this is the heart of the video",
+      "narration": "1-2 sentences, slow and clear; this is the line people quote",
+      "visual": "Big center-stage statement, word-by-word karaoke emphasis with --rk-wordp",
+      "sound": "Music drops out; single airy SFX as the line lands"
+    },
+    {
+      "beat": "steps / proof",
+      "share": 0.3,
+      "goal": "Concrete steps, numbers, or one mini-story that proves the insight",
+      "narration": "1 short sentence per step, 2-4 steps; each step is its own beat",
+      "visual": "Numbered cards or a 2D bone-rig diagram building up; every sentence swaps the card",
+      "sound": "Soft tick SFX on each step boundary (__rkBeatHook)"
+    },
+    {
+      "beat": "payoff / CTA",
+      "share": 0.2,
+      "goal": "Close the loop: repeat the hook line, then one clear action",
+      "narration": "Callback to the hook + a single specific CTA",
+      "visual": "Return to the hook visual but resolved; end card with rk.spring motion",
+      "sound": "Whoosh on the transition, final impact under the CTA"
+    }
+  ],
+  "narration_style": [
+    "Short sentences. Concrete nouns. Active voice.",
+    "Speak in beats of 5-12 words; every sentence earns the next one",
+    "No preamble ('today we will...'), no filler ('basically', 'actually')",
+    "Contrast words: but, so, yet - they carry the story",
+    "Read it aloud once; cut every word that does not move the story"
+  ],
+  "visual_beat_sync": [
+    "Layout changes on --rk-cue; motion inside a beat uses --rk-beat progress",
+    "Enter elements with rk.ease('outCubic'/'outBack'), exit with 'inQuad'",
+    "One idea per beat: if a beat needs 2 paragraphs of text, split the scene",
+    "Audio-reactive layers (glows, scales, particles) fill the gaps between layout changes"
+  ],
+  "transitions_and_sound": [
+    "Custom HTML/CSS/JS transitions between scenes (type 'custom'); whoosh SFX across each",
+    "1-3 SFX per scene at beat boundaries; keep narration dominant (sfx volume 0.5-0.8)",
+    "Music optional: music.source with volume 0.10-0.15 and fade_out 2s"
+  ],
+  "composition": [
+    "Keep the bottom 12% clear for captions",
+    "1920x1080: strong left/right rule-of-thirds anchors",
+    "Contrast beats: full-screen statement, then dense layout, then whitespace"
+  ],
+  "workflow": [
+    "renderkit_storytelling_guide -> write the script beats",
+    "renderkit_creative_catalog -> pick the visual/sound layers",
+    "renderkit_lint_project -> renderkit_render_video -> renderkit_get_video"
+  ]
+}

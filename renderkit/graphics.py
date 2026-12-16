@@ -28,6 +28,11 @@ from .spec import (
 from .encode import concat_segments, probe_video
 from .spec import RenderSettings
 
+# YouTube banner: the strip every device actually shows. Content outside this
+# rectangle is cut on desktop and mobile, so the engine also exports a cropped
+# "safe" preview (what YouTube will display) plus a guides version.
+YT_BANNER_SAFE = (1546, 423)
+
 PLATFORM_LIMITS = {
     "instagram_carousel": 8_000_000,
     "instagram_single": 8_000_000,
@@ -118,10 +123,7 @@ def prepare_graphic_images(gp: GraphicProject, bundle: Path, workers: int | None
                 width, height = assets_mod._save_jpeg(src.read_bytes(), out)
                 res = assets_mod.ImageResult(out, width, height, "file", "file")
         else:
-            res = assets_mod.generate_image(
-                ref.prompt, w, h, out, placeholder=True,
-                model_override=ref.model,
-            )
+            res = assets_mod.resolve_prompt_image(ref.prompt, w, h, out)
         return frame.id, ref.name, res
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -155,6 +157,48 @@ def _save_screenshot(page, path: Path, transparent: bool, max_bytes: int) -> tup
     jpg = path.with_suffix(".jpg")
     im.save(jpg, "JPEG", quality=92, optimize=True)
     return jpg, jpg.stat().st_size
+
+
+def _banner_safe_crop(src: Path, out: Path) -> tuple[int, int]:
+    """Crop the YouTube banner to the 1546x423 safe strip every device shows."""
+    from PIL import Image
+
+    with Image.open(src) as im:
+        w, h = im.size
+        sw, sh = YT_BANNER_SAFE
+        x0, y0 = (w - sw) // 2, (h - sh) // 2
+        crop = im.crop((x0, y0, x0 + sw, y0 + sh))
+        crop.save(out, "PNG", optimize=True)
+    return YT_BANNER_SAFE
+
+
+def _banner_guides(src: Path, out: Path) -> tuple[int, int]:
+    """Overlay the safe-area rectangle (and the desktop crop) for authoring."""
+    from PIL import Image, ImageDraw
+
+    with Image.open(src) as im:
+        rgba = im.convert("RGB").copy()
+        w, h = rgba.size
+        sw, sh = YT_BANNER_SAFE
+        x0, y0 = (w - sw) // 2, (h - sh) // 2
+        draw = ImageDraw.Draw(rgba)
+        # safe area (solid corners)
+        draw.rectangle([x0, y0, x0 + sw, y0 + sh], outline=(103, 232, 249), width=4)
+        # desktop shows the full 2560 width but only the middle 423px strip
+        draw.rectangle([0, y0, w, y0 + sh], outline=(251, 191, 36), width=2)
+        # mobile shows roughly the middle 1546x423 too; tint the cut zones
+        overlay = Image.new("RGB", rgba.size, (0, 0, 0))
+        mask = Image.new("L", rgba.size, 0)
+        m = ImageDraw.Draw(mask)
+        m.rectangle([x0, y0, x0 + sw, y0 + sh], fill=255)
+        mask = mask.point(lambda v: 255 - v)  # invert: tint outside the safe area
+        dimmed = Image.blend(rgba, overlay, 0.45)
+        rgba = Image.composite(dimmed, rgba, mask)
+        draw = ImageDraw.Draw(rgba)
+        draw.rectangle([x0, y0, x0 + sw, y0 + sh], outline=(103, 232, 249), width=4)
+        draw.rectangle([0, y0, w, y0 + sh], outline=(251, 191, 36), width=2)
+        rgba.save(out, "PNG", optimize=True)
+    return rgba.size
 
 
 def render_graphic(
@@ -216,23 +260,34 @@ def render_graphic(
                 page.evaluate("t => window.__rkSeek(t)", float(frame.capture_time))
                 ext = ".png"
                 target = slides_dir / f"{idx + 1:02d}-{frame.id}{ext}"
-                transparent = bool(gp.transparent) or any(
-                    s.background == "transparent" for s in gp.slides
-                )
+                transparent = bool(gp.transparent) or frame.background == "transparent"
                 saved, size = _save_screenshot(
                     page, target, transparent, PLATFORM_LIMITS.get(gp.kind, 8_000_000)
                 )
                 page.close()
-                slides_meta.append(
-                    {
-                        "id": frame.id,
-                        "file": saved.name,
-                        "path": str(saved),
-                        "bytes": size,
-                        "width": int(gp.width),
-                        "height": int(gp.height),
-                    }
-                )
+                slide_entry = {
+                    "id": frame.id,
+                    "file": saved.name,
+                    "path": str(saved),
+                    "bytes": size,
+                    "width": int(gp.width),
+                    "height": int(gp.height),
+                }
+                if gp.kind == "youtube_banner" and not transparent:
+                    # What YouTube actually shows on desktop/mobile plus a
+                    # guides version, so nothing important gets cut off again.
+                    safe_path = slides_dir / f"{idx + 1:02d}-{frame.id}-safe.png"
+                    guides_path = slides_dir / f"{idx + 1:02d}-{frame.id}-guides.png"
+                    sw, sh = _banner_safe_crop(saved, safe_path)
+                    gw, gh = _banner_guides(saved, guides_path)
+                    slide_entry["safe_file"] = safe_path.name
+                    slide_entry["guides_file"] = guides_path.name
+                    slide_entry["safe_size"] = [sw, sh]
+                    LOG.info(
+                        "banner safe area %sx%s exported for %s (safe + guides)",
+                        sw, sh, frame.id,
+                    )
+                slides_meta.append(slide_entry)
                 LOG.info("graphic slide %s -> %s (%.2f MB)", frame.id, saved.name, size / 1e6)
                 progress({"stage": "graphic", "phase": "slide", "slide": frame.id, "file": saved.name})
             context.close()
@@ -341,16 +396,22 @@ def publish_graphic_to_github(
         if not src.exists():
             continue
         put(f"{prefix}/{slide['file']}", src.read_bytes(), f"graphic: {meta['id']} {slide['file']}")
-        slide_entries.append(
-            {
-                "id": slide["id"],
-                "file": slide["file"],
-                "url": f"{prefix}/{slide['file']}",
-                "bytes": slide["bytes"],
-                "width": slide["width"],
-                "height": slide["height"],
-            }
-        )
+        entry_out: dict[str, Any] = {
+            "id": slide["id"],
+            "file": slide["file"],
+            "url": f"{prefix}/{slide['file']}",
+            "bytes": slide["bytes"],
+            "width": slide["width"],
+            "height": slide["height"],
+        }
+        for extra_key in ("safe_file", "guides_file"):
+            if slide.get(extra_key):
+                extra_src = media_dir / "slides" / slide[extra_key]
+                if extra_src.exists():
+                    put(f"{prefix}/{slide[extra_key]}", extra_src.read_bytes(), f"graphic: {meta['id']} {slide[extra_key]}")
+                    entry_out[extra_key] = slide[extra_key]
+                    entry_out[extra_key.replace("_file", "_url")] = f"{prefix}/{slide[extra_key]}"
+        slide_entries.append(entry_out)
     for name in ("preview.mp4", "graphic.json"):
         src = media_dir / name
         if src.exists():

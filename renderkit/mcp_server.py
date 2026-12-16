@@ -24,11 +24,19 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
     server = FastMCP(
         "renderkit",
         instructions=(
-            "RenderKit turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
-            "AI images, Kokoro voice and Whisper captions. Start by authoring a Project: "
-            "scenes with html/css/js, narration and image prompts. Then call render_video. "
-            "Use list_videos/get_video to fetch results from the gallery. Nothing is templated: "
-            "every visual is the agent's own HTML/CSS/JS."
+            "RenderKit v6 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
+            "Kokoro voice, Whisper word captions, unlimited AI SFX and fully custom transitions. "
+            "Every scene is the agent's own HTML/CSS/JS; there are no templates, no presets and "
+            "no AI image generation. Three creative layers are built in and should be used in "
+            "every video: (1) beat sync - rk.beat and the --rk-cue/--rk-beat/--rk-word CSS vars "
+            "know exactly which sentence and word is being spoken, so visuals change with the "
+            "script instead of lagging behind it; (2) audio reactivity - rk.audio.level(t)/"
+            "bands(t) and --rk-a-level/--rk-a-bass/--rk-a-mid/--rk-a-high drive visuals from the "
+            "mixed narration/SFX track; (3) RKFX - rk.easing, rk.track (keyframes), rk.spring, "
+            "rk.noise, rk.mat4/v3 (3D math) and rk.rig2d/rig3d (bone rigs) are injected into "
+            "every scene with no framework download. Call renderkit_creative_catalog for the "
+            "full list with copy-paste snippets and renderkit_storytelling_guide for the "
+            "storytelling playbook. Author a Project, validate it, then render."
         ),
         stateless_http=stateless,
         host=host,
@@ -192,12 +200,28 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
                 for image in scene.images:
                     if not image.prompt and not image.url:
                         errors.append(f"scene {scene.id}, image {image.name}: needs prompt or url")
+                    elif not image.url:
+                        suggestions.append(
+                            f"scene {scene.id}, image {image.name}: no url means the designed "
+                            "procedural fallback, not AI generation (removed in v6); draw it in "
+                            "HTML/CSS/JS or give a direct image url"
+                        )
             if "transition:" in scene.css:
                 suggestions.append(f"scene {scene.id}: CSS transitions run on real time; use CSS animations or rk.t for deterministic motion")
             if "setTimeout" in scene.js and "rk." not in scene.js:
                 suggestions.append(f"scene {scene.id}: use the virtual clock (rk.t/rAF) rather than wall-clock timers")
             if p.captions.enabled and "position:absolute" in scene.css and "bottom:" in scene.css:
                 suggestions.append(f"scene {scene.id}: keep the bottom ~12% clear for captions")
+            if scene.narration and len(scene.narration.split(".")) < 2 and "rk.beat" not in scene.js and "--rk-beat" not in scene.css:
+                suggestions.append(
+                    f"scene {scene.id}: narration is one long sentence; split into 2-3 sentence "
+                    "beats so visuals can change with each cue (rk.beat / --rk-beat)"
+                )
+            if scene.narration and len(scene.narration) > 260 and "rk.beat" not in scene.js and "--rk-beat" not in (scene.css or ""):
+                suggestions.append(
+                    f"scene {scene.id}: long narration without beat-reactive visuals will look "
+                    "static; use rk.beat.index/--rk-cue to change the layout per sentence"
+                )
         if not p.transition:
             suggestions.append("add a transition (dip/fade/slide/zoom/wipe, or type 'custom' with your own HTML/CSS/JS for a fully from-scratch look)")
         if not p.sfx:
@@ -205,6 +229,20 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         if not p.captions.css or p.captions.css == Captions().css:
             suggestions.append("customize caption CSS for your visual identity")
         return json.dumps({"ok": not errors, "errors": errors, "suggestions": suggestions}, ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_creative_catalog() -> str:
+        """The full v6 creative surface with copy-paste snippets: beat sync, audio reactivity, RKFX (easing/keyframes/springs/noise), 3D math, bone rigs, transitions, SFX, captions, graphics. Call this before designing a video."""
+        from .creative import creative_catalog
+
+        return json.dumps(creative_catalog(), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_storytelling_guide(topic: str = "", audience: str = "", duration_seconds: int = 0) -> str:
+        """The RenderKit storytelling playbook: hook/beat structure, scene-length targets, narration style, visual-beat sync patterns, sound design and CTA - tuned to the topic and duration. Use it before writing the script so the story never comes out flat."""
+        from .creative import storytelling_guide
+
+        return json.dumps(storytelling_guide(topic=topic, audience=audience, duration_seconds=duration_seconds), ensure_ascii=False)
 
     @server.tool()
     def renderkit_project_schema() -> str:

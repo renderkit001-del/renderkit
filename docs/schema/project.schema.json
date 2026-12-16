@@ -111,7 +111,7 @@
       },
       "ImageRef": {
         "additionalProperties": false,
-        "description": "An image used by a scene.\n\nEither ``prompt`` (generated with Cloudflare Workers AI) or ``url`` /\nlocal path (downloaded/copied). Optional width/height override the scene\nsize; the engine clamps to model limits and saves a JPEG in the bundle.",
+        "description": "An image used by a scene.\n\n``url`` (direct image URL or local path) is the only real image source:\nAI image generation was removed in v6. A ``prompt`` without a ``url``\nrenders the deterministic designed fallback (procedural gradient, no\nmodel, no API key) so a render is never blocked.",
         "properties": {
           "name": {
             "description": "Name used as {{img:name}} in scene HTML/CSS/JS",
@@ -120,20 +120,20 @@
           },
           "prompt": {
             "default": "",
-            "description": "Text-to-image prompt",
+            "description": "Optional description; a prompt without url renders the designed fallback",
             "title": "Prompt",
             "type": "string"
           },
           "url": {
             "default": "",
-            "description": "Direct image URL or local path (skips generation)",
+            "description": "Direct image URL or local path (the real image source)",
             "title": "Url",
             "type": "string"
           },
           "width": {
             "anyOf": [
               {
-                "maximum": 2048,
+                "maximum": 3840,
                 "minimum": 64,
                 "type": "integer"
               },
@@ -147,7 +147,7 @@
           "height": {
             "anyOf": [
               {
-                "maximum": 2048,
+                "maximum": 3840,
                 "minimum": 64,
                 "type": "integer"
               },
@@ -157,26 +157,6 @@
             ],
             "default": null,
             "title": "Height"
-          },
-          "model": {
-            "default": "",
-            "description": "Cloudflare model override (empty = project default)",
-            "title": "Model",
-            "type": "string"
-          },
-          "seed": {
-            "anyOf": [
-              {
-                "maximum": 2147483647,
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Seed"
           }
         },
         "required": [
@@ -225,15 +205,15 @@
         "description": "Engine knobs. Defaults render crisp 60fps video at 1920x1080.",
         "properties": {
           "max_chunk_seconds": {
-            "default": 25.0,
+            "default": 15.0,
             "maximum": 300.0,
             "minimum": 5.0,
             "title": "Max Chunk Seconds",
             "type": "number"
           },
           "max_chunks": {
-            "default": 16,
-            "maximum": 32,
+            "default": 24,
+            "maximum": 64,
             "minimum": 1,
             "title": "Max Chunks",
             "type": "integer"
@@ -289,28 +269,10 @@
             "title": "Maxrate Mbps",
             "type": "integer"
           },
-          "image_model": {
-            "default": "auto",
-            "description": "'auto' picks the fastest model that supports the size",
-            "title": "Image Model",
-            "type": "string"
-          },
-          "image_providers": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Image Providers",
-            "type": "array"
-          },
           "whisper_model": {
             "default": "base.en",
             "title": "Whisper Model",
             "type": "string"
-          },
-          "placeholder_on_image_error": {
-            "default": true,
-            "title": "Placeholder On Image Error",
-            "type": "boolean"
           },
           "sfx_provider": {
             "const": "stable-audio",
@@ -833,7 +795,7 @@
       },
       "ImageRef": {
         "additionalProperties": false,
-        "description": "An image used by a scene.\n\nEither ``prompt`` (generated with Cloudflare Workers AI) or ``url`` /\nlocal path (downloaded/copied). Optional width/height override the scene\nsize; the engine clamps to model limits and saves a JPEG in the bundle.",
+        "description": "An image used by a scene.\n\n``url`` (direct image URL or local path) is the only real image source:\nAI image generation was removed in v6. A ``prompt`` without a ``url``\nrenders the deterministic designed fallback (procedural gradient, no\nmodel, no API key) so a render is never blocked.",
         "properties": {
           "name": {
             "description": "Name used as {{img:name}} in scene HTML/CSS/JS",
@@ -842,20 +804,20 @@
           },
           "prompt": {
             "default": "",
-            "description": "Text-to-image prompt",
+            "description": "Optional description; a prompt without url renders the designed fallback",
             "title": "Prompt",
             "type": "string"
           },
           "url": {
             "default": "",
-            "description": "Direct image URL or local path (skips generation)",
+            "description": "Direct image URL or local path (the real image source)",
             "title": "Url",
             "type": "string"
           },
           "width": {
             "anyOf": [
               {
-                "maximum": 2048,
+                "maximum": 3840,
                 "minimum": 64,
                 "type": "integer"
               },
@@ -869,7 +831,7 @@
           "height": {
             "anyOf": [
               {
-                "maximum": 2048,
+                "maximum": 3840,
                 "minimum": 64,
                 "type": "integer"
               },
@@ -879,26 +841,6 @@
             ],
             "default": null,
             "title": "Height"
-          },
-          "model": {
-            "default": "",
-            "description": "Cloudflare model override (empty = project default)",
-            "title": "Model",
-            "type": "string"
-          },
-          "seed": {
-            "anyOf": [
-              {
-                "maximum": 2147483647,
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Seed"
           }
         },
         "required": [

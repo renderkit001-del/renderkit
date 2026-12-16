@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Iterable
@@ -27,8 +28,6 @@ KOKORO_VOICES_URL = (
 KOKORO_MODEL_SIZE = 320_000_000
 KOKORO_VOICES_SIZE = 28_000_000
 
-CF_TOKEN_ENV = ("CLOUDFLARE_API_TOKEN", "CF_API_TOKEN")
-CF_ACCOUNT_ENV = ("CLOUDFLARE_ACCOUNT_ID", "CF_ACCOUNT_ID")
 INSTABOX_KEY_ENV = ("INSTABOX_API_KEY", "INSTABOX_KEY")
 
 
@@ -103,33 +102,42 @@ def read_json(path: Path) -> Any:
         return json.load(f)
 
 
+_DOWNLOAD_LOCK = threading.Lock()
+
+
 def download_file(url: str, dest: Path, expected_min_size: int = 0, timeout: int = 600) -> Path:
-    """Stream a file to dest atomically. Skips when a large-enough file exists."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists() and dest.stat().st_size >= max(1, expected_min_size):
+    """Stream a file to dest atomically. Skips when a large-enough file exists.
+
+    Serialized process-wide: parallel SFX workers may request the same runtime
+    and model at the same time, and a shared .part file would corrupt the
+    download or crash the loser on the final rename.
+    """
+    with _DOWNLOAD_LOCK:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists() and dest.stat().st_size >= max(1, expected_min_size):
+            return dest
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        LOG.info("downloading %s -> %s", url, dest)
+        with requests.get(url, stream=True, timeout=(30, timeout)) as r:
+            r.raise_for_status()
+            total = int(r.headers.get("content-length") or 0)
+            done = 0
+            last_pct = -10
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if not chunk:
+                        continue
+                    f.write(chunk)
+                    done += len(chunk)
+                    if total:
+                        pct = int(done * 100 / total)
+                        if pct >= last_pct + 10:
+                            last_pct = pct
+                            LOG.info("  %s%%", pct)
+        if tmp.stat().st_size < expected_min_size:
+            raise RuntimeError(f"download too small: {tmp} ({tmp.stat().st_size} bytes)")
+        os.replace(tmp, dest)
         return dest
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    LOG.info("downloading %s -> %s", url, dest)
-    with requests.get(url, stream=True, timeout=(30, timeout)) as r:
-        r.raise_for_status()
-        total = int(r.headers.get("content-length") or 0)
-        done = 0
-        last_pct = -10
-        with open(tmp, "wb") as f:
-            for chunk in r.iter_content(chunk_size=1024 * 1024):
-                if not chunk:
-                    continue
-                f.write(chunk)
-                done += len(chunk)
-                if total:
-                    pct = int(done * 100 / total)
-                    if pct >= last_pct + 10:
-                        last_pct = pct
-                        LOG.info("  %s%%", pct)
-    if tmp.stat().st_size < expected_min_size:
-        raise RuntimeError(f"download too small: {tmp} ({tmp.stat().st_size} bytes)")
-    os.replace(tmp, dest)
-    return dest
 
 
 def download_to_temp(url: str, suffix: str = "") -> Path:

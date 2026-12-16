@@ -11,6 +11,7 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, custom
 | `ai-agent-day.json` | What an AI Agent Does All Day | 1080x1920 60fps | 4 | am_adam | Vertical AI explainer, orbit rings, memory grid, violet captions |
 | `sfx-demo.json` | Sound Design, in Code | 1920x1080 60fps | 3 | af_bella | AI-generated whooshes/impacts/risers mixed under narration |
 | `creative-freedom.json` | Creative Freedom, From Scratch | 1920x1080 60fps | 4 | af_nova | v5 showcase: custom code-authored shutter transition, 8 stacked AI SFX, uncapped sound design |
+| `creative-layers-v6.json` | Every Creative Layer, One Video | 1920x1080 60fps | 5 | af_heart | v6 showcase: beat-synced layouts (`rk.beat`/`--rk-cue`), audio-reactive glow (`rk.audio`), RKFX springs/tracks, 2D bone-rig character, 3D projected cube, custom shutter transition |
 
 ## Render one locally
 
@@ -68,7 +69,8 @@ Five code-only videos, each about two minutes, with dip transitions, procedural 
 | `graphics/instagram-carousel-discipline.json` | Instagram carousel (3 slides) | 1080x1350 |
 | `graphics/instagram-single-focus.json` | Instagram single post | 1080x1350 |
 | `graphics/youtube-thumbnail-loop.json` | YouTube thumbnail | 1280x720 |
-| `graphics/youtube-banner-renderkit.json` | YouTube banner (safe area respected) | 2560x1440 |
+| `graphics/youtube-thumbnail-renderkit.json` | YouTube thumbnail (strong CTR layout: 3 words, focal arrow, high contrast) | 1280x720 |
+| `graphics/youtube-banner-renderkit.json` | YouTube banner (all readable content inside the 1546x423 safe strip; `-safe.png` + `-guides.png` exported) | 2560x1440 |
 | `graphics/logo-renderkit.json` | Transparent logo pack | 1080x1080 |
 
 Render locally:

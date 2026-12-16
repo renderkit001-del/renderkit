@@ -27,7 +27,7 @@ on:
       max_chunks:
         description: "Maximum parallel chunk jobs"
         required: false
-        default: "16"
+        default: "24"
 
 concurrency:
   group: render-${{ github.event.client_payload.render_id || github.event.inputs.render_id || github.run_id }}
@@ -40,8 +40,6 @@ permissions:
 env:
   PYTHON_VERSION: "3.12"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
   INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
 
 jobs:
@@ -104,7 +102,7 @@ jobs:
       - name: Prepare bundle
         run: |
           renderkit prepare "${{ steps.project.outputs.path }}" --bundle bundle \
-            --max-chunks '${{ github.event.client_payload.options.max_chunks || github.event.inputs.max_chunks || 16 }}'
+            --max-chunks '${{ github.event.client_payload.options.max_chunks || github.event.inputs.max_chunks || 24 }}'
 
       - name: Plan matrix
         id: plan

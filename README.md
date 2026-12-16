@@ -4,11 +4,13 @@
 
 **Live:** [Gallery](https://renderkit001-del.github.io/renderkit/) · [MCP endpoint](https://renderkit-mcp.renderkit-mcp.workers.dev/mcp) · [Repository](https://github.com/renderkit001-del/renderkit)
 
+**v6:** the creative-power release — **beat sync** (`rk.beat` + `--rk-cue/--rk-beat/--rk-word` CSS vars: the picture changes with every sentence instead of lagging behind the script), **audio reactivity** (`rk.audio.level/bands` + `--rk-a-*`: visuals breathe with the narration/SFX mix), **RKFX** (a built-in motion library injected into every scene: 18 easings, keyframe tracks, springs, noise, colours, vec3/mat4 3D math, and 2D/3D **bone rigs**), Cloudflare AI image generation fully removed (code is the medium), a 3x faster frame loop, 24-way parallel chunks, instant gallery hover previews, YouTube banner safe-area exports (1546x423 crop + guides), a storytelling playbook MCP tool, and a horizontal/vertical dual gallery UI.
+
 **v5:** full creative freedom pass — unlimited AI SFX events, custom from-scratch transitions (HTML/CSS/JS, no preset look), 500-scene / 200-asset budgets, one-hour scenes, seamless transition seams, self-deleting InstaBox previews on every path, and an MCP lint crash fix.
 
 **v4:** zero-install MCP, batch rendering (100 projects), faster defaults, more transitions, AI-only Stable Audio 3 SFX, social graphics, a 10-minute single-video cut (Instagram carousels/posts, exact YouTube banner/thumbnail, transparent logos), a paginated gallery built for 100k videos, richer MCP tools and self-deleting InstaBox previews.
 
-RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene and the caption styling. RenderKit renders those scenes frame by frame in Chromium, narrates them with Kokoro, aligns captions with Whisper word timestamps, builds them entirely from code, encodes with FFmpeg at exactly 60fps, and publishes the result to a public gallery.
+RenderKit is a full creative video engine with no templates and no presets. An AI agent writes the script, the plan, the HTML/CSS/JS for every scene, the caption styling and (since v6) composes beat-synced, audio-reactive, spring-driven scenes with bone rigs — all from a zero-install MCP URL.
 
 Everything is controllable from a URL through an MCP endpoint, and every render runs in parallel on GitHub Actions.
 
@@ -20,16 +22,19 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 ```
 
 - **Full creative unlock**: every frame is your own HTML, CSS and JavaScript — DOM, SVG, canvas, WebGL/WebGPU, any framework you bundle. No template, no preset, no lock-in. See [docs/CREATIVE.md](docs/CREATIVE.md).
-- **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are frame-identical. Defaults use JPEG screenshots and x264 veryfast for maximum speed.
-- **Transitions**: dip, fade, slide, zoom or wipe between scenes with your own duration and colour — or a fully **custom transition authored from scratch** in your own HTML/CSS/JS driven by per-frame progress. Generic motion primitives, no preset effects.
+- **Beat sync (v6)**: the engine resolves which caption cue and word is live at every frame and exposes it as `rk.beat` plus `--rk-cue/--rk-beat/--rk-word/--rk-wordp` CSS variables; `window.__rkBeatHook` fires per sentence. The visual layer finally follows the script with zero timing code.
+- **Audio reactivity (v6)**: prepare analyses the final narration+SFX mix into a 24-band envelope; scenes read `rk.audio.level(t)/bands(t)` or the `--rk-a-*` CSS vars. Deterministic, no bundle, no key.
+- **RKFX (v6)**: `rk.easing`, `rk.track` keyframes, `rk.spring`, `rk.noise/fbm/rng`, `rk.hsl/lerpColor`, `rk.v3`, `rk.mat4` (perspective/project), and `rk.rig2d/rig3d` **bone rigs** with `rk.pose` — injected into every scene and graphic stage.
+- **Exact 60fps**: a virtual clock freezes real time; `requestAnimationFrame`, timers and CSS animations are seeked deterministically. Two renders are frame-identical. The v6 frame loop does one combined evaluate per frame and skips the compositor wait for non-CSS scenes.
+- **Transitions**: dip, fade, slide, zoom or wipe between scenes with your own duration and colour — or a fully **custom transition authored from scratch** in your own HTML/CSS/JS driven by per-frame progress.
 - **Any aspect ratio**: 1920x1080 horizontal and 1080x1920 vertical (or any even size up to 3840), with code-only visuals and optional URL assets.
-- **Code-first visuals**: every demo is pure HTML/CSS/JS. Optional image URLs are supported, but no AI image generation is used in the default pipeline or the gallery.
+- **Code-first visuals**: every demo is pure HTML/CSS/JS. Optional direct image URLs are supported; **no AI image generation anywhere in the pipeline** (removed in v6), and a prompt without a URL renders a deterministic designed fallback.
 - **Voice + captions**: local Kokoro ONNX TTS (54 voices, no API key) and faster-whisper word-level captions, styled with your own HTML/CSS (karaoke word highlighting included) plus an optional `captions.js` hook for custom motion.
-- **AI sound design**: every effect is generated by Stable Audio 3 Small SFX on CPU through audio.cpp, with no API key. The open GGUF model and portable runtime download automatically once and are cached; there is no procedural fallback.
-- **Social graphics**: Instagram carousels and single posts, exact 2560x1440 YouTube banners with the 1546x423 safe area respected, 1280x720 thumbnails and transparent logo packs. Every slide is HTML/CSS/JS, rendered by Chromium and published to the Graphics tab.
-- **Scalable gallery**: 100 videos per page, pages fetched only while scrolling, hover video previews, search, filters, Previous/Next/Up Next navigation and a Graphics section. A gallery lock serializes concurrent publishes, so 10 or 100 videos can land without index races.
-- **Parallel backend**: the timeline is split into whole-scene chunks and rendered on GitHub-hosted runners concurrently, then joined and muxed.
-- **URL control**: the public MCP endpoint exposes rendering, status, graphics, SFX and InstaBox previews to any agent. The agent installs nothing: no repo clone, no Python, no Playwright, no Chromium, no model downloads. Everything runs in an isolated GitHub Actions runner.
+- **AI sound design**: every effect is generated by Stable Audio 3 Small SFX on CPU through audio.cpp, with no API key. The open GGUF model and portable runtime download automatically once and are cached; there is no procedural fallback and no event-count cap.
+- **Social graphics**: Instagram carousels and single posts, exact 2560x1440 YouTube banners **with the 1546x423 safe crop and a guides preview exported beside them**, 1280x720 thumbnails and transparent logo packs. Every slide is HTML/CSS/JS, rendered by Chromium and published to the Graphics tab.
+- **Scalable gallery**: 100 videos per page, pages fetched only while scrolling, **instant hover previews** (tiny `hover.mp4` clips), search, filters, Previous/Next/Up Next navigation, a Graphics section, and **horizontal/vertical dual UI modes** (a wide 16:9 grid or a tall 9:16 feed, persisted per visitor).
+- **Parallel backend**: the timeline is split into whole-scene chunks (15s / up to 24) and rendered on GitHub-hosted runners concurrently, then joined and muxed.
+- **URL control**: the public MCP endpoint exposes rendering, status, graphics, SFX, a creative catalog and a storytelling playbook to any agent. The agent installs nothing: no repo clone, no Python, no Playwright, no Chromium, no model downloads. Everything runs in an isolated GitHub Actions runner.
 - **Public gallery**: GitHub Pages shows every video with posters, search, filters, captions and download links.
 
 ---
@@ -38,13 +43,13 @@ agent -> project.json (scenes, narration, prompts) -> GitHub Actions
 
 ```
 renderkit/
-├── renderkit/            Python engine (spec, timeline, assets, voice, captions, browser, encode, render, instabox, github, gallery, mcp_server, cli)
-├── engine/tests/         50+ unit tests + a deterministic end-to-end render test
-├── examples/             ready-to-render projects (discipline, focus, neon noir, code explainer)
-├── gallery/              static GitHub Pages gallery (vanilla JS, no build step)
-├── mcp-worker/            public MCP endpoint on Cloudflare Workers
-├── scripts/               repo bootstrap (secrets, Pages, branches) + job pruning
-├── docs/                  architecture, spec, MCP, Actions, InstaBox
+├── renderkit/            Python engine (spec, timeline, assets, audiofx, voice, captions, browser, encode, render, creative, instabox, github, gallery, mcp_server, cli)
+├── engine/tests/         60+ unit tests + a deterministic end-to-end render test
+├── examples/             ready-to-render projects (discipline, focus, neon noir, code explainer, v6 layers showcase)
+├── gallery/              static GitHub Pages gallery (vanilla JS, horizontal + vertical UI, no build step)
+├── mcp-worker/          public MCP endpoint on Cloudflare Workers
+├── scripts/             repo bootstrap, schema/catalog generators, job pruning
+├── docs/                 architecture, spec, story, creative, MCP, Actions, InstaBox, graphics, speed, market
 └── .github/workflows/     render (parallel chunks), ci, cleanup, deploy-mcp
 ```
 
@@ -62,7 +67,7 @@ Give any MCP client the public URL. The agent does not clone the repo, install P
 }
 ```
 
-Agent flow: write script -> build project spec (HTML/CSS/JS scenes, narration, caption style) -> `renderkit_lint_project` -> `renderkit_validate_spec` -> `renderkit_render_video` (or `renderkit_batch_render` for many) -> poll `renderkit_queue_status`/`renderkit_render_status` -> `renderkit_get_video`. Use `renderkit_create_graphic` for social assets and `renderkit_generate_sfx` for AI sound effects.
+Agent flow: call `renderkit_storytelling_guide` (script spine) -> `renderkit_creative_catalog` (the v6 layers) -> write script in beats -> build project spec (HTML/CSS/JS scenes, narration, caption style, SFX, transition) -> `renderkit_lint_project` -> `renderkit_validate_spec` -> `renderkit_render_video` (or `renderkit_batch_render` for many) -> poll `renderkit_queue_status`/`renderkit_render_status` -> `renderkit_get_video`. Use `renderkit_create_graphic` for social assets and `renderkit_generate_sfx` for AI sound effects.
 
 ## Optional local CLI (not needed for MCP)
 
@@ -127,7 +132,7 @@ Required repository secrets (set once with `scripts/bootstrap.py`):
 
 | Secret | Purpose |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Worker deployment (optional URL image fetching) |
+| `CLOUDFLARE_API_TOKEN` | Worker deployment only (v6 removed Workers AI image generation) |
 | `CF_ACCOUNT_ID` | Cloudflare account id |
 | `INSTABOX_API_KEY` | Optional preview sandboxes |
 | `GH_PAT` | MCP worker dispatch + job spec pruning |
@@ -189,21 +194,21 @@ https://renderkit-mcp.renderkit-mcp.workers.dev/mcp
 
 The Worker is the zero-install path: it validates, dispatches GitHub Actions, polls status and reads the gallery. No runtime, browser, repo or model is installed on the agent machine.
 
-Tools: `renderkit_render_video`, `renderkit_batch_render` (up to 100 projects), `renderkit_render_status`, `renderkit_queue_status`, `renderkit_cancel_render`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_lint_project`, `renderkit_project_schema`, `renderkit_example`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, `renderkit_capabilities`, plus the `gallery://index` resource.
+Tools: `renderkit_render_video`, `renderkit_batch_render` (up to 100 projects), `renderkit_render_status`, `renderkit_queue_status`, `renderkit_cancel_render`, `renderkit_list_videos`, `renderkit_get_video`, `renderkit_create_graphic`, `renderkit_list_graphics`, `renderkit_get_graphic`, `renderkit_generate_sfx`, `renderkit_creative_catalog`, `renderkit_storytelling_guide`, `renderkit_generate_voice` (local MCP only), `renderkit_transcribe`, `renderkit_lint_project`, `renderkit_project_schema`, `renderkit_example`, `renderkit_instabox_upload`, `renderkit_instabox_delete`, `renderkit_instabox_cleanup`, `renderkit_validate_spec`, `renderkit_voices`, `renderkit_gallery_stats`, `renderkit_capabilities`, plus the `gallery://index` resource.
 
 An agent workflow (this is the whole product):
 
 1. Ask the agent for a topic, e.g. *"make a video on how to build discipline"*.
-2. The agent writes a script, then a project spec: scene HTML/CSS/JS, narration, optional URL assets, caption style.
+2. The agent calls `renderkit_storytelling_guide` for the beat structure and `renderkit_creative_catalog` for the layers, then writes a script in beats and a project spec: scene HTML/CSS/JS, narration, SFX, custom caption style, a transition, and beat/audio-reactive motion.
 3. `renderkit_validate_spec` → `renderkit_render_video` (dispatches the parallel render).
 4. `renderkit_render_status` → `renderkit_get_video` → returns the gallery/player/release URLs.
 
 Full tool reference, worker deployment and agent playbook: [docs/MCP.md](docs/MCP.md).
-Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](docs/GRAPHICS.md) · Creative surface: [docs/CREATIVE.md](docs/CREATIVE.md) · Speed: [docs/SPEED.md](docs/SPEED.md) · Market context: [docs/MARKET.md](docs/MARKET.md)
+Storytelling: [docs/STORY.md](docs/STORY.md) · Sound design: [docs/SFX.md](docs/SFX.md) · Social graphics: [docs/GRAPHICS.md](docs/GRAPHICS.md) · Creative surface: [docs/CREATIVE.md](docs/CREATIVE.md) · Speed: [docs/SPEED.md](docs/SPEED.md) · Market context: [docs/MARKET.md](docs/MARKET.md)
 
 ## Gallery
 
-`gallery/` is a dependency-free static site. `media/index.json` is a small manifest; each `media/pages/0001.json` holds up to 100 videos and the UI fetches pages only while scrolling, so a 100,000-video gallery never loads one giant JSON. Features: tabs for Videos and Graphics, search, orientation and tag filters, sorting, hover video previews, responsive cards, modal player with WebVTT captions, SRT download, InstaBox preview links and copy-link deep links (`#v/<id>`, `#g/<id>`).
+`gallery/` is a dependency-free static site. `media/index.json` is a small manifest; each `media/pages/0001.json` holds up to 100 videos and the UI fetches pages only while scrolling, so a 100,000-video gallery never loads one giant JSON. Features: tabs for Videos and Graphics, search, orientation and tag filters, sorting, instant `hover.mp4` previews, a **Horizontal/Vertical layout toggle** (wide grid for 16:9, tall feed for 9:16, saved per visitor), responsive cards, modal player with WebVTT captions, SRT download, InstaBox preview links and copy-link deep links (`#v/<id>`, `#g/<id>`).
 
 ## Social graphics
 
@@ -218,7 +223,7 @@ A `GraphicProject` has a `kind` (platform target) and one or more `slides`, each
 | `instagram_carousel` | 1080x1350 | 1-20 slides, ZIP pack |
 | `instagram_single` | 1080x1350 | One post |
 | `youtube_thumbnail` | 1280x720 | 2MB limit, JPEG fallback |
-| `youtube_banner` | 2560x1440 | 6MB limit; 1546x423 safe area |
+| `youtube_banner` | 2560x1440 | 6MB limit; 1546x423 safe area; `-safe.png` crop + `-guides.png` exported |
 | `logo` | 1080x1080 | Transparent PNG, 1-4 variants |
 
 ## Sound design
@@ -262,9 +267,8 @@ renderkit instabox cleanup --max-age 6
 | Private repo Pages 404 | GitHub Free Pages requires a public repository (or Pro/Team for private). |
 | InstaBox upload fails | The API key may be revoked/expired; previews are optional and never block a render. A full `quota_exceeded` plan now reclaims the oldest `renderkit-` sandbox and retries once. Previews also self-delete at TTL on both the Actions and Worker paths. |
 | AI SFX fails to start | First run downloads ~1.76GB into `~/.cache/renderkit`; ensure disk/network. The model is ungated and needs no HF token. |
-| AI image generation returns 429 | The Cloudflare Workers AI free plan has a daily neuron allocation; when it is exhausted the engine renders a designed gradient instead of failing (disable with `render.placeholder_on_image_error: false`). |
+| Image without a url | No AI generation exists in v6: a prompt-only image renders the deterministic designed fallback. Draw the visual in HTML/CSS/JS or supply a direct image url. |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
-| Optional image URL missing | The engine falls back to a designed gradient and keeps rendering; demos are code-only. |
 
 ## Examples
 
@@ -277,9 +281,9 @@ renderkit instabox cleanup --max-age 6
 | `examples/ai-agent-day.json` | 1080x1920 | 4 | AI-agent loop explainer, vertical, violet karaoke captions |
 | `examples/sfx-demo.json` | 1920x1080 | 3 | AI-generated SFX mixed under narration |
 | `examples/creative-freedom.json` | 1920x1080 | 4 | v5 showcase: custom code-authored shutter transition, stacked AI SFX, uncapped sound design |
-| `examples/graphics/*.json` | 1080x1350 / 1280x720 / 2560x1440 / 1080x1080 | 1-3 | Carousel, single post, thumbnail, banner, logo |
+| `examples/creative-layers-v6.json` | 1920x1080 | 5 | v6 showcase: beat-synced layouts, audio-reactive glow, RKFX springs/tracks, 2D bone rig, 3D projected cube, custom shutter transition |
+| `examples/graphics/*.json` | 1080x1350 / 1280x720 / 2560x1440 / 1080x1080 | 1-3 | Carousel, thumbnail (strong CTR layout), banner (safe-area exports), logo, single post |
 | `examples/long/*.json` | 1920x1080 / 1080x1920 | 5-10 | Five ~2-minute code-only videos with transitions and SFX |
-| `examples/graphics/*.json` | various | 1-3 | Carousel, thumbnail, banner, logo, single post |
 
 Render one:
 

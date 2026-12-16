@@ -48,14 +48,9 @@ def _cmd_init(args: argparse.Namespace) -> int:
                     "html": '<div class="hero"><h1>{{title}}</h1><p>HTML/CSS/JS, rendered frame by frame.</p></div>',
                     "css": ".hero{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;"
                     "padding:8%;background:radial-gradient(circle at 30% 20%,#123 0%,#05070c 60%);"
-                    "color:#fff;font-family:system-ui,sans-serif}.hero h1{font-size:7vw;margin:0 0 2vh}"
+                    "color:#fff;font-family:system-ui,sans-serif}.hero h1{font-size:7vw;margin:0 0 2vh;"
+                    "opacity:calc(.25 + .75 * var(--rk-beat,1))}"
                     ".hero p{font-size:2.2vw;color:#9fb0ca}",
-                    "images": [
-                        {
-                            "name": "bg",
-                            "prompt": "abstract cinematic dark teal gradient with soft volumetric light, minimal, high detail",
-                        }
-                    ],
                     "duration": 4.0,
                 }
             ],
@@ -64,7 +59,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
     (out / "project.json").write_text(project.model_dump_json(indent=2), encoding="utf-8")
     (out / "README.md").write_text(
         "# RenderKit project\n\n"
-        "Edit `project.json` (scenes, narration, image prompts, caption style), then:\n\n"
+        "Edit `project.json` (scenes, narration, caption style), then:\n\n"
         "```bash\nrenderkit prepare project.json --bundle bundle\n"
         "renderkit chunk bundle --index 0 --out segment.mp4\n"
         "renderkit join bundle --segments . --out out\n```\n\n"
@@ -281,7 +276,7 @@ def _cmd_gallery_init(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="renderkit",
-        description="RenderKit: HTML/CSS/JS scenes -> 60fps video with voice, captions and AI images.",
+        description="RenderKit: HTML/CSS/JS scenes -> 60fps video with beat-synced visuals, audio reactivity, RKFX motion, voice, captions and unlimited AI SFX.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--log-level", default="INFO")
@@ -304,7 +299,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-chunk-seconds", type=float)
     p.add_argument("--max-chunks", type=int)
     p.add_argument("--image-workers", type=int)
-    p.add_argument("--force-images", action="store_true", help="bypass the image cache (e.g. after a Cloudflare quota reset)")
+    p.add_argument("--force-images", action="store_true", help="bypass the image/fallback cache")
     p.set_defaults(func=_cmd_prepare)
 
     p = sub.add_parser("chunk", help="render one chunk into a segment")

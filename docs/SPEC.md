@@ -198,18 +198,17 @@ With `js` you receive the scene and overlay elements directly and can do anythin
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `max_chunk_seconds` | number | `25` | 5-300. |
-| `max_chunks` | int | `16` | 1-32. Actions runs up to 16 chunks in parallel. |
-| `image_workers` | int | `4` | Parallel image generation. |
-| `screenshot_format` | `"png"` or `"jpeg"` | `"png"` | PNG is crisp; JPEG is faster. |
+| `max_chunk_seconds` | number | `15` | 5-300. Smaller chunks = more parallel jobs. |
+| `max_chunks` | int | `24` | 1-64. Actions runs up to 16 chunks concurrently. |
+| `image_workers` | int | `4` | Parallel image downloads. |
+| `screenshot_format` | `"png"` or `"jpeg"` | `"jpeg"` | PNG is lossless; JPEG is faster. |
 | `jpeg_quality` | int | `95` | 60-100. |
-| `encoder_preset` | string | `"medium"` | x264 preset. |
+| `encoder_preset` | string | `"veryfast"` | x264 preset. |
 | `crf` | int | `20` | 15-30. |
 | `maxrate_mbps` | int | `10` | Bitrate cap. |
-| `image_model` | string | `"auto"` | Provider name or full model id. |
-| `image_providers` | string[] | lucid, klein, phoenix, schnell | Fallback order. |
 | `whisper_model` | string | `"base.en"` | Whisper model for captions. |
-| `placeholder_on_image_error` | bool | `true` | Render a gradient instead of failing when every provider fails. |
+
+AI image generation was removed in v6. The only real image source is `images[].url` (direct URL or local path); a prompt without a url renders the deterministic designed fallback, so a render is never blocked. Draw everything else in HTML/CSS/JS.
 
 ## Tokens
 
@@ -238,7 +237,45 @@ rk.scene    // scene id
 rk.data     // scene.data
 rk.project  // { id, title, data }
 rk.images   // { name: path }
+
+// v6 beat sync (live, updated every frame)
+rk.beat.index        // which caption cue is spoken right now (-1 between cues)
+rk.beat.count         // total cues in this scene
+rk.beat.text          // the sentence being spoken
+rk.beat.word          // the word being spoken
+rk.beat.wordIndex     // index of the active word (-1 between words)
+rk.beat.progress     // 0..1 progress through the current sentence
+rk.beat.wordProgress // 0..1 progress through the current word
+
+// v6 audio reactivity (from the mixed narration + SFX track)
+rk.audio.count        // number of frequency bands (0 when no audio)
+rk.audio.level(t)     // loudness 0..1 at scene-local seconds t
+rk.audio.bands(t)    // array of count values 0..1 (bass..high)
+
+// v6 RKFX (injected into every scene; pure functions of time)
+rk.easing / rk.ease(name, p)   // 18 easing curves
+rk.track(points, t, ease)      // keyframe tracks; per-segment eases
+rk.spring(t, from, to, opts)   // analytic underdamped spring
+rk.noise(x, seed) / rk.noise2(x, y, seed) / rk.fbm(x, octaves, seed) / rk.rng(seed)
+rk.hsl(h, s, l) / rk.lerpColor(a, b, p) / rk.lerp / rk.clamp / rk.smoothstep / rk.map
+rk.v3                           // vec3 make/add/sub/scale/dot/cross/len/norm
+rk.mat4                         // ident/mul/perspective/translate/rotX/rotY/rotZ/apply/project
+rk.rig2d(bones, pose, t)        // 2D bone rig -> joints {x, y, angle, tx, ty}
+rk.rig3d(bones, pose, t)        // 3D bone rig -> {mat, pos, tip, len0}
+rk.pose(el, joint)              // apply a 2D joint to a DOM element
 ```
+
+Every frame the engine also publishes CSS custom properties on `:root`:
+
+| Variable | Value |
+| --- | --- |
+| `--rk-cue` | index of the cue being spoken (-1 between cues) |
+| `--rk-beat` | 0..1 progress through the current sentence |
+| `--rk-word` | index of the active word |
+| `--rk-wordp` | 0..1 progress through the current word |
+| `--rk-a-level` / `--rk-a-bass` / `--rk-a-mid` / `--rk-a-high` | 0..1 audio envelope |
+
+Hooks: `window.__rkBeatHook = (cueIndex, beat) => {}` fires once per new sentence; `window.__rkCaptionHook(markup, activeWord)` and `window.__rkTransitionCustom(pin, pout, scene, overlay)` as before.
 
 Use rAF or CSS animations; both are deterministic under the virtual clock. `setTimeout`/`setInterval` also follow the clock. Avoid CSS transitions for motion.
 
@@ -248,5 +285,5 @@ Use rAF or CSS animations; both are deterministic under the virtual clock. `setT
 - Width and height must be even (H.264).
 - Scene ids unique; image names unique per scene; asset names unique.
 - A scene needs narration with `voice.provider = kokoro`, a pre-recorded `audio`, or an explicit `duration`.
-- Images need `prompt` or `url`.
+- Images need `prompt` or `url`. Only `url` is a real image in v6; prompt-only renders the designed fallback.
 - Music needs a non-empty `source`.

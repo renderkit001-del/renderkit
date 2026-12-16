@@ -52,9 +52,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           printf '%s' '${{ secrets.GH_PAT }}' | npx wrangler secret put GH_TOKEN
-          printf '%s' '${{ secrets.CLOUDFLARE_API_TOKEN }}' | npx wrangler secret put CLOUDFLARE_API_TOKEN
           printf '%s' '${{ secrets.INSTABOX_API_KEY }}' | npx wrangler secret put INSTABOX_API_KEY
-          printf '%s' '${{ secrets.CF_ACCOUNT_ID }}' | npx wrangler secret put CF_ACCOUNT_ID
+          printf '%s' '${{ secrets.MCP_TOKEN }}' | npx wrangler secret put MCP_TOKEN || true
       - name: URL
         run: |
           echo "MCP endpoint: https://renderkit-mcp.<your-subdomain>.workers.dev/mcp"

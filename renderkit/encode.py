@@ -205,3 +205,37 @@ def extract_gif(video: Path, out_path: Path, start: float = 1.0, duration: float
     except Exception as e:  # noqa: BLE001
         LOG.warning("gif preview failed: %s", e)
     return None
+
+
+def extract_hover(
+    video: Path,
+    out_path: Path,
+    duration: float = 6.0,
+    width: int = 480,
+    start: float = -1.0,
+) -> Path | None:
+    """Instant-load hover preview: muted, ~30fps, 480px wide, CRF 30.
+
+    The gallery cards play this on hover instead of the full 60fps master, so
+    the preview starts in a few hundred milliseconds instead of several
+    seconds. Never raises; a missing hover preview simply falls back to the
+    poster image in the UI.
+    """
+    try:
+        span = max(1.0, min(6.0, duration))
+        at = max(0.0, duration / 10.0) if start < 0 else start
+        at = min(at, max(0.0, duration - span))
+        cmd = [
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{at:.2f}", "-t", f"{span:.2f}", "-i", str(video),
+            "-vf", f"fps=30,scale={width}:-2",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path),
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 1000:
+            LOG.info("hover preview: %s (%.0f KB)", out_path.name, out_path.stat().st_size / 1024)
+            return out_path
+    except Exception as e:  # noqa: BLE001
+        LOG.warning("hover preview failed: %s", e)
+    return None

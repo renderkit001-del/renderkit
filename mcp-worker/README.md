@@ -35,9 +35,7 @@ export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
 npx wrangler deploy
 
 printf '%s' "$GH_PAT" | npx wrangler secret put GH_TOKEN
-printf '%s' "$CLOUDFLARE_API_TOKEN" | npx wrangler secret put CLOUDFLARE_API_TOKEN
 printf '%s' "$INSTABOX_API_KEY" | npx wrangler secret put INSTABOX_API_KEY
-printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | npx wrangler secret put CF_ACCOUNT_ID
 # optional:
 printf '%s' "$MCP_TOKEN" | npx wrangler secret put MCP_TOKEN
 ```
@@ -46,7 +44,7 @@ Requirements:
 
 - `wrangler.toml` declares the Durable Object binding `MCP_OBJECT` (class `RenderKitMCP`) and the `v1` SQLite migration.
 - `GH_TOKEN` needs contents write (render-jobs specs) and actions read/write (dispatch, run status).
-- The account must have Workers AI enabled and a `workers.dev` subdomain.
+- The account needs a `workers.dev` subdomain (no Workers AI since v6).
 - `GITHUB_REPO` is set in `[vars]`; change it if you fork.
 
 The repository workflow `.github/workflows/deploy-mcp.yml` runs this on pushes to `mcp-worker/**` when the secrets are set.

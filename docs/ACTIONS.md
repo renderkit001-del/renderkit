@@ -73,7 +73,7 @@ Set with `python scripts/bootstrap.py --repo owner/repo`:
 
 | Name | Kind | Used for |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | secret | Worker deployment + optional URL image fetching |
+| `CLOUDFLARE_API_TOKEN` | secret | Worker deployment only (no image generation since v6) |
 | `CF_ACCOUNT_ID` | secret | Cloudflare account |
 | `INSTABOX_API_KEY` | secret | Preview sandboxes (optional) |
 | `GH_PAT` | secret | MCP worker dispatch, job pruning |

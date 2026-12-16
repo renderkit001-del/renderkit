@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .assets import prepare_assets, prepare_images
+from .audiofx import write_band_envelope
 from .browser import render_chunk as render_browser_chunk
 from .captions import build_project_cues
 from .config import LOG, ensure_dir, now_iso, write_json_atomic
@@ -16,6 +17,7 @@ from .encode import (
     VideoEncoder,  # noqa: F401  (re-exported for custom renderers)
     concat_segments,
     extract_gif,
+    extract_hover,
     extract_poster,
     mux_audio,
     probe_video,
@@ -101,7 +103,10 @@ def prepare(
         sf.write(str(bundle / "audio" / "narration.wav"), mixed, sr, subtype="PCM_16")
         LOG.info("mixed %d sfx events into the narration track", len(sfx_files))
     write_timing_files(bundle, timings, chunks, project.fps)
-    progress({"stage": "prepare", "phase": "timeline", "frames": total_frames(timings), "chunks": len(chunks)})
+    # Audio-reactivity envelope from the final mixed track (narration + SFX);
+    # scenes read it as rk.audio.level(t)/bands(t) and the --rk-a-* CSS vars.
+    audio_reactive = write_band_envelope(bundle / "audio" / "narration.wav", bundle / "audio-bands.js")
+    progress({"stage": "prepare", "phase": "timeline", "frames": total_frames(timings), "chunks": len(chunks), "audio_reactive": audio_reactive})
 
     caption_info = build_project_cues(project, timings, voice_files, bundle)
     progress({"stage": "prepare", "phase": "captions", "cues": len(caption_info["cues"])})
@@ -128,8 +133,9 @@ def prepare(
         "scenes": [{"id": t.id, "duration": round(t.duration, 3), "frames": t.frames, "voice": voice_sources.get(t.id, "none")} for t in timings],
         "voice": project.voice.voice if project.voice.provider == "kokoro" else "silent",
         "voice_provider": project.voice.provider,
-        "model": project.render.image_model,
+        "model": "code",
         "image_provider_counts": _provider_counts(images),
+        "audio_reactive": audio_reactive,
         "whisper_model": project.render.whisper_model,
         "caption_cues": len(caption_info["cues"]),
         "caption_modes": caption_info["scenes"],
@@ -238,6 +244,10 @@ def join(
 
     poster = extract_poster(video, out_dir / "poster.jpg", at_seconds=min(1.0, float(meta["duration"]) / 2))
     gif = extract_gif(video, out_dir / "preview.gif", start=min(1.0, float(meta["duration"]) / 2), duration=1.6)
+    # Instant-load hover preview for gallery cards: tiny, muted, 480px, 30fps.
+    # Full 60fps 1080p files were slow to start scrubbing, which read as
+    # "laggy" cards; the hover clip fixes that without touching the master.
+    hover = extract_hover(video, out_dir / "hover.mp4", duration=float(meta["duration"]))
     captions_written = False
     for name in ("captions.vtt", "captions.srt"):
         src = bundle / "captions" / name
@@ -282,6 +292,7 @@ def join(
         "video": str(video),
         "poster": str(poster),
         "gif": str(gif) if gif else None,
+        "hover": str(hover) if hover else None,
         "duration": float(meta["duration"]),
         "frames": int(meta["frames"]),
         "fps": info["fps"] or project.fps,

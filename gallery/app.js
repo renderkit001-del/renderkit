@@ -3,7 +3,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const PAGE_CACHE = new Map();
-const state = { tab: "videos", q: "", orientation: "all", tag: "", sort: "newest", graphicKind: "all" };
+const state = { tab: "videos", q: "", orientation: "all", tag: "", sort: "newest", graphicKind: "all", layout: "horizontal" };
 let videoManifest = null;
 let videoPagesLoaded = 0;
 let videos = [];
@@ -114,7 +114,7 @@ function videoCard(v) {
       <div class="thumb">
         <img loading="lazy" src="${escapeHtml(v.poster)}" alt="${escapeHtml(v.title)} poster"
           onerror="this.style.opacity=.25">
-        <video class="hover-video" muted loop playsinline preload="none" data-src="${escapeHtml(v.video_url || v.download_url)}"></video>
+        <video class="hover-video" muted loop playsinline preload="none" data-src="${escapeHtml(v.hover || v.video_url || v.download_url)}"></video>
         <span class="play" aria-hidden="true"></span>
         <span class="badge badge-duration">${fmtDuration(v.duration)}</span>
         <span class="badge badge-fps">60 FPS</span>
@@ -466,10 +466,32 @@ function closeGraphicModal() {
   if (lastFocused && lastFocused.focus) lastFocused.focus();
 }
 
+function applyLayout() {
+  document.body.classList.toggle("layout-vertical", state.layout === "vertical");
+  const h = $("#layout-horizontal");
+  const v = $("#layout-vertical");
+  if (h && v) {
+    h.classList.toggle("active", state.layout === "horizontal");
+    h.setAttribute("aria-selected", String(state.layout === "horizontal"));
+    v.classList.toggle("active", state.layout === "vertical");
+    v.setAttribute("aria-selected", String(state.layout === "vertical"));
+  }
+  try { localStorage.setItem("rk-layout", state.layout); } catch (e) {}
+}
+
 function bindUi() {
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => setTab(tab.dataset.tab)));
   $("#search").addEventListener("input", (e) => { state.q = e.target.value; renderCurrent(); });
   $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderCurrent(); });
+  const savedLayout = (() => { try { return localStorage.getItem("rk-layout"); } catch (e) { return null; } })();
+  if (savedLayout === "vertical" || savedLayout === "horizontal") state.layout = savedLayout;
+  [$("#layout-horizontal"), $("#layout-vertical")].forEach((btn) => {
+    if (btn) btn.addEventListener("click", () => {
+      state.layout = btn.dataset.layout;
+      applyLayout();
+    });
+  });
+  applyLayout();
   $$("[data-close]").forEach((el) => el.addEventListener("click", closeVideoModal));
   $$("[data-close-graphic]").forEach((el) => el.addEventListener("click", closeGraphicModal));
   document.addEventListener("keydown", (e) => {

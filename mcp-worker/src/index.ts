@@ -7,8 +7,6 @@ import { KOKORO_VOICES, lintProject, voicesFromSchema } from "./lint.js";
 
 export interface Env {
   GH_TOKEN: string;
-  CLOUDFLARE_API_TOKEN: string;
-  CF_ACCOUNT_ID: string;
   INSTABOX_API_KEY: string;
   GITHUB_REPO?: string;
   MCP_TOKEN?: string;
@@ -121,6 +119,8 @@ async function galleryIndex(env: Env): Promise<any> {
 }
 
 let schemaCache: { ts: number; project: any } = { ts: 0, project: null };
+let catalogCache: { ts: number; data: any } = { ts: 0, data: null };
+let playbookCache: { ts: number; data: any } = { ts: 0, data: null };
 
 /** docs/schema/project.schema.json is generated from the engine's pydantic models. */
 async function projectSchema(env: Env): Promise<any | null> {
@@ -139,6 +139,38 @@ async function projectSchema(env: Env): Promise<any | null> {
   }
 }
 
+/** docs/creative-catalog.json is generated from renderkit/creative.py. */
+async function creativeCatalog(env: Env): Promise<any | null> {
+  if (catalogCache.data && Date.now() - catalogCache.ts < 300000) return catalogCache.data;
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/main/docs/creative-catalog.json`, {
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!r.ok) return catalogCache.data;
+    const data = await r.json();
+    catalogCache = { ts: Date.now(), data };
+    return data;
+  } catch {
+    return catalogCache.data;
+  }
+}
+
+/** docs/story-playbook.json is generated from renderkit/creative.py. */
+async function storyPlaybook(env: Env): Promise<any | null> {
+  if (playbookCache.data && Date.now() - playbookCache.ts < 300000) return playbookCache.data;
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${repo(env)}/main/docs/story-playbook.json`, {
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!r.ok) return playbookCache.data;
+    const data = await r.json();
+    playbookCache = { ts: Date.now(), data };
+    return data;
+  } catch {
+    return playbookCache.data;
+  }
+}
+
 async function findVideo(env: Env, id: string): Promise<any | null> {
   const manifest = await galleryManifest(env);
   if (manifest.version === 2 && manifest.pages) {
@@ -150,55 +182,6 @@ async function findVideo(env: Env, id: string): Promise<any | null> {
     return null;
   }
   return (manifest.videos || []).find((v: any) => v.id === id) || null;
-}
-
-async function generateCfImage(env: Env, prompt: string, width: number, height: number): Promise<{ bytes: ArrayBuffer; provider: string; model: string }> {
-  const account = env.CF_ACCOUNT_ID;
-  const headers = { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` };
-  const attempts: Array<{ provider: string; model: string; mode: "json" | "multipart" }> = [
-    { provider: "lucid", model: "@cf/leonardo/lucid-origin", mode: "json" },
-    { provider: "klein", model: "@cf/black-forest-labs/flux-2-klein-4b", mode: "multipart" },
-    { provider: "phoenix", model: "@cf/leonardo/phoenix-1.0", mode: "json" },
-  ];
-  let lastError = "unknown";
-  for (const a of attempts) {
-    try {
-      const url = `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${a.model}`;
-      let r: Response;
-      if (a.mode === "multipart") {
-        const form = new FormData();
-        form.append("prompt", prompt);
-        form.append("width", String(width));
-        form.append("height", String(height));
-        r = await fetch(url, { method: "POST", headers, body: form });
-      } else {
-        r = await fetch(url, {
-          method: "POST",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, width, height }),
-        });
-      }
-      if (!r.ok) {
-        lastError = `${a.model} HTTP ${r.status}`;
-        continue;
-      }
-      const type = r.headers.get("content-type") || "";
-      if (type.includes("json")) {
-        const data: any = await r.json();
-        const image = data?.result?.image;
-        if (!image) {
-          lastError = `${a.model}: no image`;
-          continue;
-        }
-        const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
-        return { bytes: bytes.buffer, provider: a.provider, model: a.model };
-      }
-      return { bytes: await r.arrayBuffer(), provider: a.provider, model: a.model };
-    } catch (e) {
-      lastError = String(e);
-    }
-  }
-  throw new Error(`all image providers failed: ${lastError}`);
 }
 
 function ibHeaders(env: Env): Record<string, string> {
@@ -382,20 +365,12 @@ function text(value: unknown): { content: { type: "text"; text: string }[] } {
   return { content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value) }] };
 }
 
-function bytesToBase64(bytes: ArrayBuffer): string {
-  const arr = new Uint8Array(bytes);
-  let bin = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < arr.length; i += chunk) bin += String.fromCharCode(...arr.subarray(i, i + chunk));
-  return btoa(bin);
-}
-
 export class RenderKitMCP extends McpAgent<Env> {
   server = new McpServer(
-    { name: "renderkit", version: "5.0.0" },
+    { name: "renderkit", version: "6.0.0" },
     {
       instructions:
-        "Zero-install RenderKit MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, optional URL assets, captions, unlimited AI sfx events, and transitions: dip/fade/slide/zoom/wipe primitives or a fully custom transition authored in your own HTML/CSS/JS). Use renderkit_lint_project first, then renderkit_render_video or renderkit_batch_render, poll renderkit_queue_status/render_status, and fetch renderkit_get_video. Graphics use renderkit_create_graphic. No templates or presets: every visual is the agent's own code.",
+        "Zero-install RenderKit v6 MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, captions, unlimited AI sfx events, and transitions: dip/fade/slide/zoom/wipe primitives or a fully custom transition authored in your own HTML/CSS/JS). v6 creative layers to use in every video: beat sync (rk.beat, --rk-cue/--rk-beat/--rk-word CSS vars - visuals change with every sentence), audio reactivity (rk.audio.level/bands, --rk-a-* CSS vars), and RKFX (rk.easing/track/spring/noise/mat4/v3/rig2d/rig3d bone rigs - injected into every scene, no framework download). No templates, presets or AI image generation: every visual is the agent's own code. Call renderkit_creative_catalog and renderkit_storytelling_guide before designing, then renderkit_lint_project -> renderkit_render_video -> poll renderkit_queue_status/render_status -> renderkit_get_video. Graphics use renderkit_create_graphic.",
     },
   );
 
@@ -691,14 +666,69 @@ export class RenderKitMCP extends McpAgent<Env> {
     );
 
     this.server.tool(
+      "renderkit_creative_catalog",
+      "The full v6 creative surface with copy-paste snippets: beat sync (rk.beat + CSS vars), audio reactivity (rk.audio + --rk-a-*), RKFX (easing, keyframe tracks, springs, noise, 3D math, 2D/3D bone rigs), transitions, unlimited SFX, captions, graphics. Call this before designing any video or graphic.",
+      {},
+      async () => {
+        const catalog = await creativeCatalog(this.getEnv());
+        if (catalog) return text(catalog);
+        return text({
+          ok: false,
+          error: "creative catalog unavailable",
+          fallback: "the docs/creative-catalog.json file is generated by scripts/gen_catalog.py on the main branch",
+        });
+      },
+    );
+
+    this.server.tool(
+      "renderkit_storytelling_guide",
+      "The RenderKit storytelling playbook tuned to your topic, audience and duration: hook/beat structure, scene-length targets, narration style, visual-beat sync patterns, sound design and CTA. Call it before writing the script so the story never comes out flat.",
+      { topic: z.string().default(""), audience: z.string().default(""), duration_seconds: z.number().int().min(0).max(3600).default(0) },
+      async ({ topic, audience, duration_seconds }) => {
+        const playbook = await storyPlaybook(this.getEnv());
+        const dur = duration_seconds > 0 ? duration_seconds : 45;
+        const scenes = dur <= 30 ? 4 : dur <= 60 ? 5 : dur <= 120 ? 7 : dur <= 240 ? 9 : 11;
+        if (!playbook) {
+          return text({
+            ok: false,
+            error: "story playbook unavailable (docs/story-playbook.json is generated by scripts/gen_catalog.py)",
+          });
+        }
+        return text({
+          ...playbook,
+          topic: topic || "(unset)",
+          audience: audience || "general",
+          duration_seconds: dur,
+          scene_budget: {
+            scenes,
+            seconds_per_scene: Math.max(3.5, Math.round((dur / scenes) * 10) / 10),
+            rule: "2-3 short sentences per scene; one visual idea per sentence (beat)",
+          },
+        });
+      },
+    );
+
+    this.server.tool(
       "renderkit_capabilities",
       "Describe the RenderKit pipeline, creative contract and available spec fields.",
       {},
       async () => text({
-        creative: "Every video/graphic is authored in HTML/CSS/JS; no templates or presets.",
-        video: { fps: 60, sizes: ["1920x1080", "1080x1920", "any even size up to 3840"], engines: ["Chromium", "FFmpeg"], voice: "Kokoro", captions: "faster-whisper", images: "optional URL assets; code-first demos", sfx: "Stable Audio 3 Small SFX, unlimited events, downloaded automatically, no API key", transitions: "dip/fade/slide/zoom/wipe primitives plus fully custom HTML/CSS/JS transitions" },
-        graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner", "logo"],
-        mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
+        creative: "Every video/graphic is authored in HTML/CSS/JS; no templates, no presets, no AI image generation.",
+        video: {
+          fps: 60,
+          sizes: ["1920x1080", "1080x1920", "any even size up to 3840"],
+          engines: ["Chromium", "FFmpeg"],
+          voice: "Kokoro (54 voices, local)",
+          captions: "faster-whisper word timestamps",
+          images: "direct URL assets only; code-first visuals; designed procedural fallback",
+          sfx: "Stable Audio 3 Small SFX, unlimited events, downloaded automatically, no API key",
+          transitions: "dip/fade/slide/zoom/wipe primitives plus fully custom HTML/CSS/JS transitions",
+          beat_sync: "rk.beat + --rk-cue/--rk-beat/--rk-word/--rk-wordp CSS vars",
+          audio_reactive: "rk.audio.level(t)/bands(t) + --rk-a-level/--rk-a-bass/--rk-a-mid/--rk-a-high",
+          rkfx: "rk.easing, rk.track, rk.spring, rk.noise, rk.mat4/v3, rk.rig2d/rig3d bones - injected into every scene",
+        },
+        graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner (safe crop + guides)", "logo"],
+        mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_creative_catalog", "renderkit_storytelling_guide", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
         install: "none on the agent machine; all rendering in GitHub Actions",
       }),
     );

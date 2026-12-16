@@ -56,18 +56,17 @@ class StrictModel(BaseModel):
 class ImageRef(StrictModel):
     """An image used by a scene.
 
-    Either ``prompt`` (generated with Cloudflare Workers AI) or ``url`` /
-    local path (downloaded/copied). Optional width/height override the scene
-    size; the engine clamps to model limits and saves a JPEG in the bundle.
+    ``url`` (direct image URL or local path) is the only real image source:
+    AI image generation was removed in v6. A ``prompt`` without a ``url``
+    renders the deterministic designed fallback (procedural gradient, no
+    model, no API key) so a render is never blocked.
     """
 
     name: str = Field(..., description="Name used as {{img:name}} in scene HTML/CSS/JS")
-    prompt: str = Field(default="", description="Text-to-image prompt")
-    url: str = Field(default="", description="Direct image URL or local path (skips generation)")
-    width: int | None = Field(default=None, ge=64, le=2048)
-    height: int | None = Field(default=None, ge=64, le=2048)
-    model: str = Field(default="", description="Cloudflare model override (empty = project default)")
-    seed: int | None = Field(default=None, ge=0, le=2**31 - 1)
+    prompt: str = Field(default="", description="Optional description; a prompt without url renders the designed fallback")
+    url: str = Field(default="", description="Direct image URL or local path (the real image source)")
+    width: int | None = Field(default=None, ge=64, le=3840)
+    height: int | None = Field(default=None, ge=64, le=3840)
 
     @field_validator("name")
     @classmethod
@@ -308,18 +307,15 @@ class SfxEvent(StrictModel):
 class RenderSettings(StrictModel):
     """Engine knobs. Defaults render crisp 60fps video at 1920x1080."""
 
-    max_chunk_seconds: float = Field(default=25.0, ge=5.0, le=300.0)
-    max_chunks: int = Field(default=16, ge=1, le=32)
+    max_chunk_seconds: float = Field(default=15.0, ge=5.0, le=300.0)
+    max_chunks: int = Field(default=24, ge=1, le=64)
     image_workers: int = Field(default=4, ge=1, le=8)
     screenshot_format: Literal["png", "jpeg"] = "jpeg"
     jpeg_quality: int = Field(default=95, ge=60, le=100)
     encoder_preset: Literal["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"] = "veryfast"
     crf: int = Field(default=20, ge=15, le=30)
     maxrate_mbps: int = Field(default=10, ge=1, le=60)
-    image_model: str = Field(default="auto", description="'auto' picks the fastest model that supports the size")
-    image_providers: list[str] = Field(default_factory=lambda: ["lucid", "klein", "phoenix", "schnell"])
     whisper_model: str = Field(default="base.en")
-    placeholder_on_image_error: bool = True
     sfx_provider: Literal["stable-audio"] = Field(default="stable-audio", description="AI SFX provider")
     sfx_model: str = Field(default="stable-audio-3-small-sfx", description="Stable Audio 3 Small SFX GGUF")
     sfx_steps: int = Field(default=8, ge=1, le=50)

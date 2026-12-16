@@ -13,8 +13,17 @@ type Unit = {
 
 const FPS_VALUES = [24, 30, 60, 120];
 
-/** The only members of the rk namespace the scene runtime defines. */
-const RK_API = ["t", "frame", "fps"];
+/** The members of the rk namespace the v6 scene runtime defines (clock + RKFX). */
+const RK_API = [
+  "t", "frame", "fps", "duration", "scene", "data", "project", "images",
+  // beat sync + audio reactivity
+  "beat", "audio",
+  // RKFX math + easing
+  "clamp", "lerp", "smoothstep", "map", "easing", "ease", "track", "spring",
+  "noise", "noise2", "fbm", "hash", "rng", "hsl", "lerpColor",
+  // 3D + bones
+  "v3", "mat4", "rig2d", "rig3d", "pose",
+];
 
 /** Mirrors renderkit.spec.KOKORO_VOICES; test/lint.test.ts fails if it drifts. */
 export const KOKORO_VOICES = [
@@ -151,8 +160,25 @@ export function lintHeuristics(project: any): LintResult {
     }
     for (const name of unknown) {
       suggestions.push(
-        `project.scenes.${i}: rk.${name} does not exist (rk exposes ${RK_API.join(", ")}); ` +
-          `animate from the requestAnimationFrame timestamp or rk.t`,
+        `project.scenes.${i}: rk.${name} does not exist (v6 adds rk.beat/audio and the ` +
+          `RKFX members ${RK_API.slice(8).join(", ")}); animate from rk.t or the rAF timestamp`,
+      );
+    }
+
+    // v6 storytelling: the visual layer must follow the script, not lag behind it.
+    const narration = String(scene?.narration || "");
+    const usesBeat = /rk\.beat|--rk-cue|--rk-beat/.test(String(scene?.js || "") + String(scene?.css || ""));
+    if (narration && narration.length > 240 && !usesBeat) {
+      suggestions.push(
+        `project.scenes.${i}: long narration without beat-synced visuals (rk.beat / --rk-beat) ` +
+          `will look static while the script moves on; change the layout per sentence`,
+      );
+    }
+    const sentences = narration.split(/[.!?]+/).filter((s: string) => s.trim().length > 0);
+    if (sentences.length === 1 && narration.length > 120 && !usesBeat) {
+      suggestions.push(
+        `project.scenes.${i}: one giant sentence is hard to visualize; split it into 2-3 ` +
+          `short beats so visuals can change with each cue`,
       );
     }
   });

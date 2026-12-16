@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renderkit"
-version = "5.0.0"
-description = "RenderKit: AI video render engine - HTML/CSS/JS scenes to 60fps video with Kokoro voice, Whisper captions, Cloudflare images and GitHub Actions parallel backend"
+version = "6.0.0"
+description = "RenderKit: AI video render engine - HTML/CSS/JS scenes to 60fps video with beat sync, audio reactivity, RKFX motion, Kokoro voice, Whisper captions and GitHub Actions parallel backend"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

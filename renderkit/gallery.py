@@ -118,6 +118,7 @@ def add_video(
     release_url: str = "",
     instabox: dict[str, Any] | None = None,
     max_video_mb: float = MAX_VIDEO_MB,
+    hover: Path | None = None,
 ) -> dict[str, Any]:
     """Copy one rendered video into pages and merge its index entry."""
     media = pages / "media" / meta["id"]
@@ -132,6 +133,10 @@ def add_video(
             video_url = release_url
     if poster and poster.exists():
         shutil.copy2(poster, media / "poster.jpg")
+    hover_url = ""
+    if hover and hover.exists() and hover.stat().st_size:
+        shutil.copy2(hover, media / "hover.mp4")
+        hover_url = f"media/{meta['id']}/hover.mp4"
     copied: dict[str, str] = {}
     for src, name in ((vtt, "captions.vtt"), (srt, "captions.srt")):
         if src and src.exists() and src.stat().st_size:
@@ -148,6 +153,7 @@ def add_video(
         download_url=release_url or video_url,
         instabox=instabox,
     )
+    entry["hover"] = hover_url
     index = load_index(pages)
     index["videos"] = [v for v in index.get("videos", []) if v.get("id") != entry["id"]]
     index["videos"].append(entry)
@@ -171,6 +177,7 @@ def add_video_from_dir(
         output_dir / "captions.srt",
         release_url=release_url,
         instabox=instabox,
+        hover=output_dir / "hover.mp4",
     )
 
 
@@ -283,6 +290,14 @@ def publish_entry_to_github(
         raise RuntimeError(
             f"video {meta['id']} is too large to embed in gh-pages and no release URL was given"
         )
+    hover_url = ""
+    hover_path = media_dir / "hover.mp4"
+    if hover_path.exists() and hover_path.stat().st_size:
+        try:
+            put(f"{media_prefix}/hover.mp4", hover_path.read_bytes(), f"gallery: hover {meta['id']}")
+            hover_url = f"{media_prefix}/hover.mp4"
+        except g.GitHubError as e:  # noqa: BLE001 - hover preview is optional
+            LOG.warning("gallery: hover upload skipped for %s (%s)", meta["id"], e.status)
     for name, filename in (("poster.jpg", "poster.jpg"), ("captions.vtt", "captions.vtt"), ("captions.srt", "captions.srt")):
         src = media_dir / filename
         if src.exists() and src.stat().st_size:
@@ -300,6 +315,7 @@ def publish_entry_to_github(
         download_url=release_url or video_url,
         instabox=instabox,
     )
+    entry["hover"] = hover_url
     import time as _time
 
     lock_path = "media/.gallery.lock"
