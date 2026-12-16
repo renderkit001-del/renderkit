@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { lintProject, lintSchema } from "../src/lint.ts";
+import { KOKORO_VOICES, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
 
 const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
 const schema = bundle.project;
@@ -83,4 +83,19 @@ test("still lints when the schema cannot be fetched", () => {
   const { errors, validated } = lintProject(null, base({ fps: 50 }));
   assert.equal(validated, false);
   assert.ok(errors.some((e) => e.includes("fps")), JSON.stringify(errors));
+});
+
+test("bundled voice list matches the schema allowlist", () => {
+  const fromSchema = voicesFromSchema(schema);
+  assert.ok(fromSchema.length > 0, "schema exposes no voice pattern");
+  assert.deepEqual([...KOKORO_VOICES].sort(), [...fromSchema].sort());
+});
+
+test("every bundled voice is accepted, invented ones are not", () => {
+  for (const voice of KOKORO_VOICES) {
+    assert.deepEqual(lintSchema(schema, base({ voice: { voice } })), [], voice);
+  }
+  for (const bogus of ["am_george", "am_cho", "af_nope"]) {
+    assert.ok(lintSchema(schema, base({ voice: { voice: bogus } })).length > 0, bogus);
+  }
 });
