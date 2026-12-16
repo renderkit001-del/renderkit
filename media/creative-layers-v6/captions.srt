@@ -1,0 +1,99 @@
+1
+00:00:00,200 --> 00:00:02,220
+Sixty frames per second, and every
+
+2
+00:00:02,260 --> 00:00:03,880
+single frame follows the script.
+
+3
+00:00:04,640 --> 00:00:05,940
+Watch the glow breathe with the
+
+4
+00:00:05,980 --> 00:00:07,540
+voice, and the type land on
+
+5
+00:00:07,580 --> 00:00:08,280
+every beat.
+
+6
+00:00:08,967 --> 00:00:10,707
+Beat sync means the layout changes
+
+7
+00:00:10,747 --> 00:00:11,907
+with every sentence.
+
+8
+00:00:12,727 --> 00:00:14,587
+One idea per beat: a card
+
+9
+00:00:14,627 --> 00:00:16,747
+lands, a tick fires, and the
+
+10
+00:00:16,787 --> 00:00:18,427
+story moves exactly when the words
+
+11
+00:00:18,467 --> 00:00:19,167
+move.
+
+12
+00:00:19,767 --> 00:00:21,167
+Bones are the first step into
+
+13
+00:00:21,207 --> 00:00:22,067
+character animation.
+
+14
+00:00:23,127 --> 00:00:24,347
+This rig is solved from a
+
+15
+00:00:24,387 --> 00:00:26,207
+rest pose and two keyframe tracks,
+
+16
+00:00:26,767 --> 00:00:28,107
+and it waves on every beat.
+
+17
+00:00:28,983 --> 00:00:30,383
+Three dee without WebGL:
+
+18
+00:00:31,203 --> 00:00:33,143
+a matrix pipeline projects the cube,
+
+19
+00:00:33,603 --> 00:00:35,003
+the bands spin it, and the
+
+20
+00:00:35,043 --> 00:00:37,103
+motion stays perfectly deterministic.
+
+21
+00:00:38,200 --> 00:00:40,460
+Springs, noise, bones, beats and the
+
+22
+00:00:40,500 --> 00:00:41,200
+audio envelope:
+
+23
+00:00:41,800 --> 00:00:44,000
+all unlocked, all deterministic, and all
+
+24
+00:00:44,040 --> 00:00:44,740
+yours.
+
+25
+00:00:45,380 --> 00:00:46,100
+Render version six.
