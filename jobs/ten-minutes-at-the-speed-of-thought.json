@@ -257,7 +257,7 @@
     "max_chunks": 10,
     "image_workers": 6,
     "encoder_preset": "medium",
-    "crf": 31,
+    "crf": 30,
     "maxrate_mbps": 2,
     "jpeg_quality": 90
   }
