@@ -163,3 +163,30 @@ def test_build_project_cues_writes_no_files_when_captions_disabled(tmp_path):
     assert info["cues"] == []
     assert not (tmp_path / "captions" / "captions.srt").exists()
     assert not (tmp_path / "captions" / "captions.vtt").exists()
+
+
+def test_scene_narration_is_passed_as_whisper_prompt(tmp_path, monkeypatch):
+    """Whisper "corrects" proper nouns unless it is told what was said."""
+    from renderkit import captions as caps
+    from renderkit.spec import Captions, Scene
+    from renderkit.timeline import SceneTiming
+
+    seen = {}
+
+    def fake_transcribe(path, model_name="base.en", language=None, initial_prompt=None):
+        seen["prompt"] = initial_prompt
+        return [{"start": 0.0, "end": 0.5, "word": "JSON"}]
+
+    monkeypatch.setattr(caps, "transcribe_words", fake_transcribe)
+    wav = tmp_path / "voice.wav"
+    wav.write_bytes(b"RIFF")
+    scene = Scene(id="s", narration="from a single block of JSON to a finished film", duration=3)
+    timing = SceneTiming(
+        id="s", index=0, start_frame=0, frames=180, duration=3.0, voice_duration=3.0
+    )
+
+    cues, mode = caps.build_scene_cues(scene, timing, 60, wav, Captions(), "base.en")
+
+    assert mode == "whisper"
+    assert seen["prompt"] == scene.narration
+    assert cues and cues[0]["words"][0]["word"] == "JSON"
