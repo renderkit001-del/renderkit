@@ -11,7 +11,7 @@ for. It is a system you design
 on purpose for the days when motivation
 
 4
-00:00:06,310 --> 00:00:07,050
+00:00:06,310 --> 00:00:07,030
 disappears.
 
 5
@@ -27,15 +27,15 @@ carry you when you do not feel
 like showing up.
 
 8
-00:00:12,717 --> 00:00:14,337
+00:00:12,717 --> 00:00:14,317
 Code is a promise you keep until
 
 9
-00:00:14,377 --> 00:00:15,177
+00:00:14,357 --> 00:00:15,177
 it becomes true.
 
 10
-00:00:16,037 --> 00:00:17,777
+00:00:15,997 --> 00:00:17,777
 Every line is a small contract with
 
 11
@@ -43,7 +43,7 @@ Every line is a small contract with
 the future reader.
 
 12
-00:00:19,237 --> 00:00:21,377
+00:00:19,217 --> 00:00:21,377
 The compiler checks the shape, but only
 
 13
@@ -51,7 +51,7 @@ The compiler checks the shape, but only
 a human can check the meaning.
 
 14
-00:00:23,477 --> 00:00:24,897
+00:00:23,457 --> 00:00:24,897
 Write for the person who will inherit
 
 15
@@ -63,11 +63,11 @@ this at 2 a.m.
 Start smaller than your ego wants.
 
 17
-00:00:29,637 --> 00:00:30,337
+00:00:29,617 --> 00:00:30,317
 Two minutes.
 
 18
-00:00:30,677 --> 00:00:31,377
+00:00:30,717 --> 00:00:31,417
 One page.
 
 19
@@ -75,7 +75,7 @@ One page.
 One honest paragraph.
 
 20
-00:00:33,517 --> 00:00:34,957
+00:00:33,517 --> 00:00:34,977
 The goal is not to impress anyone.
 
 21
@@ -83,11 +83,11 @@ The goal is not to impress anyone.
 It is to make the next rep
 
 22
-00:00:36,657 --> 00:00:38,837
+00:00:36,657 --> 00:00:38,817
 so small that refusal feels ridiculous.
 
 23
-00:00:39,797 --> 00:00:42,277
+00:00:39,777 --> 00:00:42,277
 Small is not weak. Small is repeatable.
 
 24
@@ -95,11 +95,11 @@ Small is not weak. Small is repeatable.
 Consistency beats intensity.
 
 25
-00:00:45,690 --> 00:00:47,730
+00:00:45,690 --> 00:00:47,750
 A small daily streak rewires your identity
 
 26
-00:00:47,770 --> 00:00:50,710
+00:00:47,790 --> 00:00:50,710
 faster than any heroic all-nighter. You
 
 27
@@ -111,11 +111,11 @@ are not chasing a perfect day. You
 are proving to yourself that you are
 
 29
-00:00:54,610 --> 00:00:55,910
+00:00:54,610 --> 00:00:55,890
 the kind of person who returns.
 
 30
-00:00:56,900 --> 00:00:58,320
+00:00:56,900 --> 00:00:58,300
 Design the room, not the will.
 
 31
@@ -131,15 +131,15 @@ the phone in another room. Make the
 cue obvious, the action easy, and the
 
 34
-00:01:04,740 --> 00:01:05,600
+00:01:04,740 --> 00:01:05,580
 reward immediate.
 
 35
-00:01:06,800 --> 00:01:08,960
+00:01:06,820 --> 00:01:08,940
 Environment is the quiet engine behind every
 
 36
-00:01:09,000 --> 00:01:09,940
+00:01:08,980 --> 00:01:09,920
 disciplined person.
 
 37
@@ -147,7 +147,7 @@ disciplined person.
 Make the right thing easy and the
 
 38
-00:01:12,393 --> 00:01:13,273
+00:01:12,393 --> 00:01:13,253
 wrong thing invisible.
 
 39
@@ -155,7 +155,7 @@ wrong thing invisible.
 Friction is a design decision.
 
 40
-00:01:16,513 --> 00:01:18,193
+00:01:16,473 --> 00:01:18,193
 Every extra step is a tax on
 
 41
@@ -163,7 +163,7 @@ Every extra step is a tax on
 your future attention.
 
 42
-00:01:19,933 --> 00:01:21,533
+00:01:20,033 --> 00:01:21,533
 Remove the steps that serve the habit
 
 43
@@ -175,7 +175,7 @@ you want and add steps in front
 of the habit you do not.
 
 45
-00:01:25,350 --> 00:01:26,670
+00:01:25,350 --> 00:01:26,650
 You do not rise to your goals.
 
 46
@@ -191,7 +191,7 @@ systems.
 Goals are wishes.
 
 49
-00:01:30,930 --> 00:01:32,930
+00:01:30,910 --> 00:01:32,930
 Systems are the daily evidence of who
 
 50
@@ -211,19 +211,19 @@ identity gets one more vote.
 The work is boring in the middle.
 
 54
-00:01:40,690 --> 00:01:41,890
+00:01:40,750 --> 00:01:41,890
 That is not a sign you are
 
 55
-00:01:41,930 --> 00:01:44,210
+00:01:41,930 --> 00:01:44,190
 doing it wrong. Boredom is the price
 
 56
-00:01:44,250 --> 00:01:44,950
+00:01:44,230 --> 00:01:44,930
 of depth.
 
 57
-00:01:45,470 --> 00:01:46,990
+00:01:45,430 --> 00:01:46,990
 The people who last are not the
 
 58
@@ -231,11 +231,11 @@ The people who last are not the
 ones who feel inspired every day. They
 
 59
-00:01:49,490 --> 00:01:50,810
+00:01:49,490 --> 00:01:50,830
 are the ones who can stay interested
 
 60
-00:01:50,850 --> 00:01:51,890
+00:01:50,870 --> 00:01:51,910
 past the novelty.
 
 61
@@ -247,7 +247,7 @@ A mis-day is data, not a
 verdict.
 
 63
-00:01:55,627 --> 00:01:57,127
+00:01:55,647 --> 00:01:57,127
 Repair the system before you blame the
 
 64
@@ -255,7 +255,7 @@ Repair the system before you blame the
 person.
 
 65
-00:01:58,267 --> 00:02:00,107
+00:01:58,247 --> 00:02:00,107
 Ask what made the mis-easy, then
 
 66
@@ -283,11 +283,11 @@ The door is not a metaphor. It
 is a habit with a handle. Put
 
 72
-00:02:10,330 --> 00:02:12,130
+00:02:10,330 --> 00:02:12,170
 the handle where your hand expects it.
 
 73
-00:02:12,610 --> 00:02:14,670
+00:02:12,590 --> 00:02:14,670
 Protect the first hour. Let the rest
 
 74
