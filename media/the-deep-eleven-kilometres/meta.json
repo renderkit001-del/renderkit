@@ -1,0 +1,303 @@
+{
+  "id": "the-deep-eleven-kilometres",
+  "title": "THE DEEP — Eleven Kilometres Down",
+  "description": "A ten-minute descent from sunlight to the bottom of the Mariana Trench. Every frame is hand-written HTML, CSS and JavaScript; narrated by Kokoro; rendered at 60fps.",
+  "tags": [
+    "ocean",
+    "deep sea",
+    "documentary",
+    "science",
+    "cinematic",
+    "60fps"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 39010,
+  "duration": 650.167,
+  "scene_count": 18,
+  "scenes": [
+    {
+      "id": "cold-open",
+      "duration": 34.133,
+      "frames": 2048,
+      "voice": "kokoro"
+    },
+    {
+      "id": "sunlight",
+      "duration": 32.967,
+      "frames": 1978,
+      "voice": "kokoro"
+    },
+    {
+      "id": "twilight",
+      "duration": 35.867,
+      "frames": 2152,
+      "voice": "kokoro"
+    },
+    {
+      "id": "false-bottom",
+      "duration": 34.367,
+      "frames": 2062,
+      "voice": "kokoro"
+    },
+    {
+      "id": "sound",
+      "duration": 35.233,
+      "frames": 2114,
+      "voice": "kokoro"
+    },
+    {
+      "id": "midnight",
+      "duration": 34.05,
+      "frames": 2043,
+      "voice": "kokoro"
+    },
+    {
+      "id": "pressure",
+      "duration": 35.133,
+      "frames": 2108,
+      "voice": "kokoro"
+    },
+    {
+      "id": "whale-fall",
+      "duration": 37.883,
+      "frames": 2273,
+      "voice": "kokoro"
+    },
+    {
+      "id": "vents",
+      "duration": 40.9,
+      "frames": 2454,
+      "voice": "kokoro"
+    },
+    {
+      "id": "origin",
+      "duration": 34.733,
+      "frames": 2084,
+      "voice": "kokoro"
+    },
+    {
+      "id": "abyss",
+      "duration": 38.517,
+      "frames": 2311,
+      "voice": "kokoro"
+    },
+    {
+      "id": "carbon-pump",
+      "duration": 35.433,
+      "frames": 2126,
+      "voice": "kokoro"
+    },
+    {
+      "id": "hadal",
+      "duration": 35.483,
+      "frames": 2129,
+      "voice": "kokoro"
+    },
+    {
+      "id": "challenger",
+      "duration": 39.25,
+      "frames": 2355,
+      "voice": "kokoro"
+    },
+    {
+      "id": "life",
+      "duration": 40.5,
+      "frames": 2430,
+      "voice": "kokoro"
+    },
+    {
+      "id": "unknown",
+      "duration": 36.833,
+      "frames": 2210,
+      "voice": "kokoro"
+    },
+    {
+      "id": "stakes",
+      "duration": 36.183,
+      "frames": 2171,
+      "voice": "kokoro"
+    },
+    {
+      "id": "coda",
+      "duration": 32.7,
+      "frames": 1962,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "auto",
+  "image_provider_counts": {},
+  "whisper_model": "base.en",
+  "caption_cues": 270,
+  "caption_modes": {
+    "cold-open": {
+      "mode": "whisper",
+      "cues": 14
+    },
+    "sunlight": {
+      "mode": "whisper",
+      "cues": 13
+    },
+    "twilight": {
+      "mode": "whisper",
+      "cues": 14
+    },
+    "false-bottom": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "sound": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "midnight": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "pressure": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "whale-fall": {
+      "mode": "whisper",
+      "cues": 17
+    },
+    "vents": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "origin": {
+      "mode": "whisper",
+      "cues": 14
+    },
+    "abyss": {
+      "mode": "whisper",
+      "cues": 17
+    },
+    "carbon-pump": {
+      "mode": "whisper",
+      "cues": 17
+    },
+    "hadal": {
+      "mode": "whisper",
+      "cues": 14
+    },
+    "challenger": {
+      "mode": "whisper",
+      "cues": 14
+    },
+    "life": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "unknown": {
+      "mode": "whisper",
+      "cues": 15
+    },
+    "stakes": {
+      "mode": "whisper",
+      "cues": 16
+    },
+    "coda": {
+      "mode": "whisper",
+      "cues": 15
+    }
+  },
+  "placeholders": 0,
+  "chunks": 8,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "cold-open",
+        "sunlight",
+        "twilight",
+        "false-bottom"
+      ],
+      "frames": 8240,
+      "duration": 137.33
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "sound",
+        "midnight"
+      ],
+      "frames": 4157,
+      "duration": 69.28
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "pressure",
+        "whale-fall"
+      ],
+      "frames": 4381,
+      "duration": 73.02
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "vents",
+        "origin"
+      ],
+      "frames": 4538,
+      "duration": 75.63
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "abyss",
+        "carbon-pump"
+      ],
+      "frames": 4437,
+      "duration": 73.95
+    },
+    {
+      "index": 5,
+      "scenes": [
+        "hadal",
+        "challenger"
+      ],
+      "frames": 4484,
+      "duration": 74.73
+    },
+    {
+      "index": 6,
+      "scenes": [
+        "life",
+        "unknown"
+      ],
+      "frames": 4640,
+      "duration": 77.33
+    },
+    {
+      "index": 7,
+      "scenes": [
+        "stakes",
+        "coda"
+      ],
+      "frames": 4133,
+      "duration": 68.88
+    }
+  ],
+  "music": false,
+  "sfx_count": 2,
+  "created_at": "2026-12-16T04:32:22Z",
+  "started_at": "2026-12-16T04:32:22Z",
+  "prepare_ms": 356759,
+  "bytes": 129740224,
+  "render_ms": 960661,
+  "total_ms": 960661,
+  "sha256": "a692d4da79d136be3ef34e4e78937dee59ee52af6303d8ee91040018eaf17e31",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-16T04:48:22Z",
+  "join_ms": 10386,
+  "fits_pages": false
+}
