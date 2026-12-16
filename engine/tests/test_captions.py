@@ -165,28 +165,77 @@ def test_build_project_cues_writes_no_files_when_captions_disabled(tmp_path):
     assert not (tmp_path / "captions" / "captions.vtt").exists()
 
 
-def test_scene_narration_is_passed_as_whisper_prompt(tmp_path, monkeypatch):
-    """Whisper "corrects" proper nouns unless it is told what was said."""
+def test_captions_use_the_script_not_the_transcript(tmp_path, monkeypatch):
+    """Whisper mishears and, over trailing silence, invents words."""
     from renderkit import captions as caps
     from renderkit.spec import Captions, Scene
     from renderkit.timeline import SceneTiming
 
-    seen = {}
-
-    def fake_transcribe(path, model_name="base.en", language=None, initial_prompt=None):
-        seen["prompt"] = initial_prompt
-        return [{"start": 0.0, "end": 0.5, "word": "JSON"}]
+    def fake_transcribe(path, model_name="base.en", language=None):
+        return [
+            {"start": 0.0, "end": 0.3, "word": " from"},
+            {"start": 0.3, "end": 0.6, "word": " a"},
+            {"start": 0.6, "end": 0.9, "word": " single"},
+            {"start": 0.9, "end": 1.2, "word": " block"},
+            {"start": 1.2, "end": 1.4, "word": " of"},
+            {"start": 1.4, "end": 1.7, "word": " Jason"},
+            {"start": 1.7, "end": 2.0, "word": " to"},
+            {"start": 2.0, "end": 2.2, "word": " a"},
+            {"start": 2.2, "end": 2.5, "word": " finished"},
+            {"start": 2.5, "end": 2.8, "word": " film."},
+            {"start": 4.0, "end": 5.0, "word": " you"},
+        ]
 
     monkeypatch.setattr(caps, "transcribe_words", fake_transcribe)
     wav = tmp_path / "voice.wav"
     wav.write_bytes(b"RIFF")
     scene = Scene(id="s", narration="from a single block of JSON to a finished film", duration=3)
-    timing = SceneTiming(
-        id="s", index=0, start_frame=0, frames=180, duration=3.0, voice_duration=3.0
-    )
+    timing = SceneTiming(id="s", index=0, start_frame=0, frames=180, duration=3.0, voice_duration=3.0)
 
     cues, mode = caps.build_scene_cues(scene, timing, 60, wav, Captions(), "base.en")
 
+    text = " ".join(c["text"] for c in cues)
     assert mode == "whisper"
-    assert seen["prompt"] == scene.narration
-    assert cues and cues[0]["words"][0]["word"] == "JSON"
+    assert "JSON" in text and "Jason" not in text
+    assert "you" not in text.split()
+    assert text == scene.narration
+
+
+def test_aligned_cues_keep_whisper_timing():
+    from renderkit.captions import align_script_words
+
+    heard = [
+        {"start": 0.0, "end": 0.4, "word": " one"},
+        {"start": 0.4, "end": 0.9, "word": " two"},
+    ]
+    words = align_script_words("one two", heard)
+    assert [w["word"] for w in words] == [" one", " two"]
+    assert (words[0]["start"], words[1]["end"]) == (0.0, 0.9)
+
+
+def test_alignment_fills_words_whisper_missed():
+    from renderkit.captions import align_script_words
+
+    heard = [
+        {"start": 0.0, "end": 0.4, "word": " one"},
+        {"start": 1.0, "end": 1.4, "word": " four"},
+    ]
+    words = align_script_words("one two three four", heard)
+    assert "".join(w["word"] for w in words) == " one two three four"
+    starts = [w["start"] for w in words]
+    assert starts == sorted(starts), "timing must not go backwards"
+
+
+def test_alignment_rejects_audio_that_does_not_match_the_script():
+    from renderkit.captions import align_script_words
+
+    heard = [{"start": 0.0, "end": 0.4, "word": f" other{i}"} for i in range(10)]
+    assert align_script_words("one two three", heard) == []
+
+
+def test_silent_scene_captions_keep_word_spacing():
+    from renderkit.captions import linear_fallback_cues
+    from renderkit.spec import Captions
+
+    cues = linear_fallback_cues("Every single day you choose.", 0.0, 3.0, Captions())
+    assert [c["text"] for c in cues] == ["Every single day you choose."]
