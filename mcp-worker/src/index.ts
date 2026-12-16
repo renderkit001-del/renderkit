@@ -380,6 +380,15 @@ export class RenderKitMCP extends McpAgent<Env> {
           if (!project || !Array.isArray((project as any).scenes) || !(project as any).scenes.length) {
             return text({ ok: false, error: "project.scenes must be a non-empty array" });
           }
+          const lint = lintProject(await projectSchema(this.getEnv()), project);
+          if (lint.errors.length) {
+            return text({
+              ok: false,
+              error: "project failed validation; nothing was dispatched",
+              errors: lint.errors,
+              suggestions: lint.suggestions,
+            });
+          }
           const id = (render_id || String((project as any).id || "render")).toLowerCase();
           await ensureBranch(this.getEnv(), "render-jobs");
           await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `render: ${id}`);
@@ -442,6 +451,13 @@ export class RenderKitMCP extends McpAgent<Env> {
             if (!project || (!Array.isArray(project.scenes) && !Array.isArray(project.slides))) {
               errors.push({ index: i, error: "project.scenes must be a non-empty array" });
               continue;
+            }
+            if (Array.isArray(project.scenes)) {
+              const lint = lintProject(await projectSchema(this.getEnv()), project);
+              if (lint.errors.length) {
+                errors.push({ index: i, id: project.id ?? null, errors: lint.errors });
+                continue;
+              }
             }
             let id = String(project.id || `batch-${i}`).toLowerCase();
             if (seen.has(id)) id = `${id}-${i}`;
