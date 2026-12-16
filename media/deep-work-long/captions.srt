@@ -15,7 +15,7 @@ Guard it like a door, not a
 hallway.
 
 5
-00:00:05,230 --> 00:00:06,810
+00:00:05,210 --> 00:00:06,810
 Every open tab is a small leak.
 
 6
@@ -27,11 +27,11 @@ Every notification is a hand on your
 shoulder.
 
 8
-00:00:10,210 --> 00:00:11,870
+00:00:10,290 --> 00:00:11,890
 Deep work begins when you decide that
 
 9
-00:00:11,910 --> 00:00:13,470
+00:00:11,930 --> 00:00:13,450
 one thing deserves the next hour.
 
 10
@@ -47,16 +47,16 @@ is not a wall, it is a
 choice you can reopen.
 
 13
-00:00:19,100 --> 00:00:20,680
+00:00:19,100 --> 00:00:20,700
 For the next hour you are unreachable,
 
 14
-00:00:20,940 --> 00:00:22,040
-unimportant and unavailable,
+00:00:20,940 --> 00:00:22,020
+unimportant and unavailable.
 
 15
-00:00:22,940 --> 00:00:24,660
-that is not rude, that is how
+00:00:22,960 --> 00:00:24,660
+That is not rude. That is how
 
 16
 00:00:24,700 --> 00:00:26,680
@@ -67,19 +67,19 @@ something difficult finally gets the room it
 needs.
 
 18
-00:00:27,800 --> 00:00:29,640
+00:00:27,800 --> 00:00:29,660
 One task, one tab, one hour.
 
 19
 00:00:30,420 --> 00:00:31,840
-The first ten minutes or noise stay
+The first 10 minutes of noise stay
 
 20
-00:00:31,880 --> 00:00:33,940
+00:00:31,880 --> 00:00:33,960
 past them. Attention is not a light
 
 21
-00:00:33,980 --> 00:00:34,680
+00:00:34,000 --> 00:00:34,700
 switch.
 
 22
@@ -87,27 +87,27 @@ switch.
 It is a slow door that opens
 
 23
-00:00:36,220 --> 00:00:37,520
+00:00:36,220 --> 00:00:37,540
 when you start feeding the hallway.
 
 24
-00:00:38,340 --> 00:00:39,440
+00:00:38,340 --> 00:00:39,420
 Give the hour a chance to become
 
 25
-00:00:39,480 --> 00:00:40,180
+00:00:39,460 --> 00:00:40,160
 quiet.
 
 26
-00:00:40,717 --> 00:00:42,137
+00:00:40,717 --> 00:00:42,117
 The noise is not a stop sign.
 
 27
-00:00:42,737 --> 00:00:43,657
+00:00:42,737 --> 00:00:43,677
 It is the sound of your attention
 
 28
-00:00:43,697 --> 00:00:44,597
+00:00:43,717 --> 00:00:44,597
 changing rooms.
 
 29
@@ -123,11 +123,11 @@ information,
 it is withdrawal.
 
 32
-00:00:49,397 --> 00:00:50,617
+00:00:49,397 --> 00:00:50,597
 Let the wave pass through you without
 
 33
-00:00:50,657 --> 00:00:53,297
+00:00:50,637 --> 00:00:53,297
 answering it. The signal arrives after the
 
 34
@@ -139,19 +139,19 @@ noise gets bored.
 Focus is a place you return to.
 
 36
-00:00:57,323 --> 00:00:58,703
+00:00:57,303 --> 00:00:58,703
 Build the door, keep it small and
 
 37
-00:00:58,743 --> 00:00:59,523
+00:00:58,743 --> 00:00:59,503
 come back tomorrow.
 
 38
-00:01:00,243 --> 00:01:01,843
+00:01:00,203 --> 00:01:01,883
 You are not training a perfect session.
 
 39
-00:01:02,623 --> 00:01:04,063
+00:01:02,603 --> 00:01:04,063
 You are training a relationship with a
 
 40
@@ -171,11 +171,11 @@ The door is not a metaphor. It
 is a habit with a handle. Put
 
 44
-00:01:09,990 --> 00:01:11,710
+00:01:09,990 --> 00:01:11,690
 the handle where your hand expects it.
 
 45
-00:01:12,170 --> 00:01:13,110
+00:01:12,150 --> 00:01:13,130
 Protect the first hour.
 
 46
@@ -183,11 +183,11 @@ Protect the first hour.
 Let the rest of the day be
 
 47
-00:01:14,850 --> 00:01:16,830
+00:01:14,850 --> 00:01:16,850
 loud. You will be surprised how much
 
 48
-00:01:16,870 --> 00:01:18,210
+00:01:16,890 --> 00:01:18,210
 one quiet room can change.
 
 49
@@ -195,23 +195,23 @@ one quiet room can change.
 The door is a practice not a
 
 50
-00:01:20,353 --> 00:01:22,233
+00:01:20,353 --> 00:01:22,253
 place. You will forget it, break it
 
 51
-00:01:22,273 --> 00:01:24,373
+00:01:22,293 --> 00:01:24,393
 and rebuild it. That is the work.
 
 52
-00:01:25,053 --> 00:01:26,853
+00:01:25,053 --> 00:01:26,873
 Return before you feel ready, stay past
 
 53
-00:01:26,893 --> 00:01:28,593
+00:01:26,913 --> 00:01:28,613
 the noise and let one quiet hour
 
 54
-00:01:28,633 --> 00:01:30,313
+00:01:28,653 --> 00:01:30,313
 remind you that attention is still yours
 
 55
