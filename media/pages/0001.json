@@ -2,6 +2,44 @@
   "page": 1,
   "videos": [
     {
+      "id": "thirty-seconds-v2",
+      "title": "Thirty Seconds of Light (v2)",
+      "description": "Second 30-second render, after the caption prompt fix.",
+      "tags": [
+        "test",
+        "30s",
+        "60fps"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 30.42,
+      "duration_label": "0:30",
+      "created_at": "2026-12-16T10:43:50Z",
+      "scene_count": 4,
+      "voice": "am_michael",
+      "model": "auto",
+      "render_ms": 220810,
+      "bytes": 2921658,
+      "sha256": "ea88cc682a87dac89fd4423bed88ae782a87543e93d785b26c465877cf09d956",
+      "poster": "media/thirty-seconds-v2/poster.jpg",
+      "video_url": "media/thirty-seconds-v2/video.mp4",
+      "captions_url": "media/thirty-seconds-v2/captions.vtt",
+      "srt_url": "media/thirty-seconds-v2/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-thirty-seconds-v2/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrh45xgqzcgmmgok5fzc2ef5i",
+        "machine_name": "renderkit-20261216-104730",
+        "url": "https://8080-agrh45xgqzcgmmgok5fzc2ef5i.instabox.tech",
+        "video_url": "https://8080-agrh45xgqzcgmmgok5fzc2ef5i.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T11:47:54Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": ""
+    },
+    {
       "id": "thirty-seconds",
       "title": "Thirty Seconds of Light",
       "description": "A 30-second proof render through the public MCP endpoint.",
