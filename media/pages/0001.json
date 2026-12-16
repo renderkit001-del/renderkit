@@ -2,6 +2,45 @@
   "page": 1,
   "videos": [
     {
+      "id": "labs-02-compound",
+      "title": "EP 02 / COMPOUND - RenderKit Labs",
+      "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
+      "tags": [
+        "v6",
+        "brand-batch",
+        "labs"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 10.53,
+      "duration_label": "0:11",
+      "created_at": "2026-12-16T16:45:44Z",
+      "scene_count": 2,
+      "voice": "af_heart",
+      "model": "code",
+      "render_ms": 143130,
+      "bytes": 860680,
+      "sha256": "09590093787562e6527fb04d9b2009ba9f9d7aae82d21514c28aa57c840fea03",
+      "poster": "media/labs-02-compound/poster.jpg",
+      "video_url": "media/labs-02-compound/video.mp4",
+      "captions_url": "media/labs-02-compound/captions.vtt",
+      "srt_url": "media/labs-02-compound/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-labs-02-compound/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrh7qik7ca4gtjdb7hg53tp3u",
+        "machine_name": "renderkit-20261216-164807",
+        "url": "https://8080-agrh7qik7ca4gtjdb7hg53tp3u.instabox.tech",
+        "video_url": "https://8080-agrh7qik7ca4gtjdb7hg53tp3u.instabox.tech/video.mp4",
+        "expires_at": "2026-12-16T17:48:29Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/labs-02-compound/hover.mp4"
+    },
+    {
       "id": "creative-layers-v6",
       "title": "Every Creative Layer, One Video",
       "description": "The v6 showcase: beat-synced layouts that change with every sentence, audio-reactive glow from the narration, RKFX springs and keyframe tracks, a 2D bone-rig character, a 3D projected cube, and a fully custom shutter transition.",
