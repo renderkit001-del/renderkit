@@ -1,0 +1,49 @@
+{
+  "id": "renderkit-ten-minute-cut",
+  "title": "The RenderKit Ten-Minute Cut",
+  "description": "Five code-only chapters compiled into one ten-minute film: discipline, deep work, AI agents, code craft and a neon night. Every visual is HTML/CSS/JS; every sound is AI-generated.",
+  "tags": [
+    "compilation",
+    "code-only",
+    "ai-sfx",
+    "60fps",
+    "10min"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 597.621,
+  "scene_count": 5,
+  "voice": "mixed",
+  "model": "code",
+  "created_at": "2026-12-16T05:21:08Z",
+  "render_ms": 0,
+  "chapters": [
+    {
+      "id": "discipline-system-long",
+      "start": 0,
+      "duration": 139.733
+    },
+    {
+      "id": "deep-work-long",
+      "start": 139.73,
+      "duration": 109.183008
+    },
+    {
+      "id": "ai-agent-long",
+      "start": 248.92,
+      "duration": 99.433
+    },
+    {
+      "id": "code-craft-long",
+      "start": 348.35,
+      "duration": 150.433
+    },
+    {
+      "id": "neon-night-long",
+      "start": 498.78,
+      "duration": 98.817
+    }
+  ]
+}
