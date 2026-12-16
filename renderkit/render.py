@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
@@ -320,23 +321,62 @@ def join(
     return report
 
 
+def _plan_chunk_workers(chunk_count: int, requested: int | None) -> int:
+    """Resolve the parallel chunk plan. Default (None) = 1 = sequential,
+    the byte-verified path. Explicit values are capped by the chunk count."""
+    workers = requested or 1
+    return max(1, min(workers, max(1, chunk_count)))
+
+
 def render_full(
     project_source: str | Path | dict,
     bundle: Path,
     out_dir: Path,
     *,
     force_images: bool = False,
+    chunk_workers: int | None = None,
     progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Single-machine render: prepare, render every chunk sequentially, join."""
+    """Single-machine render: prepare, render the chunks, join.
+
+    Default is sequential: re-renders are byte-identical (the v6 determinism
+    contract). ``chunk_workers`` (or ``project.render.chunk_workers``) opts
+    into rendering independent chunks in parallel for wall time; under heavy
+    CPU contention Chromium's compositor can rasterize a few caption-blur
+    pixels differently, so byte-identical reruns are only guaranteed on the
+    default path. The CI/Actions path renders each chunk on an isolated
+    runner and keeps full parallelism either way.
+    """
     progress = progress or _progress_default
     bundle = Path(bundle)
     meta = prepare(project_source, bundle, force_images=force_images, progress=progress)
     chunks = json.loads((bundle / "chunks.json").read_text(encoding="utf-8"))["chunks"]
     seg_dir = ensure_dir(Path(bundle) / "segments")
-    for chunk in chunks:
-        progress({"stage": "render", "chunk": chunk["index"], "total_chunks": len(chunks)})
-        render_chunk(bundle, chunk["index"], seg_dir / f"segment-{chunk['index']:03d}.mp4", progress=progress)
+
+    project = load_project(bundle / "project.json")
+    workers = _plan_chunk_workers(len(chunks), chunk_workers or project.render.chunk_workers)
+    if workers == 1:
+        for chunk in chunks:
+            progress({"stage": "render", "chunk": chunk["index"], "total_chunks": len(chunks)})
+            render_chunk(bundle, chunk["index"], seg_dir / f"segment-{chunk['index']:03d}.mp4", progress=progress)
+    else:
+        LOG.info("rendering %d chunks with %d parallel browsers", len(chunks), workers)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {}
+            for chunk in chunks:
+                idx = chunk["index"]
+                progress({"stage": "render", "chunk": idx, "total_chunks": len(chunks), "queued": True})
+                futures[idx] = pool.submit(
+                    render_chunk, bundle, idx, seg_dir / f"segment-{idx:03d}.mp4", None)
+            first_error: BaseException | None = None
+            for idx in sorted(futures):
+                try:
+                    futures[idx].result()
+                except BaseException as exc:  # noqa: BLE001 - re-raised below
+                    if first_error is None:
+                        first_error = exc
+            if first_error is not None:
+                raise first_error
     report = join(bundle, seg_dir, out_dir)
     progress({"stage": "done", "video": report["video"]})
     return report

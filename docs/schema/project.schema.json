@@ -300,6 +300,21 @@
             "minimum": 1,
             "title": "Sfx Workers",
             "type": "integer"
+          },
+          "chunk_workers": {
+            "anyOf": [
+              {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Parallel chunk renders on one machine. None (default) = sequential, the byte-deterministic verified path. Set 2-8 to trade byte-identical reruns for wall time: under heavy CPU contention the compositor may rasterize a few pixels differently (invisible, sub-pixel caption-blur noise). CI renders chunks across isolated runners and is unaffected.",
+            "title": "Chunk Workers"
           }
         },
         "title": "RenderSettings",

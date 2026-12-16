@@ -83,3 +83,24 @@ def test_render_full_is_60fps_and_deterministic(tmp_path):
     meta = json.loads((out1 / "meta.json").read_text())
     assert meta["fps"] == 60
     assert meta["scene_count"] == 2
+
+
+def test_parallel_chunk_render_matches_sequential_frames(tmp_path):
+    """workers=2 must produce the same decoded frames as the sequential path."""
+    out_seq = tmp_path / "out-seq"
+    out_par = tmp_path / "out-par"
+    render_full(project(), tmp_path / "b-seq", out_seq)
+    render_full(project(), tmp_path / "b-par", out_par, chunk_workers=2)
+
+    import subprocess
+
+    def frames(path):
+        out = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0", "-f", "framemd5", "-"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        return [line.rsplit(",", 1)[-1] for line in out.splitlines() if line and not line.startswith("#")]
+
+    fs, fp = frames(out_seq / "video.mp4"), frames(out_par / "video.mp4")
+    assert len(fs) == len(fp) == 36
+    assert fs == fp, "parallel chunk rendering must not change any frame"

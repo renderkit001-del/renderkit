@@ -125,7 +125,10 @@ def _cmd_join(args: argparse.Namespace) -> int:
 def _cmd_render(args: argparse.Namespace) -> int:
     from .render import render_full
 
-    report = render_full(args.project, args.bundle, Path(args.out), force_images=args.force_images)
+    report = render_full(
+        args.project, args.bundle, Path(args.out),
+        force_images=args.force_images, chunk_workers=args.chunk_workers,
+    )
     print(json.dumps({"ok": True, **report}, indent=2))
     return 0
 
@@ -321,6 +324,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--bundle", default="bundle")
     p.add_argument("--force-images", action="store_true", help="bypass the image cache")
+    p.add_argument("--chunk-workers", type=int,
+                   help="opt into parallel chunk renders (default: sequential = byte-identical reruns; "
+                        "parallel trades that for wall time)")
     p.set_defaults(func=_cmd_render)
 
     p = sub.add_parser("sfx", help="generate a sound effect")

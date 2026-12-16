@@ -180,6 +180,15 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         )
         return json.dumps({"ok": r.status_code in (202, 200, 409), "status": r.status_code})
 
+    def _uses_beat_sync(scene) -> bool:
+        """True when the scene reacts to the script: rk.beat, the __rkBeatHook
+        callback, the --rk-cue/--rk-beat/--rk-word CSS vars, or the audio
+        reactive --rk-a-* vars (all of these change the visuals as the
+        narration moves on)."""
+        import re
+        blob = str(scene.js or "") + str(scene.css or "")
+        return bool(re.search(r"rk\.beat|__rkBeatHook|--rk-cue|--rk-beat|--rk-word|--rk-a-", blob))
+
     @server.tool()
     def renderkit_lint_project(project: dict) -> str:
         """Catch common agent mistakes before rendering: missing durations, duplicate ids, real-time animation, caption-safe layout, SFX timing and more."""
@@ -212,12 +221,12 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
                 suggestions.append(f"scene {scene.id}: use the virtual clock (rk.t/rAF) rather than wall-clock timers")
             if p.captions.enabled and "position:absolute" in scene.css and "bottom:" in scene.css:
                 suggestions.append(f"scene {scene.id}: keep the bottom ~12% clear for captions")
-            if scene.narration and len(scene.narration.split(".")) < 2 and "rk.beat" not in scene.js and "--rk-beat" not in scene.css:
+            if scene.narration and len(scene.narration.split(".")) < 2 and not _uses_beat_sync(scene):
                 suggestions.append(
                     f"scene {scene.id}: narration is one long sentence; split into 2-3 sentence "
                     "beats so visuals can change with each cue (rk.beat / --rk-beat)"
                 )
-            if scene.narration and len(scene.narration) > 260 and "rk.beat" not in scene.js and "--rk-beat" not in (scene.css or ""):
+            if scene.narration and len(scene.narration) > 240 and not _uses_beat_sync(scene):
                 suggestions.append(
                     f"scene {scene.id}: long narration without beat-reactive visuals will look "
                     "static; use rk.beat.index/--rk-cue to change the layout per sentence"

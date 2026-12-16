@@ -60,7 +60,7 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | `html` | string | `""` | Any HTML. Tokens below. |
 | `css` | string | `""` | Any CSS, inlined into the stage. |
 | `js` | string | `""` | Runs at load with `window.rk` and the virtual clock. |
-| `images` | object[] | `[]` | AI-generated or downloaded images (up to 64 per scene). |
+| `images` | object[] | `[]` | Downloaded (`url`) or designed-fallback (`prompt`) images (up to 64 per scene). No AI image generation since v6. |
 | `background` | string | `#000000` | Page background. |
 | `data` | object | `{}` | Available to scene JS as `rk.data`. |
 
@@ -69,11 +69,9 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `name` | string | required | Token name, `[A-Za-z0-9_-]{1,64}`, unique per scene. |
-| `prompt` | string | `""` | Text-to-image prompt. Required unless `url` is set. |
-| `url` | string | `""` | Direct image URL or local path (skips generation). |
-| `width` / `height` | int | project size | Even, 64-2048. |
-| `model` | string | `""` | Provider name (`lucid`, `klein`, `phoenix`, `schnell`) or full Cloudflare model id. |
-| `seed` | int | `null` | Accepted by models that support it. |
+| `prompt` | string | `""` | Description seed for the deterministic designed fallback. Required unless `url` is set. This is pure code, not AI generation. |
+| `url` | string | `""` | Direct image URL or local path — the real image source. |
+| `width` / `height` | int | project size | Even, 64-3840. |
 
 Reference with `{{img:name}}` in HTML, CSS (`url({{img:bg}})`) or JS (`rk.images.bg`).
 
@@ -207,6 +205,7 @@ With `js` you receive the scene and overlay elements directly and can do anythin
 | `crf` | int | `20` | 15-30. |
 | `maxrate_mbps` | int | `10` | Bitrate cap. |
 | `whisper_model` | string | `"base.en"` | Whisper model for captions. |
+| `chunk_workers` | int | `null` | 1-8. Opt-in parallel chunk renders on one machine. Default `null` = sequential: re-renders are byte-identical. Parallel trades that for wall time (measured 14% faster render stage on 2 cores). CI renders chunks across isolated runners regardless. |
 
 AI image generation was removed in v6. The only real image source is `images[].url` (direct URL or local path); a prompt without a url renders the deterministic designed fallback, so a render is never blocked. Draw everything else in HTML/CSS/JS.
 

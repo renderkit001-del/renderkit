@@ -320,6 +320,15 @@ class RenderSettings(StrictModel):
     sfx_model: str = Field(default="stable-audio-3-small-sfx", description="Stable Audio 3 Small SFX GGUF")
     sfx_steps: int = Field(default=8, ge=1, le=50)
     sfx_workers: int = Field(default=2, ge=1, le=4)
+    chunk_workers: int | None = Field(
+        default=None, ge=1, le=8,
+        description="Parallel chunk renders on one machine. None (default) = "
+                    "sequential, the byte-deterministic verified path. Set 2-8 "
+                    "to trade byte-identical reruns for wall time: under heavy "
+                    "CPU contention the compositor may rasterize a few pixels "
+                    "differently (invisible, sub-pixel caption-blur noise). CI "
+                    "renders chunks across isolated runners and is unaffected."
+    )
 
 
 class Scene(StrictModel):

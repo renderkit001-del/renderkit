@@ -167,7 +167,7 @@ export function lintHeuristics(project: any): LintResult {
 
     // v6 storytelling: the visual layer must follow the script, not lag behind it.
     const narration = String(scene?.narration || "");
-    const usesBeat = /rk\.beat|--rk-cue|--rk-beat/.test(String(scene?.js || "") + String(scene?.css || ""));
+    const usesBeat = /rk\.beat|__rkBeatHook|--rk-cue|--rk-beat|--rk-word|--rk-a-/.test(String(scene?.js || "") + String(scene?.css || ""));
     if (narration && narration.length > 240 && !usesBeat) {
       suggestions.push(
         `project.scenes.${i}: long narration without beat-synced visuals (rk.beat / --rk-beat) ` +
