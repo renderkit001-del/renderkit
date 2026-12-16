@@ -106,9 +106,83 @@ def test_custom_transition_assets_are_injected_into_the_stage(tmp_path: Path):
     transition_js = (stage.parent / "transition.js").read_text(encoding="utf-8")
     assert "__rkTransitionCustom" in transition_js
     assert 'src="stages/s1/transition.js"' in html
+    # the custom overlay container must be transparent: the agent's html/css is
+    # the only thing added on top of the scene
+    assert 'id="rk-transition" class="rk-transition" style="background:transparent">' in html
     # the runtime publishes progress to CSS and to the agent's hook
     assert "--rk-pin" in CLOCK_JS and "--rk-pout" in CLOCK_JS
     assert "custom" in CLOCK_JS and "__rkTransitionCustom" in CLOCK_JS
+
+
+def test_custom_transition_does_not_hide_the_scene(tmp_path: Path):
+    """The custom overlay must not paint a full-screen colour over the video.
+
+    Regression: the overlay container used to keep the dip background even in
+    custom mode, which covered every scene frame behind an opaque layer.
+    """
+    from PIL import Image
+
+    from renderkit.browser import build_stage
+    from renderkit.render import render_full
+    from renderkit.spec import Project
+
+    tr = {
+        "type": "custom",
+        "duration": 0.4,
+        "html": "<div class='curtain'></div>",
+        "css": ".curtain{position:absolute;inset:0;background:#22c55e;opacity:var(--rk-c,0)}",
+        "js": "window.__rkTransitionCustom = (pin, pout) => {"
+             "document.documentElement.style.setProperty('--rk-c', Math.max(1-pin,pout).toFixed(4));};",
+    }
+    project = {
+        "id": "custom-visibility",
+        "title": "V",
+        "width": 320,
+        "height": 256,
+        "fps": 30,
+        "voice": {"provider": "none"},
+        "captions": {"enabled": False},
+        "transition": tr,
+        "scenes": [
+            {"id": "one", "duration": 1.0, "background": "#ffffff",
+             "html": "<div class='t'>SCENE ONE</div>",
+             "css": ".t{position:absolute;inset:0;display:grid;place-items:center;color:#000;font:700 34px system-ui}"},
+        ],
+    }
+    p = Project.model_validate(project)
+    stage = build_stage(p, p.scenes[0], {"duration": 1.0, "frames": 30, "start_frame": 0}, {}, tmp_path)
+    assert 'style="background:transparent"' in stage.read_text(encoding="utf-8")
+
+    out = tmp_path / "out"
+    report = render_full(project, tmp_path / "bundle", out)
+    import subprocess
+
+    # frame 12 (pin=1, pout=0): the curtain is fully hidden mid-scene, the white
+    # scene background must be plainly visible with nothing on top
+    frame_clear = out / "clear.png"
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", report["video"],
+         "-vf", "select=eq(n\\,12)", "-vsync", "0", str(frame_clear)],
+        check=True,
+    )
+    img = Image.open(frame_clear).convert("RGB")
+    px = list(img.getdata())
+    white = sum(1 for (r, g, b) in px if r > 230 and g > 230 and b > 230)
+    assert white / len(px) > 0.9, f"scene hidden behind the overlay mid-scene (white={white / len(px):.2%})"
+
+    # frame 20 (exit ramp, --rk-c = 0.25): the curtain must composite OVER the
+    # white scene (pale wash ~ (200,240,215)), never over black
+    frame_wash = out / "wash.png"
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", report["video"],
+         "-vf", "select=eq(n\\,20)", "-vsync", "0", str(frame_wash)],
+        check=True,
+    )
+    wash = Image.open(frame_wash).convert("RGB")
+    r, g, b = wash.getpixel((20, 20))  # far from the centred text
+    assert r > 150 and g > 150 and b > 120, (
+        f"curtain composited over black instead of the scene: (r,g,b)=({r},{g},{b})"
+    )
 
 
 def test_builtin_transition_types_do_not_inject_overlay_assets(tmp_path: Path):

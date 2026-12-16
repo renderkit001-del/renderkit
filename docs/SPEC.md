@@ -177,7 +177,7 @@ These are motion primitives, not visual templates: the scene's HTML/CSS/JS is un
 
 ### From-scratch transitions (`type: "custom"`)
 
-No preset look is imposed: the transition overlay is your own code. The engine publishes `pin` (entrance progress, 0→1) and `pout` (exit progress, 0→1) every frame, both as CSS custom properties on `:root` (`--rk-pin`, `--rk-pout`) and to your JS hook. A CSS-only wipe:
+No preset look is imposed: the transition overlay is your own code. The overlay container is transparent and sits above the captions; only your html/css is painted on top of the scene. The engine publishes `pin` (entrance progress, 0→1) and `pout` (exit progress, 0→1) every frame, both as CSS custom properties on `:root` (`--rk-pin`, `--rk-pout`) and to your JS hook. A CSS-only wipe:
 
 ```json
 "transition": {

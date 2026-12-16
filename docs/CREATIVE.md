@@ -19,7 +19,7 @@ RenderKit has no templates or presets. The engine gives an agent a deterministic
 - **`requestAnimationFrame`** — driven by a virtual clock; rAF-based frameworks work deterministically.
 - **Timers** — `setTimeout`/`setInterval` also follow the virtual clock.
 - **CSS keyframes** — paused and seeked by `animation.currentTime`.
-- **Transitions** — `dip`, `fade`, `slide`, `zoom`, `wipe` are generic entrance/exit primitives; the scene design is untouched. Type `custom` removes the last preset entirely: the transition overlay is your own HTML/CSS/JS, driven by `--rk-pin`/`--rk-pout` CSS properties or a `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` hook called every frame.
+- **Transitions** — `dip`, `fade`, `slide`, `zoom`, `wipe` are generic entrance/exit primitives; the scene design is untouched. Type `custom` removes the last preset entirely: the transition overlay is your own HTML/CSS/JS (the overlay container itself is transparent), driven by `--rk-pin`/`--rk-pout` CSS properties or a `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` hook called every frame.
 - **Captions** — custom HTML/CSS; `{{words}}` gives karaoke word spans, `.rk-active` marks the current word; `captions.js` can define `window.__rkCaptionHook(markup, activeWord)`.
 - **SFX** — AI-generated Stable Audio 3 Small SFX, placed at any global time with volume. No event-count cap: stack and overlap as many as the timeline needs.
 

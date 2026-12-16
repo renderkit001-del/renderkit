@@ -264,7 +264,10 @@ def build_stage(
     (stage_dir / "caption.js").write_text(project.captions.js, encoding="utf-8")
     (stage_dir / "boot.js").write_text(BOOT_JS, encoding="utf-8")
     tr = project.transition
-    transition_color = tr.color if tr else "#000000"
+    # A custom transition paints itself: the overlay container must stay
+    # transparent so the agent's own html/css is the only thing added on top.
+    # The dip colour only matters for the built-in primitives.
+    transition_color = (tr.color if tr and tr.type != "custom" else "transparent")
     transition_html = ""
     transition_css = ""
     transition_js = ""
