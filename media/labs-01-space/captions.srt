@@ -1,0 +1,31 @@
+1
+00:00:00,200 --> 00:00:01,760
+Gravity is not a pull, it
+
+2
+00:00:01,800 --> 00:00:03,520
+is geometry bending under mass.
+
+3
+00:00:04,440 --> 00:00:05,520
+Watch the grid warp as the
+
+4
+00:00:05,560 --> 00:00:06,260
+mass lands.
+
+5
+00:00:06,983 --> 00:00:08,263
+A marble and a planet fall
+
+6
+00:00:08,303 --> 00:00:10,023
+the same way, because the curve
+
+7
+00:00:10,063 --> 00:00:11,423
+does not care what is rolling
+
+8
+00:00:11,463 --> 00:00:12,163
+on it.
