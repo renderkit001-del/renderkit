@@ -1,6 +1,38 @@
 {
   "graphics": [
     {
+      "id": "rk-thumb-check",
+      "title": "Thumbnail Check",
+      "description": "Verifies the graphics pipeline from the live MCP.",
+      "tags": [
+        "test",
+        "graphic"
+      ],
+      "kind": "youtube_thumbnail",
+      "kind_label": "YouTube thumbnail",
+      "width": 1280,
+      "height": 720,
+      "orientation": "horizontal",
+      "slides": [
+        {
+          "id": "cover",
+          "file": "01-cover.png",
+          "url": "media/graphics/rk-thumb-check/01-cover.png",
+          "bytes": 325583,
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "slide_count": 1,
+      "preview": "media/graphics/rk-thumb-check/preview.mp4",
+      "zip": null,
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/graphic-rk-thumb-check/preview.mp4",
+      "bytes": 325583,
+      "created_at": "2026-12-16T10:41:33Z",
+      "render_ms": 1824,
+      "instabox": null
+    },
+    {
       "id": "the-deep-thumb",
       "title": "THE DEEP — YouTube thumbnail",
       "description": "",
@@ -246,11 +278,11 @@
     }
   ],
   "stats": {
-    "count": 7,
+    "count": 8,
     "carousels": 1,
-    "thumbnails": 3,
+    "thumbnails": 4,
     "banners": 1,
     "logos": 1
   },
-  "updated_at": "2026-12-16T03:41:42Z"
+  "updated_at": "2026-12-16T10:41:43Z"
 }
