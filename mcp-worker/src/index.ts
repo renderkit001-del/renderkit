@@ -267,22 +267,35 @@ async function instaboxUpload(env: Env, videoUrl: string, title: string, ttlHour
     op = await instaboxCreate(env, ttlHours);
   } catch (e) {
     if (!(e instanceof InstaBoxError) || !e.quotaExceeded) return { ok: false, error: String(e) };
-    // The free plan allows one sandbox: retire stale previews one at a time
-    // until a create succeeds, so we never delete more than necessary.
+    // Quota full. Reclaim stale previews, but never the newest one: on the
+    // one-sandbox free plan the newest preview is usually the one the render
+    // pipeline just created for this video's gallery entry, and deleting it
+    // would orphan the link the gallery is about to show.
     const previews = await instaboxPreviews(env);
-    if (!previews.length) {
-      return { ok: false, error: `${String(e)} (no renderkit- preview left to reclaim)` };
+    const reclaimable = previews.slice(0, Math.max(0, previews.length - 1));
+    if (!reclaimable.length) {
+      return {
+        ok: false,
+        error:
+          `${String(e)} (the plan's only sandbox is the newest preview; ` +
+          "delete it explicitly with renderkit_instabox_delete if you want to replace it)",
+      };
     }
     let lastError: unknown = e;
-    for (const preview of previews) {
+    for (const preview of reclaimable) {
       if (!(await instaboxDelete(env, preview.id))) continue;
-      try {
-        op = await instaboxCreate(env, ttlHours);
-        break;
-      } catch (retryError) {
-        lastError = retryError;
-        if (!(retryError instanceof InstaBoxError) || !retryError.quotaExceeded) break;
+      // Deletion propagates asynchronously: retry the create with backoff so a
+      // just-freed slot is actually usable instead of failing the preview.
+      for (let attempt = 0; attempt < 3 && !op; attempt++) {
+        await new Promise((r) => setTimeout(r, 2500 * (attempt + 1)));
+        try {
+          op = await instaboxCreate(env, ttlHours);
+        } catch (retryError) {
+          lastError = retryError;
+          if (!(retryError instanceof InstaBoxError) || !retryError.quotaExceeded) break;
+        }
       }
+      if (op) break;
     }
     if (!op) return { ok: false, error: String(lastError) };
   }

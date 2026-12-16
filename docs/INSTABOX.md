@@ -41,7 +41,7 @@ Environment: `INSTABOX_API_KEY`, optional `INSTABOX_TEMPLATE` (default `agent-br
 - Port publish: `POST /v1/machines/{id}/ports` with `{"port":8080,"access":"public"}`; response contains `url`.
 - Delete requires `X-Confirm-Delete: <machine id>` and an `Idempotency-Key`.
 - Preview creates set `deleteAfterSeconds` to the TTL on **both** paths — the Python engine (Actions join job, CLI, local MCP) and the Cloudflare Worker (`renderkit_instabox_upload`, default 6h) — so a sandbox removes itself even if the cleanup workflow has not run.
-- The free plan allows a small number of sandboxes; the cleanup workflow and the quota-reclaim-on-429 retry keep a slot free for the next render.
+- The free plan allows a small number of sandboxes. On `quota_exceeded` both paths reclaim stale `renderkit-` sandboxes and retry with backoff (deletion propagates asynchronously); the Worker never reclaims the newest preview, so a quota failure can never delete the link the gallery just published. The daily cleanup workflow and the TTL keep slots free for the next render.
 
 ## Security notes
 

@@ -162,7 +162,20 @@ class InstaBoxClient:
                     f"{e.message} (no renderkit- sandbox could be reclaimed)",
                     status=e.status,
                 ) from e
-            op = self._create_operation(body)
+            # Deletion propagates asynchronously on the platform; retry the
+            # create a few times with backoff so the freed slot is usable.
+            last: InstaBoxError | None = None
+            for attempt in range(3):
+                time.sleep(2 + 2 * attempt)
+                try:
+                    op = self._create_operation(body)
+                    break
+                except InstaBoxError as e2:
+                    if e2.code != "quota_exceeded":
+                        raise
+                    last = e2
+            else:
+                raise last or e
         op_id = op.get("id")
         machine_id = op.get("machineId")
         deadline = time.time() + max_wait
