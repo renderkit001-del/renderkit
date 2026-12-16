@@ -1,0 +1,62 @@
+{
+  "id": "labs-02-compound",
+  "title": "EP 02 / COMPOUND - RenderKit Labs",
+  "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
+  "tags": [
+    "v6",
+    "brand-batch",
+    "labs"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart"
+  },
+  "captions": {
+    "html": "<div class=\"cap\"><span class=\"cap-in\">{{words}}</span></div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}.cap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);max-width:80%;padding:.32em .8em;border-radius:.25em;background:rgba(5,9,18,.75);font:700 34px/1.3 system-ui;color:#eaf4ff}.cap .rk-w.rk-active{color:#67e8f9}"
+  },
+  "transition": {
+    "type": "dip",
+    "duration": 0.4,
+    "color": "#05070d"
+  },
+  "sfx": [
+    {
+      "name": "tick",
+      "prompt": "soft UI tick tap, clean, short",
+      "start": 0.6,
+      "duration": 0.4,
+      "volume": 0.5
+    },
+    {
+      "name": "coin",
+      "prompt": "metallic coin ping, bright, short",
+      "start": 8.5,
+      "duration": 0.6,
+      "volume": 0.6
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "lead_in": 0.2,
+      "tail": 0.4,
+      "narration": "Compound interest feels boring for a year, then it owns the whole chart.",
+      "html": "<div class='bg'></div><div class='kicker'>EP 02 / COMPOUND</div><div class='stage' id='st'></div><div class='wordmark'>RENDERKIT<b> LABS</b></div>",
+      "css": "html{font-family:system-ui,sans-serif}.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#0c1a2c 0%,#05070d 72%)}.kicker{position:absolute;left:50%;top:11%;transform:translateX(-50%);font:800 27px/1 system-ui;letter-spacing:.42em;color:#67e8f9;text-transform:uppercase}.wordmark{position:absolute;right:6.5%;bottom:9%;font:800 34px/1 system-ui;color:#67e8f9;letter-spacing:.1em}.wordmark b{color:#fbbf24}.stage{position:absolute;inset:0}",
+      "js": "(() => {const el = document.querySelector('.stage');let bars=[];for(let i=0;i<12;i++){const b=document.createElement('div');b.style.cssText='position:absolute;bottom:16%;left:'+(8+i*7.2)+'%;width:4.4%;background:linear-gradient(180deg,#67e8f9,#0e7490);border-radius:6px 6px 0 0;';st.appendChild(b);bars.push(b);}requestAnimationFrame(function loop(){const t=rk.t;const prog=rk.clamp(rk.beat.progress);bars.forEach((b,i)=>{const h=(1.01**i)*(26+i*4)*(0.35+0.65*Math.min(1,Math.max(0,t-0.1-i*0.12)));b.style.height=Math.min(660,h)+'px';b.style.opacity=String(0.25+0.75*Math.min(1,Math.max(0,t-0.1-i*0.12)));});requestAnimationFrame(loop);})();)();"
+    },
+    {
+      "id": "payoff",
+      "lead_in": 0.15,
+      "tail": 0.5,
+      "narration": "Ten percent a year turns one into two in seven years, without a single dramatic day.",
+      "html": "<div class='bg'></div><div class='kicker'>EP 02 / COMPOUND</div><div class='stage' id='st'></div><div class='wordmark'>RENDERKIT<b> LABS</b></div>",
+      "css": "html{font-family:system-ui,sans-serif}.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#0c1a2c 0%,#05070d 72%)}.kicker{position:absolute;left:50%;top:11%;transform:translateX(-50%);font:800 27px/1 system-ui;letter-spacing:.42em;color:#67e8f9;text-transform:uppercase}.wordmark{position:absolute;right:6.5%;bottom:9%;font:800 34px/1 system-ui;color:#67e8f9;letter-spacing:.1em}.wordmark b{color:#fbbf24}.stage{position:absolute;inset:0}",
+      "js": "(() => {const el = document.querySelector('.stage');const nums=document.createElement('div');nums.style.cssText='position:absolute;inset:0;display:grid;place-items:center;color:#eaf4ff;font:900 120px system-ui;';st.appendChild(nums);requestAnimationFrame(function loop(){const t=rk.t;const v=1*(1.1**Math.min(7,t*0.9));nums.textContent=(t>0.6?('$'+v.toFixed(2)):'');nums.style.transform='scale('+(0.94+0.06*rk.clamp(t))+')';requestAnimationFrame(loop);})();)();"
+    }
+  ]
+}
