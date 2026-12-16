@@ -39,14 +39,14 @@
     {
       "name": "frame-tick",
       "prompt": "crisp digital tick, single short click",
-      "start": 3.4,
+      "start": 3,
       "duration": 0.6,
       "volume": 0.3
     },
     {
       "name": "final-impact",
       "prompt": "deep warm cinematic impact with soft tail",
-      "start": 6.7,
+      "start": 6.6,
       "duration": 1.6,
       "volume": 0.5
     }
@@ -55,17 +55,17 @@
     {
       "id": "count",
       "narration": "Ten seconds. Six hundred frames.",
-      "duration": 3,
+      "duration": 2.9,
       "lead_in": 0.2,
       "tail": 0.3,
       "html": "<div class=\"s1\">\n  <div class=\"grid\"></div>\n  <div class=\"glow\"></div>\n  <div class=\"kicker\">RENDERKIT / FIELD TEST 010</div>\n  <div class=\"counter\"><span id=\"n\">00</span><em>SECONDS</em></div>\n  <div class=\"bar\"><i id=\"fill\"></i></div>\n  <div class=\"meta\"><span>1920x1080</span><span>60 FPS</span><span>CLOUD RENDER</span></div>\n</div>",
       "css": ".s1{position:absolute;inset:0;background:#05070c;overflow:hidden;font-family:system-ui,sans-serif}\n.grid{position:absolute;inset:0;background-image:linear-gradient(#101a28 1px,transparent 1px),linear-gradient(90deg,#101a28 1px,transparent 1px);background-size:80px 80px;opacity:0;animation:fade .8s .1s forwards}\n.glow{position:absolute;left:50%;top:50%;width:1100px;height:1100px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(56,189,248,.18),transparent 62%);filter:blur(6px)}\n.kicker{position:absolute;left:8%;top:10%;color:#5f7791;font:600 20px/1.4 ui-monospace,monospace;letter-spacing:.34em;opacity:0;animation:fade .7s .05s forwards}\n.counter{position:absolute;left:8%;bottom:26%;display:flex;align-items:flex-end;gap:26px;color:#fff}\n.counter span{font:800 300px/.78 ui-monospace,monospace;letter-spacing:-.05em;color:#eaf6ff;text-shadow:0 0 70px rgba(56,189,248,.35)}\n.counter em{font:600 22px/1 ui-monospace,monospace;letter-spacing:.4em;color:#fbbf24;padding-bottom:26px;font-style:normal}\n.bar{position:absolute;left:8%;right:8%;bottom:17%;height:2px;background:#16202f}\n.bar i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#38bdf8,#67e8f9,#fbbf24);box-shadow:0 0 18px rgba(103,232,249,.6)}\n.meta{position:absolute;left:8%;bottom:9%;display:flex;gap:34px;color:#43566d;font:600 17px/1 ui-monospace,monospace;letter-spacing:.26em}\n@keyframes fade{to{opacity:1}}",
-      "js": "const n=document.getElementById('n'), fill=document.getElementById('fill');\nrequestAnimationFrame(function loop(){\n  const p=Math.min(1, rk.t/3.0);\n  n.textContent=String(Math.floor(p*10)).padStart(2,'0');\n  fill.style.width=(p*100).toFixed(2)+'%';\n  requestAnimationFrame(loop);\n});"
+      "js": "const n=document.getElementById('n'), fill=document.getElementById('fill');\nrequestAnimationFrame(function loop(){\n  const p=Math.min(1, rk.t/2.9);\n  n.textContent=String(Math.floor(p*10)).padStart(2,'0');\n  fill.style.width=(p*100).toFixed(2)+'%';\n  requestAnimationFrame(loop);\n});"
     },
     {
       "id": "frames",
       "narration": "Every frame authored in code, not pulled from a template.",
-      "duration": 3.6,
+      "duration": 3.5,
       "lead_in": 0.2,
       "tail": 0.3,
       "html": "<div class=\"s2\">\n  <div class=\"wall\" id=\"wall\"></div>\n  <div class=\"shade\"></div>\n  <div class=\"copy\">\n    <div class=\"eyebrow\">THE FRAMES</div>\n    <h2>EVERY FRAME<br><span>WRITTEN IN CODE</span></h2>\n    <div class=\"count\"><b id=\"f\">000</b><small>/ 600</small></div>\n  </div>\n</div>",
@@ -75,7 +75,7 @@
     {
       "id": "mark",
       "narration": "No presets. Just the work.",
-      "duration": 3.4,
+      "duration": 3.2,
       "lead_in": 0.2,
       "tail": 0.3,
       "html": "<div class=\"s3\">\n  <div class=\"pulse\"></div>\n  <div class=\"ring\"></div>\n  <div class=\"mark\">RENDERKIT</div>\n  <div class=\"rule\"></div>\n  <div class=\"sub\">TEN SECONDS &middot; SIXTY FRAMES PER SECOND</div>\n  <div class=\"foot\">NO TEMPLATES. NO PRESETS.</div>\n</div>",
