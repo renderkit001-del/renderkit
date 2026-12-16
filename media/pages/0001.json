@@ -2,6 +2,34 @@
   "page": 1,
   "videos": [
     {
+      "id": "oh-smoke-all-features",
+      "title": "OpenHands Feature Smoke Test",
+      "description": "Validates AI image gen, karaoke captions, rk.t JS, sfx, transitions.",
+      "tags": [
+        "smoke"
+      ],
+      "orientation": "horizontal",
+      "width": 1280,
+      "height": 720,
+      "fps": 60,
+      "duration": 8.92,
+      "duration_label": "0:09",
+      "created_at": "2026-12-16T07:04:23Z",
+      "scene_count": 2,
+      "voice": "af_heart",
+      "model": "auto",
+      "render_ms": 123643,
+      "bytes": 929335,
+      "sha256": "578c62c6ad97229767f69cd156317a022ffaa9d4f29d402274bdae5d3df0e08e",
+      "poster": "media/oh-smoke-all-features/poster.jpg",
+      "video_url": "media/oh-smoke-all-features/video.mp4",
+      "captions_url": "media/oh-smoke-all-features/captions.vtt",
+      "srt_url": "media/oh-smoke-all-features/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-oh-smoke-all-features/video.mp4",
+      "instabox": null,
+      "release_tag": ""
+    },
+    {
       "id": "openhands-sfx-demo",
       "title": "OpenHands SFX Demo",
       "description": "AI sound effects generated inside the render pipeline and placed on the timeline.",
