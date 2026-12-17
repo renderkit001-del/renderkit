@@ -128,3 +128,7 @@ A separate `GraphicProject` renders single slides at platform-exact sizes from t
 - AI image generation is intentionally not part of the creative surface; code is the medium.
 
 If it can run in a browser at 60fps, RenderKit can render it. The remaining limit is the agent's imagination and the scene's performance budget.
+
+## Motion design (v8.1)
+
+Cheap animation was the second bug: scenes that sit still read as slides, and per-frame motion JS was too much work for most agents. v8.1 puts a motion director in the engine - a declarative `scene.motion` plan (camera, stagger choreography, kinetic typography, particles, parallax) the engine executes every frame, the same tools as `rk.motion.*` from scene js, `react:{on:'word'}` narration pulses, and a life floor that animates any scene left static (never when motion is authored, never for graphics). Full param tables and recipes: [MOTION.md](MOTION.md), `renderkit_motion_guide()`.
