@@ -24,7 +24,7 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
     server = FastMCP(
         "renderkit",
         instructions=(
-            "RenderKit v8 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
+            "RenderKit v9 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
             "Kokoro voice, Whisper word captions, unlimited AI SFX, an auto sound design, "
             "a 28-emotion mood layer and AI-composed background music. Every scene is the "
             "agent's own HTML/CSS/JS; there are no templates, no presets, no AI image "
@@ -34,22 +34,32 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
             "figure) make any script noun visible: a boy, a room, a gym, a phone. Text-"
             "only scenes are a bug, not a style. renderkit_visual_cookbook ships complete "
             "drawing recipes; "
-            "(2) sentence sync - cues never cross a sentence boundary; rk.sentence + the "
+            "(2) MOTION-DESIGN every scene - scene.motion (camera push/dolly/drift/shake, "
+            "staggered element choreography, kinetic typography, particles, parallax) is "
+            "executed by the engine each frame with zero per-frame JS, and rk.motion in "
+            "scene js gives the same tools imperatively. A scene with no motion anywhere "
+            "gets the subtle engine life floor (drift + ambient dust), so nothing ever "
+            "sits frozen - author motion to own every pixel, or life:'off' to opt out. "
+            "renderkit_motion_guide ships the full param tables + worked plans. Static-"
+            "camera text slides are a bug, not a style; "
+            "(3) sentence sync - cues never cross a sentence boundary; rk.sentence + the "
             "--rk-sentence/--rk-sp/--rk-shue vars expose the sentence being spoken and "
             "rk.beatSwap('#panels', {from:'random'}) shows one visual PER SENTENCE with "
             "zero timing code; "
-            "(3) emotion - the 28-emotion go_emotions model scores every sentence during "
+            "(4) emotion - the 28-emotion go_emotions model scores every sentence during "
             "prepare; rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence make the "
             "palette and pacing follow the script's feelings; "
-            "(4) transitions as code - transition {duration, html, css, js, data} with "
+            "(5) transitions as code - transition {duration, html, css, js, data} with "
             "window.__rkTransitionCustom(pin, pout, el, overlay, ctx) per boundary frame; "
             "renderkit_transition_guide ships worked examples to mutate; "
-            "(5) AI BGM - v9 bgm_tracks composes one track per act of the story, "
+            "(6) AI BGM - v9 bgm_tracks composes one track per act of the story, "
             "each from that act's dominant sentence emotion (or "
             "music: {source: 'ai'} for a single whole-video track); "
-            "(6) beat sync - rk.beat and the --rk-cue/--rk-beat/--rk-word vars know the "
-            "exact cue and word; (7) audio reactivity - rk.audio.level(t)/bands(t); "
-            "(8) RKFX - easing, keyframe tracks, springs, noise, 3D math, bone rigs "
+            "(7) beat sync - rk.beat and the --rk-cue/--rk-beat/--rk-word vars know the "
+            "exact cue and word, and motion react:{on:'word'} pulses elements on every "
+            "spoken word; (8) audio reactivity - rk.audio.level(t)/bands(t); "
+            "(9) RKFX - easing, keyframe tracks, springs, noise, 3D math, bone rigs "
+
             "injected into every scene. Call renderkit_creative_catalog for the full "
             "surface and renderkit_storytelling_guide (7 archetypes) before writing the "
             "script. Author a Project, validate it, then render."
@@ -206,7 +216,7 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         blob = str(scene.js or "") + str(scene.css or "") + str(scene.html or "")
         return bool(re.search(
             r"rk\.beat|rk\.sentence|rk\.beatSwap|rk\.emotion|__rkBeatHook|__rkSentenceHook|"
-            r"__rkEmotionHook|data-rk-swap|"
+            r"__rkEmotionHook|data-rk-swap|rk\.motion\.|"
             r"--rk-cue|--rk-beat|--rk-word|--rk-sentence|--rk-emo|--rk-a-",
             blob,
         ))
@@ -331,6 +341,32 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
                     "(renderkit_visual_cookbook has complete recipes for figures, rooms, "
                     "gyms, streets, objects)"
                 )
+        # v8.1: motion design - a scene with no authored motion reads as a
+        # static slide, the #1 'cheap animation' complaint. The life floor
+        # rescues frozen scenes, but a DIRECTED scene always beats the floor.
+        from .motion import motion_summary
+
+        msum = motion_summary(p)
+        for row in msum["scenes"]:
+            sid = row["id"]
+            if row["floor"]:
+                suggestions.append(
+                    f"scene {sid}: no authored motion - the engine life floor will keep it "
+                    "alive (slow camera drift + ambient dust). Direct it instead: a "
+                    "scene.motion camera push/dolly + staggered entrances + one particle "
+                    "field reads premium (renderkit_motion_guide ships worked plans)"
+                )
+            elif not row["authored"] and not row["floor"] and not row["js_motion"]:
+                suggestions.append(
+                    f"scene {sid}: life:'off' with no authored motion anywhere = a frozen "
+                    "frame. Either author motion or drop life:'off' so the engine floor "
+                    "can run"
+                )
+            elif row["authored"] and not row["camera"] and not row["js_motion"]:
+                suggestions.append(
+                    f"scene {sid}: motion without a camera reads flat; add a camera opinion "
+                    "(zoom push/dolly/drift) to scene.motion.camera"
+                )
         if not p.sfx and not (p.sound and p.sound.auto):
             suggestions.append(
                 "add AI sfx events, or sound: {auto: true} for the engine's own whoosh/"
@@ -342,7 +378,7 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
 
     @server.tool()
     def renderkit_creative_catalog() -> str:
-        """The full v8 creative surface with copy-paste snippets: drawing kit (rk.vec/rk.human), sentence sync, the 28-emotion layer, transitions as code, AI BGM, beat sync, audio reactivity, RKFX, bone rigs, auto sound design, SFX, captions, graphics. Call this before designing a video."""
+        """The full v8.1 creative surface with copy-paste snippets: drawing kit (rk.vec/rk.human), motion design (scene.motion plans + rk.motion: camera, stagger, kinetic type, particles, parallax, life floor), sentence sync, the 28-emotion layer, transitions as code, AI BGM, beat sync, audio reactivity, RKFX, bone rigs, auto sound design, SFX, captions, graphics. Call this before designing a video."""
         from .creative import creative_catalog
 
         return json.dumps(creative_catalog(), ensure_ascii=False)
@@ -353,6 +389,13 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         from .creative import visual_cookbook
 
         return json.dumps(visual_cookbook(topic), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_motion_guide() -> str:
+        """The v8.1 motion-design system: scene.motion declarative plans (camera push/dolly/drift/shake, staggered element choreography with waves, kinetic typography, deterministic particles, parallax) + the rk.motion js api + the engine life floor (frozen scenes animate themselves). Full param tables and complete worked plans. THE fix for cheap-looking animation: call this and MOTION-DESIGN every scene, not just one."""
+        from .creative import motion_guide
+
+        return json.dumps(motion_guide(), ensure_ascii=False)
 
     @server.tool()
     def renderkit_transition_guide() -> str:

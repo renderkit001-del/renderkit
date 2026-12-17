@@ -242,7 +242,9 @@ def render_graphic(
             for idx, frame in enumerate(gp.slides):
                 proj, scene = _scene_for(gp, frame)
                 images = {n: e["path"] for n, e in manifest.get(frame.id, {}).items()}
-                timing = {"frames": 60, "duration": 1.0, "start_frame": 0, "voice_offset": 0.0}
+                # v8.1: graphic flag - social images are captured, not played:
+                # no life floor, the frame is exactly what the agent authored.
+                timing = {"frames": 60, "duration": 1.0, "start_frame": 0, "voice_offset": 0.0, "graphic": True}
                 browser_mod.build_stage(proj, scene, timing, manifest, bundle, asset_manifest)
                 page = context.new_page()
                 page.add_init_script(browser_mod._init_script(proj, scene, timing, images))

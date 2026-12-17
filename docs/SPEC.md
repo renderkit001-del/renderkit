@@ -63,6 +63,7 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | `images` | object[] | `[]` | Downloaded (`url`) or designed-fallback (`prompt`) images (up to 64 per scene). No AI image generation since v6. |
 | `background` | string | `#000000` | Page background. |
 | `data` | object | `{}` | Available to scene JS as `rk.data`. |
+| `motion` | object | `null` | **v8.1** declarative motion plan: `{life, camera, elements, text, particles, parallax}` executed by the engine every frame. `{"camera": {"zoom": {"from": 1.12, "to": 1.0, "dur": 3}}, "text": [{"select": "h1", "effect": "flip"}]}` is a full cinematic scene. See [MOTION.md](MOTION.md). |
 
 ### Images
 
@@ -288,6 +289,16 @@ rk.beat.wordProgress // 0..1 progress through the current word
 rk.audio.count        // number of frequency bands (0 when no audio)
 rk.audio.level(t)     // loudness 0..1 at scene-local seconds t
 rk.audio.bands(t)    // array of count values 0..1 (bass..high)
+
+// v8.1 rk.motion (register-and-forget; the engine applies it every frame)
+rk.motion.cam(spec)          // camera: dolly/zoom/rotate tracks + drift + shake
+rk.motion.el(sel, spec)      // enter/exit/idle/react choreography on elements
+rk.motion.stagger(sel, spec)  // staggered element waves (order/ease/spring)
+rk.motion.text(sel, opts)    // kinetic typography (word/char units)
+rk.motion.particles(mount, spec) // deterministic dust/embers/snow/confetti/bokeh/sparks
+rk.motion.parallax(sel, depth)   // depth layer that rides the camera
+rk.motion.clear() / .noFloor() / .state()
+window.__rkMotionDiag()      // {items, cam, floor, kinds, camState}
 
 // v6 RKFX (injected into every scene; pure functions of time)
 rk.easing / rk.ease(name, p)   // 18 easing curves

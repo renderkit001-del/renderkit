@@ -13,6 +13,8 @@ Each project is a complete video authored in HTML/CSS/JS, with narration, custom
 | `creative-freedom.json` | Creative Freedom, From Scratch | 1920x1080 60fps | 4 | af_nova | v5 showcase: custom code-authored shutter transition, 8 stacked AI SFX, uncapped sound design |
 | `creative-layers-v6.json` | Every Creative Layer, One Video | 1920x1080 60fps | 5 | af_heart | v6 showcase: beat-synced layouts (`rk.beat`/`--rk-cue`), audio-reactive glow (`rk.audio`), RKFX springs/tracks, 2D bone-rig character, 3D projected cube, custom shutter transition |
 | `creative-depth-v7.json` | Creative Depth: Every Layer Unlocked | 1920x1080 60fps | 6 | af_heart | v7 showcase: sentence-locked `data-rk-swap`/`rk.beatSwap` panels, `--rk-shue` per-sentence recolouring, 40-transition library with per-scene overrides (`flash`/`whip`/`glitch`/`doors`/`cube`) + `auto`, the auto sound design (`sound.auto`), audio-reactive bars |
+| `boy-home-vs-gym.json` | Home vs Gym: The Room Wins | 1920x1080 60fps | 4 | am_onyx | v8 draw-it flagship: the boy typed in a drawn home room, curling a drawn dumbbell in a drawn gym (`rk.vec`/`rk.human`), 28-emotion palette, AI BGM from the arc, authored transitions - and a v8.1 camera personality per scene, kinetic hint titles, ambient particles, breathing/word-reacting figures |
+| `motion-showcase.json` | RenderKit v8.1: The Motion Release | 1920x1080 60fps | 4 | am_onyx | **v8.1 flagship**: all four motion disciplines in one video - parallax skyline dolly, char-flip kinetic typography with wave idle, spring-staggered stat deck with word pops, confetti payoff. Every move is a declarative `scene.motion` plan; zero per-frame motion JS |
 
 ## Render one locally
 
@@ -37,6 +39,7 @@ Or with the MCP server:
 
 - `id` is the release tag suffix and gallery id (`render-discipline-001`).
 - Every scene has `narration` (Kokoro), `html`/`css`/`js` (your visuals), and optionally URL images.
+- **v8.1**: every scene can also carry a declarative `motion` plan (camera/stagger/text/particles/parallax) the engine executes per frame - see [docs/MOTION.md](../docs/MOTION.md). Scenes with no motion anywhere automatically get the subtle engine life floor (drift + ambient dust).
 - Captions use `{{words}}` and custom CSS; `.rk-active` is the current word for karaoke highlighting.
 - Scenes keep the bottom ~12% clear for captions (the caption layer is global).
 - Animations use CSS keyframes or `requestAnimationFrame` with `rk.t`; the renderer freezes real time, so do not use CSS transitions for motion.
