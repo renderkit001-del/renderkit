@@ -160,10 +160,29 @@ def prepare(
     progress({"stage": "prepare", "phase": "emotion", "available": bool(emotions_data.get("available")), "sentences": scored_count})
 
     total = total_frames(timings) / project.fps
+    scene_spans = {
+        t.id: (t.start_frame / project.fps, t.end_frame / project.fps) for t in timings
+    }
 
     music_file = None
     bgm_info: dict[str, Any] | None = None
-    if project.music and project.music.source:
+    if project.bgm_tracks:
+        # v9: multi-BGM storytelling - each track scores its own act of the
+        # story (its scenes' dominant emotion or its pinned mood) and the
+        # engine mixes them with equal-power crossfades into one music.wav.
+        # Fail-soft per track: a broken act is skipped, never fatal.
+        from .bgm import compose_bgm_tracks
+
+        bgm_t0 = time.time()
+        bgm_info = compose_bgm_tracks(project, emotions_data, scene_spans, total, bundle / "audio")
+        if bgm_info:
+            music_file = Path(bgm_info["wav"])
+            LOG.info(
+                "multi-BGM ready in %.1fs: %d tracks -> %s",
+                time.time() - bgm_t0, len(bgm_info.get("tracks") or []), music_file,
+            )
+        progress({"stage": "prepare", "phase": "bgm", "ok": bool(bgm_info), "tracks": len((bgm_info or {}).get("tracks") or [])})
+    elif project.music and project.music.source:
         if project.music.is_ai:
             # v8: AI background music - the midi-model composes a track
             # conditioned on the script's emotion arc (or music.mood/params),
@@ -187,7 +206,7 @@ def prepare(
     # resident ONNX sessions would only steal memory from Chromium.
     try:
         emotion_layer.release_models()
-        if bgm_info is not None:
+        if bgm_info is not None or (project.music and project.music.is_ai):
             import gc
 
             from . import bgm as bgm_layer
@@ -228,7 +247,11 @@ def prepare(
         "chunks": len(chunks),
         "chunk_plan": [{"index": c.index, "scenes": c.scene_ids, "frames": c.frames, "duration": round(c.duration, 2)} for c in chunks],
         "music": bool(music_file),
-        "music_source": ("ai" if (project.music and project.music.is_ai) else (project.music.source if project.music else "")),
+        "music_source": (
+            ("ai-tracks" if any(t.is_ai for t in project.bgm_tracks) else "tracks")
+            if project.bgm_tracks
+            else ("ai" if (project.music and project.music.is_ai) else (project.music.source if project.music else ""))
+        ),
         "bgm": bgm_info,
         "emotion": emotion_layer.emotion_summary(emotions_data),
         "sfx_count": len(sfx_files),
@@ -322,16 +345,30 @@ def join(
     if music_files:
         music = music_files[0]
     video = out_dir / "video.mp4"
-    mux_audio(
-        concat,
-        audio if audio.exists() else None,
-        video,
-        duration=float(meta["duration"]),
-        music=music,
-        music_volume=project.music.volume if project.music else 0.12,
-        fade_in=project.music.fade_in if project.music else 1.0,
-        fade_out=project.music.fade_out if project.music else 2.0,
-    )
+    if project.bgm_tracks:
+        # v9 multi-BGM: volume, act fades and crossfades are already baked
+        # into music.wav by the mixer, so the mux must not re-fade it.
+        mux_audio(
+            concat,
+            audio if audio.exists() else None,
+            video,
+            duration=float(meta["duration"]),
+            music=music,
+            music_volume=1.0,
+            fade_in=0.0,
+            fade_out=0.0,
+        )
+    else:
+        mux_audio(
+            concat,
+            audio if audio.exists() else None,
+            video,
+            duration=float(meta["duration"]),
+            music=music,
+            music_volume=project.music.volume if project.music else 0.12,
+            fade_in=project.music.fade_in if project.music else 1.0,
+            fade_out=project.music.fade_out if project.music else 2.0,
+        )
     info = probe_video(video)
     if info["fps"] and abs(info["fps"] - project.fps) > 0.1:
         raise RuntimeError(f"final fps {info['fps']} != requested {project.fps}")

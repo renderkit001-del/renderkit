@@ -259,6 +259,21 @@ def creative_catalog() -> dict[str, Any]:
                 "seed, looped + faded to the exact video length. Or keep "
                 "source: url-or-path for a custom track."
             ),
+            "music_acts": (
+                "v9 STORYTELLING: bgm_tracks: [{id, source, scenes?, start?, end?, "
+                "mood?, seed?, params?, volume, fade_in, fade_out, crossfade}] - "
+                "several BGM tracks, each scoring its own act of the story. List "
+                "scenes (the engine derives the window from their boundaries) or "
+                "start/end seconds. Each act is composed from ITS OWN dominant "
+                "sentence emotion (28-emotion model) or its pinned mood; "
+                "crossfade (default 1.5s) blends neighbours with equal-power "
+                "curves so the music turns with the story: caring opening -> "
+                "fear middle -> pride end. URL tracks work per act too. Example: "
+                "bgm_tracks: [{id: 'calm', source: 'ai', scenes: ['s1','s2'], "
+                "mood: 'caring'}, {id: 'storm', source: 'ai', scenes: ['s3'], "
+                "mood: 'fear', crossfade: 2}, {id: 'win', source: 'ai', "
+                "scenes: ['s4'], mood: 'pride'}]"
+            ),
             "whisper": "faster-whisper word timestamps drive captions and beat sync",
         },
         "captions": {
@@ -279,6 +294,7 @@ def creative_catalog() -> dict[str, Any]:
             "Author a different transition per boundary (scene.transition) - the guide ships worked code to mutate",
             "Pair every scene boundary with a whoosh (sound: {auto: true} does it for you)",
             "Let music.source='ai' compose the BGM from the script's own emotion arc - zero effort, mood-matched",
+            "For stories with a turn, use bgm_tracks (v9): one track per act, each composed from that act's dominant feeling - the music itself tells the story",
             "Bass-reactive glows make narration feel alive even on static layouts",
             "For 3D without WebGL, use rk.rig3d + rk.mat4.project and draw with absolutely positioned divs",
         ],

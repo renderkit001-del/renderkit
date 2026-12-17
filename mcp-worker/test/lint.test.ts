@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { KOKORO_VOICES, REMOVED_TRANSITION_TYPES, TRANSITION_V8_HINT, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
+import { KOKORO_VOICES, MOOD_LABELS, REMOVED_TRANSITION_TYPES, TRANSITION_V8_HINT, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
 
 const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
 const schema = bundle.project;
@@ -287,4 +287,77 @@ test("v7: auto sound design replaces the no-sfx nag with an info line", () => {
   );
   const autoSound = { ...quiet, sound: { auto: true } };
   assert.deepEqual(lintHeuristics(autoSound as any).errors, []);
+});
+
+// ---------------------------------------------------------------- v9 multi-BGM
+
+test("v9: accepts a healthy bgm_tracks list (scene windows + pinned moods)", () => {
+  const project = base({
+    scenes: [
+      { id: "one", narration: "hello" },
+      { id: "two", narration: "there" },
+      { id: "three", narration: "friend" },
+    ],
+    bgm_tracks: [
+      { id: "calm", source: "ai", scenes: ["one"], mood: "caring" },
+      { id: "storm", source: "ai", scenes: ["two"], mood: "fear", crossfade: 2 },
+      { id: "win", source: "ai", scenes: ["three"], mood: "pride" },
+    ],
+  });
+  const result = lintProject(schema, project as any);
+  assert.deepEqual(result.errors, [], JSON.stringify(result.errors));
+});
+
+test("v9: music and bgm_tracks are mutually exclusive", () => {
+  const errors = lintHeuristics(base({
+    music: { source: "ai" },
+    bgm_tracks: [{ id: "a", source: "ai", end: 5 }],
+  }) as any).errors;
+  assert.ok(errors.some((e) => e.includes("not both")), JSON.stringify(errors));
+});
+
+test("v9: duplicate track ids, unknown scenes and flipped windows fail before dispatch", () => {
+  const dupes = lintHeuristics(base({
+    bgm_tracks: [
+      { id: "a", source: "ai", end: 5 },
+      { id: "a", source: "ai", start: 5, end: 9 },
+    ],
+  }) as any).errors;
+  assert.ok(dupes.some((e) => e.includes("duplicate id 'a'")), JSON.stringify(dupes));
+
+  const ghost = lintHeuristics(base({
+    bgm_tracks: [{ id: "a", source: "ai", scenes: ["nope"] }],
+  }) as any).errors;
+  assert.ok(ghost.some((e) => e.includes("unknown scene id 'nope'")), JSON.stringify(ghost));
+
+  const flipped = lintHeuristics(base({
+    bgm_tracks: [{ id: "a", source: "ai", start: 9, end: 2 }],
+  }) as any).errors;
+  assert.ok(flipped.some((e) => e.includes("greater than start")), JSON.stringify(flipped));
+});
+
+test("v9: a track with no placement at all fails; a first track with only an end is fine", () => {
+  const lost = lintHeuristics(base({
+    bgm_tracks: [{ id: "lost", source: "ai" }],
+  }) as any).errors;
+  assert.ok(lost.some((e) => e.includes("needs scenes, start or end")), JSON.stringify(lost));
+
+  const chained = lintHeuristics(base({
+    bgm_tracks: [{ id: "a", source: "ai", end: 5 }, { id: "b", source: "ai" }],
+  }) as any).errors;
+  assert.deepEqual(chained, [], JSON.stringify(chained));
+});
+
+test("v9: a pinned mood that is not one of the 28 labels fails (no silent neutral music)", () => {
+  const errors = lintHeuristics(base({
+    bgm_tracks: [{ id: "a", source: "ai", end: 5, mood: "exited" }],
+  }) as any).errors;
+  assert.ok(errors.some((e) => e.includes("not one of the 28 emotion labels")), JSON.stringify(errors));
+});
+
+test("v9: the mood label list stays in lockstep with the engine's 28", () => {
+  // mirrors engine/tests/test_v9_creative.py::test_emotion_labels_match_the_emotion_package
+  assert.equal(MOOD_LABELS.length, 28);
+  assert.ok(MOOD_LABELS.includes("neutral"));
+  assert.ok(MOOD_LABELS.includes("nervousness"));
 });

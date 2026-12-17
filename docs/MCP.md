@@ -102,6 +102,17 @@ The Cloudflare token is only for deploying the Worker itself; the Worker no long
 
 Endpoint: `https://renderkit-mcp.renderkit-mcp.workers.dev/mcp`.
 
+Agent discovery (v9) - the worker answers plain GETs so no agent has to
+guess or read a 404:
+
+- `GET /` and `GET /info` - JSON landing: server, version, the exact
+  `mcp_url`, transport, gallery, repo, first tool to call
+- `GET /.well-known/mcp.json` - machine-readable MCP discovery document
+- `GET /robots.txt` - the worker's own permissive robots (the Cloudflare
+  workers.dev content-signal default is replaced; this server WANTS agents)
+- `GET /health` - liveness (no upstream calls)
+- `GET /gallery` - 302 to the gallery
+
 The deploy workflow does this automatically on pushes to `mcp-worker/**` when the secrets are set. Optional `MCP_TOKEN` secret enables bearer auth; without it the endpoint is public by design, so anyone with the URL can render.
 
 ## Agent playbook

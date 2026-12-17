@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { withRenderId } from "./ids";
 import { KOKORO_VOICES, lintProject, voicesFromSchema } from "./lint.js";
+import { MOODS, lexiconScores } from "./emotion.js";
 
 export interface Env {
   GH_TOKEN: string;
@@ -15,6 +16,10 @@ export interface Env {
 const API = "https://api.github.com";
 const INSTABOX = "https://api.instabox.sh";
 type Json = Record<string, unknown>;
+
+/** The gallery Pages site (linked from every discovery surface). */
+const GALLERY_URL = "https://renderkit001-del.github.io/renderkit/";
+
 
 function repo(env: Env): string {
   return env.GITHUB_REPO || "renderkit001-del/renderkit";
@@ -53,26 +58,46 @@ async function ensureBranch(env: Env, branch: string): Promise<void> {
   });
 }
 
-async function putFile(env: Env, path: string, content: string, branch: string, message: string): Promise<void> {
+/** Contents-API PUT that returns the commit sha it created (used by findRun). */
+async function putFile(env: Env, path: string, content: string, branch: string, message: string): Promise<string> {
   const existing = await gh(env, `/repos/${repo(env)}/contents/${path}?ref=${branch}`);
   const body: Json = { message, content: b64encode(content), branch };
   if (existing.ok) body.sha = (await existing.json() as any).sha;
-  await ghJson(env, `/repos/${repo(env)}/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+  const updated = await ghJson<any>(env, `/repos/${repo(env)}/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+  return String(updated?.commit?.sha || "");
 }
 
 function parseDate(value: string): number {
   return Date.parse(value.endsWith("Z") ? value : value + "Z");
 }
 
-async function findRun(env: Env, sinceMs: number, waitMs = 30000): Promise<any | null> {
+/**
+ * Find the Actions run a dispatch just created.
+ *
+ * v9 race fix: with batch renders firing dispatches back-to-back, "any
+ * repository_dispatch run newer than T-5s" matched the WRONG run. The
+ * matcher now requires (a) the expected workflow file (render/graphics/sfx
+ * can never cross-match), (b) the commit sha putFile just created on the
+ * job branch when we have one, and (c) still "newer than since" as a
+ * fallback for dispatches that carry no file (SFX).
+ */
+async function findRun(env: Env, sinceMs: number, waitMs = 30000, workflow = "render.yml", headSha = ""): Promise<any | null> {
   const deadline = Date.now() + waitMs;
+  let fallback: any = null;
   while (Date.now() < deadline) {
     const data = await ghJson(env, `/repos/${repo(env)}/actions/runs?event=repository_dispatch&per_page=20`);
-    const run = (data.workflow_runs || []).find((r: any) => parseDate(r.run_started_at || r.created_at) >= sinceMs - 5000);
-    if (run) return run;
+    const runs = (data.workflow_runs || []).filter(
+      (r: any) => !workflow || String(r.path || "").endsWith(`/${workflow}`),
+    );
+    for (const r of runs) {
+      if (parseDate(r.run_started_at || r.created_at) < sinceMs - 5000) continue;
+      if (headSha && r.head_sha === headSha) return r;
+      if (!fallback) fallback = r;
+    }
+    if (!headSha && fallback) return fallback;
     await new Promise((r) => setTimeout(r, 2000));
   }
-  return null;
+  return fallback;
 }
 
 async function getRun(env: Env, id: number): Promise<any> {
@@ -109,11 +134,19 @@ async function galleryPage(env: Env, n: number, manifest: any): Promise<any> {
   return r.ok ? await r.json() : { videos: [] };
 }
 
-async function galleryIndex(env: Env): Promise<any> {
+async function galleryIndex(env: Env, page = 1): Promise<any> {
   const manifest = await galleryManifest(env);
   if (manifest.version === 2 && manifest.pages) {
-    const first = await galleryPage(env, 1, manifest);
-    return { ...manifest, videos: first.videos || [], page: 1, note: `page 1 of ${manifest.page_count || 1}` };
+    const pageCount = manifest.page_count || manifest.pages.length || 1;
+    const n = Math.max(1, Math.min(page, pageCount));
+    const first = await galleryPage(env, n, manifest);
+    return {
+      ...manifest,
+      videos: first.videos || [],
+      page: n,
+      page_count: pageCount,
+      note: `page ${n} of ${pageCount}; pass page= to renderkit_list_videos to read the others`,
+    };
   }
   return manifest;
 }
@@ -385,11 +418,10 @@ function text(value: unknown): { content: { type: "text"; text: string }[] } {
 
 export class RenderKitMCP extends McpAgent<Env> {
   server = new McpServer(
-    { name: "renderkit", version: "6.0.0" },
+    { name: "renderkit", version: "9.0.0" },
     {
       instructions:
-        "Zero-install RenderKit v8 MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. Build a Project with scenes (HTML/CSS/JS, narration, captions, unlimited AI sfx events, AI background music, a 28-emotion mood layer and transitions authored as YOUR OWN code - html/css/js per scene, no prebuilt types). v8 creative layers to use in every video: DRAW the subject (rk.vec SVG kit + rk.human posable figure - renderkit_visual_cookbook ships complete recipes for figures, rooms, gyms, streets; text-only scenes are a bug), sentence sync (rk.sentence + rk.beatSwap - one visual per sentence), emotion (rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence follow the script's feelings), authored transitions (renderkit_transition_guide), AI BGM (music source 'ai'), beat sync (rk.beat, --rk-cue/--rk-beat/--rk-word), audio reactivity (rk.audio.level/bands, --rk-a-*), RKFX (rk.easing/track/spring/noise/mat4/v3/rig2d/rig3d - injected, no framework download). No templates, presets, prebuilt transitions or AI image generation: every visual is the agent's own code. Call renderkit_creative_catalog and renderkit_storytelling_guide before designing, then renderkit_lint_project -> renderkit_render_video -> poll renderkit_queue_status/render_status -> renderkit_get_video. Graphics use renderkit_create_graphic.",
-
+        "Zero-install RenderKit v9 MCP. The agent only sends JSON to this URL; no repo clone, Python, Playwright, Chromium or model download happens on the agent machine. FIRST call renderkit_start_here - it returns the whole pipeline, a minimal spec skeleton and the mistakes that waste a render, so you can design your first video in one round trip. Build a Project with scenes (HTML/CSS/JS, narration, captions, unlimited AI sfx events, AI background music, a 28-emotion mood layer and transitions authored as YOUR OWN code - html/css/js per scene, no prebuilt types). Creative layers to use in every video: DRAW the subject (rk.vec SVG kit + rk.human posable figure - renderkit_visual_cookbook ships complete recipes for figures, rooms, gyms, streets; text-only scenes are a bug), sentence sync (rk.sentence + rk.beatSwap - one visual per sentence), emotion (rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence follow the script's feelings; renderkit_emotion_analyze scores lines instantly while you write), authored transitions (renderkit_transition_guide), v9 multi-BGM storytelling (bgm_tracks: one AI track per act, each composed from that act's dominant feeling or a pinned mood, equal-power crossfades), single-track AI BGM (music source 'ai'), beat sync (rk.beat, --rk-cue/--rk-beat/--rk-word), audio reactivity (rk.audio.level/bands, --rk-a-*), RKFX (rk.easing/track/spring/noise/mat4/v3/rig2d/rig3d - injected, no framework download). No templates, presets, prebuilt transitions or AI image generation: every visual is the agent's own code. Flow: renderkit_start_here -> (catalog/cookbook/guide as needed) -> renderkit_lint_project -> renderkit_render_video -> poll renderkit_queue_status/render_status -> renderkit_get_video. Graphics use renderkit_create_graphic.",
     },
   );
 
@@ -419,13 +451,13 @@ export class RenderKitMCP extends McpAgent<Env> {
           }
           const id = (render_id || String((project as any).id || "render")).toLowerCase();
           await ensureBranch(this.getEnv(), "render-jobs");
-          await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(spec, null, 2), "render-jobs", `render: ${id}`);
+          const sha = await putFile(this.getEnv(), `jobs/${id}.json`, JSON.stringify(spec, null, 2), "render-jobs", `render: ${id}`);
           const since = Date.now();
           await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
             method: "POST",
             body: JSON.stringify({ event_type: "render.request", client_payload: { render_id: id, project_path: `jobs/${id}.json`, project_branch: "render-jobs" } }),
           });
-          const run = await findRun(this.getEnv(), since);
+          const run = await findRun(this.getEnv(), since, 30000, "render.yml", sha);
           const out: Json = { ok: true, render_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
           if (wait && run) {
             const deadline = Date.now() + 90000;
@@ -558,7 +590,12 @@ export class RenderKitMCP extends McpAgent<Env> {
       return text(g.ok ? await g.text() : { ok: false, error: `example '${name}' not found` });
     });
 
-    this.server.tool("renderkit_list_videos", "List every video in the public RenderKit gallery.", {}, async () => text(await galleryIndex(this.getEnv())));
+    this.server.tool(
+      "renderkit_list_videos",
+      "List gallery videos page by page (100 per page). Page 1 is the newest; pass page=2+ for older renders. Every entry now carries emotion (28-model proof) and bgm (per-act music facts).",
+      { page: z.number().int().min(1).max(100).default(1) },
+      async ({ page }) => text(await galleryIndex(this.getEnv(), page)),
+    );
 
     this.server.tool(
       "renderkit_get_video",
@@ -597,13 +634,13 @@ export class RenderKitMCP extends McpAgent<Env> {
           }
           const id = (graphic_id || String((project as any).id || "graphic")).toLowerCase();
           await ensureBranch(this.getEnv(), "render-jobs");
-          await putFile(this.getEnv(), `graphics/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `graphic: ${id}`);
+          const sha = await putFile(this.getEnv(), `graphics/${id}.json`, JSON.stringify(project, null, 2), "render-jobs", `graphic: ${id}`);
           const since = Date.now();
           await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
             method: "POST",
             body: JSON.stringify({ event_type: "graphics.request", client_payload: { graphic_id: id, project_path: `graphics/${id}.json`, project_branch: "render-jobs" } }),
           });
-          const run = await findRun(this.getEnv(), since);
+          const run = await findRun(this.getEnv(), since, 30000, "graphics.yml", sha);
           const out: Json = { ok: true, graphic_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
           if (wait && run) {
             const deadline = Date.now() + 90000;
@@ -642,11 +679,12 @@ export class RenderKitMCP extends McpAgent<Env> {
             return text({ ok: false, error: "prompt is empty: describe the sound, e.g. 'heavy metal door slam, close, short tail'" });
           }
           const id = (sfx_id || `sfx-${Date.now().toString(36)}`).toLowerCase().replace(/[^a-z0-9-]/g, "-");
+          const since = Date.now();
           await ghJson(this.getEnv(), `/repos/${repo(this.getEnv())}/dispatches`, {
             method: "POST",
             body: JSON.stringify({ event_type: "sfx.request", client_payload: { sfx_id: id, prompt, duration, provider } }),
           });
-          const run = await findRun(this.getEnv(), Date.now());
+          const run = await findRun(this.getEnv(), since, 30000, "sfx.yml");
           const out: Json = { ok: true, sfx_id: id, run_id: run?.id ?? null, run_url: run?.html_url ?? null };
           if (run) {
             const deadline = Date.now() + 90000;
@@ -681,6 +719,73 @@ export class RenderKitMCP extends McpAgent<Env> {
         } catch (e) {
           return text({ ok: false, error: String(e) });
         }
+      },
+    );
+
+    this.server.tool(
+      "renderkit_start_here",
+      "THE FIRST CALL for a new agent: the whole RenderKit pipeline in one answer - the exact tool order, a minimal working spec skeleton, the v9 multi-BGM storytelling fields, the drawing/sync/emotion layers with copy-paste snippets, how to poll renders and fetch the finished video, plus the common mistakes that waste a render. Read this once and you can build your first video without any other discovery call.",
+      { topic: z.string().default(""), duration_seconds: z.number().int().min(0).max(3600).default(0) },
+      async ({ topic, duration_seconds }) => {
+        const dur = duration_seconds > 0 ? duration_seconds : 60;
+        const scenes = dur <= 30 ? 4 : dur <= 60 ? 5 : dur <= 120 ? 7 : 9;
+        return text({
+          ok: true,
+          version: "9.0.0",
+          mcp_url: "https://renderkit-mcp.renderkit-mcp.workers.dev/mcp",
+          gallery: GALLERY_URL,
+          workflow: [
+            "1. (you are here) renderkit_start_here",
+            "2. renderkit_creative_catalog + renderkit_visual_cookbook + renderkit_transition_guide (only the parts you need)",
+            "3. write the spec: scenes with html/css/js you author + narration (2-3 short sentences per scene)",
+            "4. renderkit_lint_project {project} - fix every error BEFORE dispatching (the engine rejects the same input)",
+            "5. renderkit_render_video {project, wait:true} - dispatches the GitHub Actions render (parallel chunks, 60fps)",
+            "6. poll renderkit_render_status {run_id} (or renderkit_queue_status) until conclusion == success",
+            "7. renderkit_get_video {video_id} - gallery entry + download_url (the video is public in the gallery)",
+          ],
+          skeleton: {
+            id: "my-video",
+            title: topic ? `${topic} - in 60 seconds` : "My video",
+            voice: { provider: "kokoro", voice: "am_michael" },
+            captions: { enabled: true },
+            sound: { auto: true },
+            music: { source: "ai", volume: 0.12, fade_out: 2.5 },
+            scenes: Array.from({ length: Math.min(scenes, 5) }, (_, i) => ({
+              id: `scene-${i + 1}`,
+              narration: "Two or three short sentences. One visual idea each.",
+              html: '<div id="stage">DRAW the subject with rk.vec / rk.human, not just text</div>',
+              css: "#stage{position:absolute;inset:0;background:#0b0e14}",
+              js: "function tick(){ requestAnimationFrame(tick) } tick()",
+            })),
+          },
+          v9_multi_bgm: {
+            field: "bgm_tracks",
+            replaces: "music (they are mutually exclusive)",
+            shape: [
+              { id: "act-1", source: "ai", scenes: ["scene-1", "scene-2"], mood: "caring", crossfade: 1.5 },
+              { id: "act-2", source: "ai", scenes: ["scene-3"], mood: "fear", crossfade: 2 },
+              { id: "act-3", source: "ai", scenes: ["scene-4", "scene-5"], mood: "pride" },
+            ],
+            how:
+              "each act is composed from its own dominant sentence emotion (the 28-emotion model) or the pinned mood; neighbours blend with equal-power crossfades; URL tracks work per act too",
+          },
+          layers_that_make_videos_good: {
+            draw: "rk.vec (SVG kit) + rk.human (posable figure) - a text-only scene is a bug; renderkit_visual_cookbook has complete recipes",
+            sentence_sync: "rk.sentence + rk.beatSwap('#panels') - one visual change per sentence",
+            emotion: "rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence - the palette follows the script's feelings",
+            transitions: "scene.transition {duration, html, css, js} - authored code per boundary, zero prebuilt looks",
+            beat_and_audio: "rk.beat, --rk-cue/--rk-beat/--rk-word, rk.audio.level/bands + --rk-a-*",
+            sfx: "sfx: [{name, prompt, start}] unlimited, or sound: {auto: true}",
+          },
+          mistakes_that_waste_a_render: [
+            "narration with no duration and voice.provider 'none' (the spec is rejected)",
+            "scene.transition with a v7 'type' (deleted in v8; author html/css/js instead)",
+            "text-only scenes (the linter will tell you; DRAW with rk.vec/rk.human)",
+            "CSS transitions or setTimeout in scene js (use CSS animations or rk.t - the clock is virtual)",
+            "skipping renderkit_lint_project and dispatching a broken spec",
+          ],
+          timing: "a 60s 1080p60 video typically renders in 4-8 minutes end to end (parallel GitHub-hosted runners); render_ms lands in the gallery entry",
+        });
       },
     );
 
@@ -733,23 +838,41 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_emotion_analyze",
-      "Standalone 28-emotion scoring runs in the LOCAL MCP server and inside every render (the Actions runner downloads the keyless go_emotions model). This Worker cannot run the model itself - call it to learn the contract, read scores from rendered meta (emotion.arc) and from rk.emotion inside scenes.",
-      {},
-      async () =>
-        text({
-          ok: true,
-          where: "the model runs during renderkit prepare on the render runner and in the local MCP server (renderkit_emotion_analyze)",
-          model: "SamLowe/roberta-base-go_emotions ONNX int8 - 28 go_emotions labels, keyless download via github.com/coreselfmastery/emotion",
+      "Score any text with the 28-emotion system and get the mood mapping (hue/energy/valence + BGM tempo/key/instruments). Pass text= to score it RIGHT NOW with the worker's lexicon preview (instant, zero download); omit text for the contract and how the real go_emotions model runs inside every render. Use it while writing the script: the same labels drive rk.emotion, --rk-emo-* and per-act bgm_tracks moods.",
+      { text: z.string().max(4000).optional() },
+      async ({ text: input }) => {
+        const contract = {
+          where: "the go_emotions model (SamLowe/roberta-base ONNX int8, keyless) runs during every render's prepare and in the local MCP server (renderkit mcp)",
+          in_render:
+            "every script sentence is scored; moods land in bundle/emotions.json, drive rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence in every scene, condition the AI BGM (per act with bgm_tracks) and are published in the gallery entry (emotion.available, dominant_mix, arc)",
           in_scene:
-            "rk.emotion {available, index, label, hue, energy, valence, arc, score(label), top(k)} + --rk-emo/--rk-emo-hue/--rk-emo-energy/--rk-emo-valence CSS vars + __rkEmotionHook",
-          labels: [
-            "admiration", "amusement", "anger", "annoyance", "approval", "caring",
-            "confusion", "curiosity", "desire", "disappointment", "disapproval",
-            "disgust", "embarrassment", "excitement", "fear", "gratitude", "grief",
-            "joy", "love", "nervousness", "optimism", "pride", "realization",
-            "relief", "remorse", "sadness", "surprise", "neutral",
-          ],
-        }),
+            "rk.emotion {available, index, label, hue, energy, valence, arc, score(label), top(k)} + __rkEmotionHook",
+          labels: Object.keys(MOODS),
+        };
+        if (input === undefined || input === "") return text({ ok: true, ...contract });
+        const { scores, dominant, mood } = lexiconScores(input);
+        const ranked = Object.entries(scores)
+          .filter(([, v]) => (v as number) > 0)
+          .sort((a, b) => (b[1] as number) - (a[1] as number))
+          .slice(0, 6)
+          .map(([label, v]) => ({ label, score: Math.round((v as number) * 100) / 100 }));
+        return text({
+          ok: true,
+          text: input.slice(0, 200),
+          method: "worker lexicon preview (instant); the render re-scores with the real go_emotions model",
+          dominant,
+          scores,
+          top: ranked,
+          mood: {
+            hue: mood.hue,
+            energy: mood.energy,
+            valence: mood.valence,
+            bgm: mood.bgm,
+            note: "this is the mood a bgm_tracks act pinned to this label would compose from",
+          },
+          ...contract,
+        });
+      },
     );
 
     this.server.tool(
@@ -795,15 +918,15 @@ export class RenderKitMCP extends McpAgent<Env> {
           images: "direct URL assets only; code-first visuals; draw everything else with rk.vec/rk.human",
           sfx: "Stable Audio 3 Small SFX, unlimited events, downloaded automatically, no API key",
           transitions: "authored code per boundary (transition {duration, html, css, js, data}); zero prebuilt looks by design",
-          emotion: "28-emotion go_emotions model scores every sentence; rk.emotion + --rk-emo-* CSS vars drive palette and pace",
-          bgm: "music source 'ai': midi-model composes a deterministic mood-matched track from the script's emotion arc",
+          emotion: "28-emotion go_emotions model scores every sentence; rk.emotion + --rk-emo-* CSS vars drive palette and pace; gallery entries publish the proof (emotion.available + dominant_mix + arc)",
+          bgm: "music source 'ai': one deterministic mood-matched track from the script's emotion arc. v9: bgm_tracks composes one track per act of the story (per-act dominant emotion or pinned mood, equal-power crossfades) - the music itself tells the story",
           drawing: "rk.vec (SVG paths, capsules, blobs, gradients) + rk.human (posable figure) injected into every scene",
           beat_sync: "rk.beat + --rk-cue/--rk-beat/--rk-word/--rk-wordp CSS vars",
           audio_reactive: "rk.audio.level(t)/bands(t) + --rk-a-level/--rk-a-bass/--rk-a-mid/--rk-a-high",
           rkfx: "rk.easing, rk.track, rk.spring, rk.noise, rk.mat4/v3, rk.rig2d/rig3d bones - injected into every scene",
         },
         graphics: ["instagram_carousel", "instagram_single", "youtube_thumbnail", "youtube_banner (safe crop + guides)", "logo"],
-        mcp: ["renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_creative_catalog", "renderkit_storytelling_guide", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
+        mcp: ["renderkit_start_here", "renderkit_render_video", "renderkit_create_graphic", "renderkit_generate_sfx", "renderkit_emotion_analyze (instant worker-side scoring)", "renderkit_creative_catalog", "renderkit_storytelling_guide", "renderkit_instabox_upload", "renderkit_instabox_cleanup"],
         install: "none on the agent machine; all rendering in GitHub Actions",
       }),
     );
@@ -859,9 +982,25 @@ export class RenderKitMCP extends McpAgent<Env> {
 
     this.server.tool(
       "renderkit_gallery_stats",
-      "Aggregate gallery statistics.",
+      "Aggregate gallery statistics (all pages, not just page 1).",
       {},
       async () => {
+        const manifest = await galleryManifest(this.getEnv());
+        // v9 fix: the manifest's stats are computed over EVERY video across
+        // every page by the publisher; aggregating page-1 videos here used to
+        // silently under-report as soon as the gallery paginated.
+        if (manifest.stats && (manifest.stats.count != null)) {
+          const stats = manifest.stats;
+          const count = Number(stats.count) || 0;
+          return text({
+            count,
+            total_seconds: Math.round((Number(stats.total_seconds) || 0) * 100) / 100,
+            vertical: Number(stats.vertical ?? stats.vertical_count ?? 0) || 0,
+            horizontal: Number(stats.horizontal ?? (count - (Number(stats.vertical ?? 0) || 0))) || 0,
+            pages: manifest.page_count || (manifest.pages || []).length || 1,
+            source: "manifest (all pages)",
+          });
+        }
         const idx = await galleryIndex(this.getEnv());
         const videos = idx.videos || [];
         const total = videos.reduce((s: number, v: any) => s + (Number(v.duration) || 0), 0);
@@ -869,6 +1008,8 @@ export class RenderKitMCP extends McpAgent<Env> {
           count: videos.length,
           total_seconds: Math.round(total * 100) / 100,
           vertical: videos.filter((v: any) => v.orientation === "vertical").length,
+          pages: idx.page_count || 1,
+          source: "page-1 fallback (manifest stats missing)",
         });
       },
     );
@@ -883,6 +1024,63 @@ export default {
   fetch(req: Request, env: Env, ctx: any): Response | Promise<Response> {
     if (env.MCP_TOKEN && req.headers.get("authorization") !== `Bearer ${env.MCP_TOKEN}`) {
       return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "content-type": "application/json" } });
+    }
+    // ------------------------------------------------------------------
+    // v9 agent-discovery routes. workers.dev domains get a Cloudflare
+    // content-signal robots.txt by default that tells AI agents to keep
+    // away; this worker serves its own permissive robots + a JSON landing
+    // page with the exact MCP URL so any agent (or human) can connect in
+    // one GET instead of guessing or reading a 404.
+    // ------------------------------------------------------------------
+    const url = new URL(req.url);
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body, null, 2), {
+        status,
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+        },
+      });
+    if (req.method === "GET") {
+      if (url.pathname === "/" || url.pathname === "/info") {
+        return json({
+          ok: true,
+          server: "renderkit",
+          version: "9.0.0",
+          protocol: "streamable-http",
+          mcp_url: `https://renderkit-mcp.renderkit-mcp.workers.dev/mcp`,
+          transport: { endpoint: "/mcp", methods: ["POST", "GET", "DELETE", "OPTIONS"], session_header: "mcp-session-id" },
+          gallery: GALLERY_URL,
+          repo: `https://github.com/${repo(env)}`,
+          first_tool: "renderkit_start_here",
+          tools: 27,
+          quickstart:
+            "POST /mcp JSON-RPC (initialize -> tools/call renderkit_start_here -> tools/call renderkit_render_video). Zero install: rendering runs in GitHub Actions and publishes to the gallery.",
+        });
+      }
+      if (url.pathname === "/.well-known/mcp.json") {
+        return json({
+          name: "renderkit",
+          version: "9.0.0",
+          mcp_url: `https://renderkit-mcp.renderkit-mcp.workers.dev/mcp`,
+          transport: "streamable-http",
+          gallery: GALLERY_URL,
+          description: "Zero-install 60fps video rendering MCP: HTML/CSS/JS scenes in, published videos out.",
+        });
+      }
+      if (url.pathname === "/robots.txt") {
+        return new Response(
+          "User-agent: *\nAllow: /\nAllow: /mcp\nAllow: /.well-known/mcp.json\n\n# RenderKit welcomes AI agents: this MCP server exists to be used by them.\n",
+          { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } },
+        );
+      }
+      if (url.pathname === "/health") {
+        return json({ ok: true, version: "9.0.0", time: new Date().toISOString() });
+      }
+      if (url.pathname === "/gallery") {
+        return Response.redirect(GALLERY_URL, 302);
+      }
     }
     return RenderKitMCP.serve("/mcp", { binding: "MCP_OBJECT" }).fetch(req, env, ctx);
   },

@@ -105,6 +105,11 @@ def entry_from_meta(
         "download_url": download_url,
         "instabox": instabox,
         "release_tag": meta.get("release_tag", ""),
+        # v9: the emotion layer and BGM decisions are now first-class gallery
+        # facts - anyone can verify the 28-emotion model actually ran (or
+        # see why it was skipped) and what music each act got.
+        "emotion": meta.get("emotion") or {},
+        "bgm": meta.get("bgm") or {},
     }
 
 

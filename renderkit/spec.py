@@ -50,6 +50,19 @@ letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .rk-caption .rk-active{color:#67e8f9}
 """
 
+# The 28 go_emotions labels the emotion layer scores and the AI BGM composes
+# from. A mood that is not in this list used to pass validation and then
+# silently render NEUTRAL music (the mood mapper's never-raise fallback),
+# so a typo like 'exited' quietly ruined the audio - it fails up front now.
+# Kept in lockstep with emotion/labels.py LABELS (test_v9 pins the equality).
+EMOTION_LABELS: tuple[str, ...] = (
+    "admiration", "amusement", "anger", "annoyance", "approval", "caring",
+    "confusion", "curiosity", "desire", "disappointment", "disapproval",
+    "disgust", "embarrassment", "excitement", "fear", "gratitude", "grief",
+    "joy", "love", "nervousness", "optimism", "pride", "realization",
+    "relief", "remorse", "sadness", "surprise", "neutral",
+)
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
@@ -239,6 +252,18 @@ class Voice(StrictModel):
         return v
 
 
+def _mood_validator(v: str) -> str:
+    """Shared by Music and BgmTrack: pinning a mood must use a real label."""
+    mood = str(v or "").strip()
+    if mood and mood not in EMOTION_LABELS:
+        raise ValueError(
+            f"mood '{mood}' is not one of the 28 emotion labels "
+            f"({', '.join(EMOTION_LABELS[:8])}, ...); leave it empty to follow "
+            "the script's own emotion arc"
+        )
+    return mood
+
+
 class Music(StrictModel):
     """Background music mixed under narration: a url, a local file - or AI.
 
@@ -261,6 +286,11 @@ class Music(StrictModel):
         default="",
         description="source=ai: one of the 28 emotion labels; empty = follow the script's own emotion arc",
     )
+
+    @field_validator("mood")
+    @classmethod
+    def _mood(cls, v: str) -> str:
+        return _mood_validator(v)
     seed: int | None = Field(
         default=None, ge=0, le=2_147_483_647,
         description="source=ai: deterministic composition seed (default: project id hash)",
@@ -269,6 +299,62 @@ class Music(StrictModel):
         default_factory=dict,
         description="source=ai: direct model conditioning overrides - tempo, key, time_sig, instruments, drum_kit, temp, top_p, top_k, max_events",
     )
+
+    @property
+    def is_ai(self) -> bool:
+        return str(self.source).strip().lower() == "ai"
+
+
+class BgmTrack(StrictModel):
+    """One background-music track on the video timeline (v9 storytelling).
+
+    A project can stack several BGM tracks and each one scores its own part
+    of the story: ``bgm_tracks`` replaces the single ``music`` field when a
+    video needs the music to CHANGE with the acts (calm opening, tense
+    middle, triumphant end). Per track:
+
+    - ``source`` - exactly like ``music.source``: ``"ai"`` composes with the
+      midi-model, anything else is a URL/path to an audio file
+    - ``start``/``end`` - seconds on the final timeline (end optional);
+      alternatively list ``scenes`` and the engine derives the window from
+      those scene boundaries automatically
+    - ``crossfade`` - seconds of equal-power overlap with the neighbouring
+      track at the boundary (default 1.5s)
+    - ``mood``/``seed``/``params`` - the AI conditioning knobs, per track:
+      pin ``mood`` for a deliberate act feel, or leave it empty to let the
+      28-emotion model pick the DOMINANT feeling of the act's sentences
+
+    Fail-soft like everything audio: a broken track is skipped, never fatal.
+    """
+
+    id: str
+    source: str = Field(default="", min_length=1)
+    start: float | None = Field(default=None, ge=0.0, le=14400.0)
+    end: float | None = Field(default=None, gt=0.0, le=14400.0)
+    scenes: list[str] = Field(default_factory=list, max_length=100)
+    volume: float = Field(default=0.12, ge=0.0, le=1.0)
+    fade_in: float = Field(default=1.0, ge=0.0, le=30.0)
+    fade_out: float = Field(default=2.0, ge=0.0, le=30.0)
+    crossfade: float = Field(default=1.5, ge=0.0, le=8.0)
+    mood: str = Field(
+        default="",
+        description="source=ai: one of the 28 emotion labels for THIS act; empty = the act's own dominant sentence emotion",
+    )
+
+    @field_validator("mood")
+    @classmethod
+    def _mood(cls, v: str) -> str:
+        return _mood_validator(v)
+
+    seed: int | None = Field(default=None, ge=0, le=2_147_483_647)
+    params: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("id")
+    @classmethod
+    def _id(cls, v: str) -> str:
+        if not ID_RE.match(v) or len(v) > 64:
+            raise ValueError("bgm track id: lowercase letters, digits and dashes (max 64)")
+        return v
 
     @property
     def is_ai(self) -> bool:
@@ -469,6 +555,14 @@ class Project(StrictModel):
     voice: Voice = Field(default_factory=Voice)
     captions: Captions = Field(default_factory=Captions)
     music: Music | None = None
+    # v9: multi-BGM storytelling. Mutually exclusive with `music` (a single
+    # whole-video track); the linter and the engine both enforce that.
+    bgm_tracks: list[BgmTrack] = Field(
+        default_factory=list,
+        max_length=12,
+        description="v9: several BGM tracks, each scoring its own act of the story "
+                    "(scenes or start/end windows, per-track mood/seed/params, crossfades)",
+    )
     transition: Transition | None = None
     sound: Sound | None = Field(
         default=None,
@@ -526,6 +620,28 @@ class Project(StrictModel):
         sfx_names = [e.name for e in self.sfx]
         if len(sfx_names) != len(set(sfx_names)):
             raise ValueError("sfx names must be unique")
+        if self.music is not None and self.bgm_tracks:
+            raise ValueError(
+                "use either music (one whole-video track) or bgm_tracks (multi-act "
+                "storytelling music), not both"
+            )
+        track_ids = [t.id for t in self.bgm_tracks]
+        if len(track_ids) != len(set(track_ids)):
+            raise ValueError("bgm track ids must be unique")
+        known_scenes = set(ids)
+        for i, t in enumerate(self.bgm_tracks):
+            unknown = [s for s in t.scenes if s not in known_scenes]
+            if unknown:
+                raise ValueError(
+                    f"bgm track '{t.id}' references unknown scene ids: {', '.join(unknown)}"
+                )
+            if t.start is not None and t.end is not None and t.end <= t.start:
+                raise ValueError(f"bgm track '{t.id}': end must be greater than start")
+            if t.start is None and not t.scenes and i == 0 and t.end is None:
+                raise ValueError(
+                    f"bgm track '{t.id}': needs scenes, start or end so the engine can "
+                    "place it on the timeline"
+                )
         for s in self.scenes:
             has_audio = bool(s.audio) or (s.narration and self.voice.provider == "kokoro")
             if s.duration is None and not has_audio:

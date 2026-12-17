@@ -24,6 +24,116 @@
         "title": "AssetRef",
         "type": "object"
       },
+      "BgmTrack": {
+        "additionalProperties": false,
+        "description": "One background-music track on the video timeline (v9 storytelling).\n\nA project can stack several BGM tracks and each one scores its own part\nof the story: ``bgm_tracks`` replaces the single ``music`` field when a\nvideo needs the music to CHANGE with the acts (calm opening, tense\nmiddle, triumphant end). Per track:\n\n- ``source`` - exactly like ``music.source``: ``\"ai\"`` composes with the\n  midi-model, anything else is a URL/path to an audio file\n- ``start``/``end`` - seconds on the final timeline (end optional);\n  alternatively list ``scenes`` and the engine derives the window from\n  those scene boundaries automatically\n- ``crossfade`` - seconds of equal-power overlap with the neighbouring\n  track at the boundary (default 1.5s)\n- ``mood``/``seed``/``params`` - the AI conditioning knobs, per track:\n  pin ``mood`` for a deliberate act feel, or leave it empty to let the\n  28-emotion model pick the DOMINANT feeling of the act's sentences\n\nFail-soft like everything audio: a broken track is skipped, never fatal.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "maximum": 14400.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 14400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
+          },
+          "scenes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Scenes",
+            "type": "array"
+          },
+          "volume": {
+            "default": 0.12,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          },
+          "fade_in": {
+            "default": 1.0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Fade In",
+            "type": "number"
+          },
+          "fade_out": {
+            "default": 2.0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Fade Out",
+            "type": "number"
+          },
+          "crossfade": {
+            "default": 1.5,
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Crossfade",
+            "type": "number"
+          },
+          "mood": {
+            "default": "",
+            "description": "source=ai: one of the 28 emotion labels for THIS act; empty = the act's own dominant sentence emotion",
+            "title": "Mood",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seed"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "BgmTrack",
+        "type": "object"
+      },
       "Captions": {
         "additionalProperties": false,
         "description": "Caption track, burned into the frames from an HTML/CSS template.\n\nWord timestamps come from faster-whisper on the generated narration. Use\n``{{text}}`` for a plain caption or ``{{words}}`` for karaoke-style word\nspans; the renderer marks the active word with the ``rk-active`` class.",
@@ -725,6 +835,15 @@
           }
         ],
         "default": null
+      },
+      "bgm_tracks": {
+        "description": "v9: several BGM tracks, each scoring its own act of the story (scenes or start/end windows, per-track mood/seed/params, crossfades)",
+        "items": {
+          "$ref": "#/$defs/BgmTrack"
+        },
+        "maxItems": 12,
+        "title": "Bgm Tracks",
+        "type": "array"
       },
       "transition": {
         "anyOf": [

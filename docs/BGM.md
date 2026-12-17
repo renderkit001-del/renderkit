@@ -1,4 +1,4 @@
-# AI background music (v8): composed from the script's emotion arc
+# AI background music (v9): one track per act of the story
 
 ## The model
 
@@ -23,6 +23,34 @@ reproducible renders.
    energy-weighted mean, instruments accumulate from every dominant label,
    and the sampler feel (temperature / event density) follows the arc's
    mid-point emotion
+
+## v9: multi-BGM storytelling (`bgm_tracks`)
+
+`music` composes ONE track for the whole video. `bgm_tracks` composes one
+track **per act of the story**, and the two fields are mutually exclusive:
+
+```json
+"bgm_tracks": [
+  { "id": "calm",  "source": "ai", "scenes": ["s1", "s2"], "mood": "caring" },
+  { "id": "storm", "source": "ai", "scenes": ["s3"], "mood": "fear", "crossfade": 2.0 },
+  { "id": "win",   "source": "ai", "scenes": ["s4", "s5"], "mood": "pride" }
+]
+```
+
+- `scenes` (or `start`/`end` seconds) place each act on the timeline; a
+  track with only an `id` chains onto the previous track's end.
+- Each act is composed from **its own dominant sentence emotion** - the
+  28-emotion layer scores the act's sentences and `dominant_act_label()`
+  picks the feeling (neutral-aware: neutral keeps the act only when the
+  sentences back it up) - or from the pinned `mood`.
+- Neighbours blend with **equal-power crossfades** (`crossfade`, default
+  1.5s, sin^2/cos^2): the hand-off never dips to silence.
+- URL tracks work per act too; short clips loop within their window,
+  anything longer than window + crossfade is trimmed.
+- Fail-soft per track: a broken act is skipped and reported in
+  `meta.bgm.tracks`, the render never dies.
+- The gallery entry publishes the proof: `emotion` (model, dominant mix,
+  arc) and `bgm` (per-act moods, tempo, key, mood_source).
 
 ## Spec
 

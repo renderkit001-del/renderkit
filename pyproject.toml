@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renderkit"
-version = "8.0.0"
-description = "RenderKit v8: AI video engine - code-drawn visuals, agent-authored transitions, 28-emotion mood layer, AI background music, beat sync, Kokoro voice, Whisper captions, GitHub Actions parallel backend"
+version = "9.0.0"
+description = "RenderKit v9: AI video engine - multi-BGM storytelling composed per act from the 28-emotion layer, code-drawn visuals, agent-authored transitions, beat sync, Kokoro voice, Whisper captions, GitHub Actions parallel backend"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

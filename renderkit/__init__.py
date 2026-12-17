@@ -1,4 +1,4 @@
-"""RenderKit v8: turn HTML/CSS/JS scenes into 60fps video - drawn, felt and scored.
+"""RenderKit v9: turn HTML/CSS/JS scenes into 60fps video - drawn, felt, scored and scored to music.
 
 Modules:
 - spec: project/scene schema (what an AI agent writes)
@@ -10,7 +10,8 @@ Modules:
 - browser: Chromium frame renderer - deterministic clock, beat sync, RKFX,
   the v8 drawing kit (rk.vec/rk.human) and the emotion layer
 - emotion: the 28-emotion go_emotions scorer (keyless, fail-soft)
-- bgm: AI background music composed from the script's emotion arc
+- bgm: AI background music - one track (music) or one per act (bgm_tracks),
+  each composed from its own dominant emotion
 - transitions: the v8 authored-transition contract (zero prebuilt looks)
 - encode: FFmpeg segments, join, mux, posters, hover previews
 - render: prepare / render-chunk / join orchestrator
@@ -21,4 +22,4 @@ Modules:
 - mcp_server: MCP tools for AI agents
 """
 
-__version__ = "8.0.0"
+__version__ = "9.0.0"

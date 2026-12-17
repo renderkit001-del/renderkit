@@ -49,6 +49,15 @@ export const TRANSITION_V8_HINT =
   "window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx); drop the 'type' field. " +
   "See renderkit_transition_guide() for complete worked examples.";
 
+/** The 28 emotion labels (mirrors renderkit.spec.EMOTION_LABELS; test fails if it drifts). */
+export const MOOD_LABELS = [
+  "admiration", "amusement", "anger", "annoyance", "approval", "caring",
+  "confusion", "curiosity", "desire", "disappointment", "disapproval",
+  "disgust", "embarrassment", "excitement", "fear", "gratitude", "grief",
+  "joy", "love", "nervousness", "optimism", "pride", "realization",
+  "relief", "remorse", "sadness", "surprise", "neutral",
+];
+
 /** Mirrors renderkit.spec.KOKORO_VOICES; test/lint.test.ts fails if it drifts. */
 export const KOKORO_VOICES = [
   "af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore",
@@ -268,6 +277,45 @@ export function lintHeuristics(project: any): LintResult {
   const assetNames = (Array.isArray(p.assets) ? p.assets : []).map((a: any) => a?.name);
   for (const dupe of new Set(assetNames.filter((n: string, j: number) => n && assetNames.indexOf(n) !== j))) {
     errors.push(`project.assets: duplicate name '${dupe}'`);
+  }
+
+  // v9: multi-BGM storytelling mirrors renderkit.spec's own validators so a
+  // broken track list fails here, one second, instead of inside a dispatched
+  // Actions render, four minutes later.
+  const trackIds = (Array.isArray(p.bgm_tracks) ? p.bgm_tracks : []).map((t: any) => t?.id);
+  for (const dupe of new Set(trackIds.filter((n: string, j: number) => n && trackIds.indexOf(n) !== j))) {
+    errors.push(`project.bgm_tracks: duplicate id '${dupe}'`);
+  }
+  if (p.music != null && trackIds.length) {
+    errors.push(
+      "project: use either music (one whole-video track) or bgm_tracks (multi-act " +
+        "storytelling music), not both",
+    );
+  }
+  const sceneIds = new Set((Array.isArray(p.scenes) ? p.scenes : []).map((s: any) => s?.id));
+  (Array.isArray(p.bgm_tracks) ? p.bgm_tracks : []).forEach((t: any, i: number) => {
+    if (!t || typeof t !== "object") return;
+    const unknown = (Array.isArray(t.scenes) ? t.scenes : []).filter((s: any) => !sceneIds.has(s));
+    for (const s of unknown) errors.push(`project.bgm_tracks.${i}: references unknown scene id '${s}'`);
+    if (t.start != null && t.end != null && Number(t.end) <= Number(t.start)) {
+      errors.push(`project.bgm_tracks.${i}: end must be greater than start`);
+    }
+    if (i === 0 && t.start == null && !((Array.isArray(t.scenes) && t.scenes.length)) && t.end == null) {
+      errors.push(
+        `project.bgm_tracks.${i}: needs scenes, start or end so the engine can place it on the timeline`,
+      );
+    }
+    if (t.source && String(t.source).toLowerCase() === "ai" && t.mood && !MOOD_LABELS.includes(String(t.mood))) {
+      errors.push(
+        `project.bgm_tracks.${i}.mood: '${t.mood}' is not one of the 28 emotion labels`,
+      );
+    }
+  });
+  if (trackIds.length) {
+    suggestions.push(
+      "multi-BGM storytelling: each act is composed from its own dominant sentence emotion " +
+        "(28-emotion model) or its pinned mood, and neighbours blend with equal-power crossfades",
+    );
   }
 
   const projectTr = p.transition;
