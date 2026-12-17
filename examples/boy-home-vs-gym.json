@@ -18,7 +18,7 @@
   "captions": {
     "enabled": true,
     "max_words": 7,
-    "html": "{{words}}",
+    "html": "<div class='rk-line'>{{words}}</div>",
     "css": "#rk-caption-layer{display:flex;align-items:flex-end;justify-content:center}.rk-line{font:700 44px/1.25 'Arial Black',system-ui,sans-serif;color:#fff;background:rgba(8,10,14,.72);padding:14px 30px;border-radius:16px;border-bottom:6px solid hsl(var(--rk-emo-hue) 85% 60%);max-width:82%;text-align:center}.rk-w{display:inline-block;margin:0 .16em}.rk-active{color:hsl(var(--rk-emo-hue) 90% 70%)}"
   },
   "music": {
