@@ -53,7 +53,7 @@
     {
       "id": "eleven-hours",
       "narration": "Eleven hours until the launch. I open the editor with fresh coffee. The terminal blinks softly, waiting for me. Just one more feature, I tell myself. That is exactly how every long night begins.",
-      "html": "<div id=\"stage\"><div id=\"term\"></div></div>",
+      "html": "<div id=\"stage\"><div id=\"term\"></div><div id=\"cursor\"></div></div>",
       "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:#0a0f16 !important}\n#term{position:absolute;left:12%;top:16%;width:64%;color:#9ff3c3;font:26px/1.7 ui-monospace,monospace;white-space:pre-wrap;text-shadow:0 0 14px rgba(80,255,160,.35)}\n#cursor{position:absolute;width:12px;height:30px;background:#9ff3c3}\n",
       "js": "const lines = ['$ git checkout launch-night', '$ npm run build', 'vite v6 building...', 'modules 214 transformed', 'tests: 342 passed'];\nconst term = document.getElementById('term');\nconst cursor = document.getElementById('cursor');\nfunction tick() {\n  const chars = Math.floor(rk.t * 26);\n  let used = 0, out = '';\n  for (const l of lines) {\n    if (used >= chars) break;\n    out += l.slice(0, chars - used) + '\\n';\n    used += l.length;\n  }\n  term.textContent = out;\n  const rows = out.split('\\n');\n  cursor.style.left = 'calc(12% + ' + (rows[rows.length - 1].length * 15.6) + 'px)';\n  cursor.style.top = (192 + (rows.length - 1) * 44) + 'px';\n  cursor.style.opacity = String(rk.frame % 20 < 10 ? 1 : 0);\n  requestAnimationFrame(tick);\n}\ntick();\n",
       "transition": {
