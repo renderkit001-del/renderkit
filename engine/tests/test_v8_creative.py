@@ -230,7 +230,8 @@ def test_cookbook_and_guide_are_served():
     from renderkit.creative import creative_catalog, transition_guide, visual_cookbook
 
     cat = creative_catalog()
-    assert cat["version"] == "8"
+    assert cat["version"] == "8.1"  # v8.1: the motion-design layer joins the surface
+    assert "motion_design" in cat, "v8.1: the catalog must document scene.motion + rk.motion"
     assert "vec_human" in cat and "emotion" in cat
     assert "v8_authored" in cat["transitions"]
     cook = visual_cookbook("boy at home vs gym")
