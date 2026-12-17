@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import random as _random  # v9: jittered gallery retry backoff
 
 from .gallery_index import ensure_manifest, insert_entry, page_path
 import os
@@ -226,7 +227,9 @@ def publish_entry_to_github(
 
     def put(path: str, data: bytes, message: str) -> None:
         body: dict[str, Any] = {"message": message, "content": base64.b64encode(data).decode(), "branch": "gh-pages"}
-        for attempt in range(6):
+        for attempt in range(60):
+            if attempt:
+                _time.sleep(min(14, 2 + attempt) + _random.random() * 2)
             existing = get(path)
             if existing.status_code == 200:
                 body["sha"] = existing.json()["sha"]
@@ -234,7 +237,7 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
-                if e.status == 409 and attempt < 5:
+                if e.status == 409 and attempt < 59:
                     continue
                 raise
 
@@ -255,7 +258,9 @@ def publish_entry_to_github(
             "content": base64.b64encode(json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8")).decode(),
             "branch": "gh-pages",
         }
-        for attempt in range(6):
+        for attempt in range(60):
+            if attempt:
+                _time.sleep(min(14, 2 + attempt) + _random.random() * 2)
             _, sha = get_json(path)
             if sha:
                 body["sha"] = sha
@@ -263,7 +268,7 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
-                if e.status == 409 and attempt < 5:
+                if e.status == 409 and attempt < 59:
                     continue
                 raise
 
@@ -383,7 +388,7 @@ def publish_entry_to_github(
     acquire_lock()
     try:
         last_error: Exception | None = None
-        for attempt in range(20):
+        for attempt in range(60):
             try:
                 legacy_index, _ = get_json("media/index.json")
                 manifest, pages_to_upload = ensure_manifest(legacy_index)
@@ -407,11 +412,10 @@ def publish_entry_to_github(
                 }
             except g.GitHubError as e:
                 last_error = e
-                if e.status == 409 and attempt < 60:
+                if e.status == 409 and attempt < 59:
                     # v9 batch: 100 renders finish in waves and every join+publish
-                    # step hits gh-pages at once; 19 attempts starved under that
-                    # storm. 60 attempts with capped jittered backoff rides it out.
-                    import random as _random
+                    # step hits gh-pages at once; tight 5-retry loops starved
+                    # under that storm. 60 jittered attempts ride it out.
                     _time.sleep(min(15, 3 + attempt) + _random.random() * 3)
                     continue
                 raise
