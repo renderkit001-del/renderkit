@@ -1,0 +1,82 @@
+{
+  "id": "batch-probe-2",
+  "title": "Batch probe 2",
+  "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
+  "tags": [
+    "probe"
+  ],
+  "orientation": "horizontal",
+  "width": 1280,
+  "height": 720,
+  "fps": 30.0,
+  "frames": 120,
+  "duration": 4.0,
+  "scene_count": 1,
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 4.0,
+      "frames": 120,
+      "voice": "none"
+    }
+  ],
+  "voice": "silent",
+  "voice_provider": "none",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 0,
+  "caption_modes": {
+    "s1": {
+      "mode": "disabled",
+      "cues": 0
+    }
+  },
+  "placeholders": 0,
+  "chunks": 1,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "s1"
+      ],
+      "frames": 120,
+      "duration": 4.0
+    }
+  ],
+  "music": false,
+  "music_source": "",
+  "bgm": null,
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 0,
+    "dominant_mix": [],
+    "arc": []
+  },
+  "sfx_count": 0,
+  "sfx_auto": 0,
+  "transitions": {
+    "mode": "none",
+    "authored_boundaries": 0,
+    "scene_count": 1,
+    "authored_hooks": false,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T14:10:42Z",
+  "started_at": "2026-12-17T14:10:42Z",
+  "prepare_ms": 319,
+  "bytes": 71175,
+  "render_ms": 204487,
+  "total_ms": 204487,
+  "sha256": "b4f80b507328d59711ee7dd70c9dca6c52d64d8b623ea9340a24bc99da872fe5",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T14:14:06Z",
+  "join_ms": 978,
+  "fits_pages": true,
+  "has_captions": false,
+  "video_url_mode": "pages"
+}
