@@ -499,6 +499,48 @@ class RenderSettings(StrictModel):
     )
 
 
+class SceneMotion(StrictModel):
+    """v8.1: the declarative motion plan - cinematic motion without a line
+    of per-frame JS, for ANY agent.
+
+    Every value is a parameter, never a look: the camera, choreography,
+    kinetic typography, particles and parallax below are executed by the
+    engine's motion runtime each frame (deterministic, exact 60fps).
+    Scenes that animate via their own ``js`` skip the life floor automatically;
+    ``life`` decides what happens when nothing is authored at all.
+
+    life:  auto (default) = engine floor (slow camera drift + ambient dust)
+                     only when the scene has no motion anywhere - once the
+                     agent authors anything (plan or rk.motion calls) the
+                     floor is gone and the agent owns every pixel.
+        off/subtle/normal/rich = force the floor state explicitly.
+    camera:    {dolly, zoom, rotate, drift, shake, ease, seed} - dolly accepts
+               [x, y], {x, y}, a keyframe track [[t, [x, y]], ...] or
+               {from, to, dur, ease}; zoom/rotate take value or track too.
+               drift: {amp, speed, zoom} organic wander; shake: {amp, speed, rot}.
+    elements:  [{select, enter: {from: {x, y, scale, rot, skew, opacity,
+               blur}, dur, delay, stagger, order: linear|center|edges|random,
+               ease|spring: {frequency, damping}}, exit: {to, at, dur, ease},
+               idle: {bob|sway|wobble|breathe: {amp, speed}},
+               react: {on: word|cue, prop: scale|y|rot|opacity, amp, frequency,
+               damping}, origin, z}]
+    text:      [{select, units: word|char, effect: rise|slide|flip|blur|scale|
+               mask, from: {overrides}, dur, stagger, start, ease,
+               idle: {wave: {amp, speed, phase}}}]
+    particles: [{kind: dust|embers|snow|confetti|bokeh|sparks, count, hue,
+               size, alpha, vel, drift, shape, blend, z, mount, seed}]
+    parallax:  [{select, depth} - 0 pinned to the frame, 1 rides the camera,
+               negative inverts]
+    """
+
+    life: Literal["auto", "off", "subtle", "normal", "rich"] = "auto"
+    camera: dict[str, Any] | None = None
+    elements: list[dict[str, Any]] = Field(default_factory=list)
+    text: list[dict[str, Any]] = Field(default_factory=list)
+    particles: list[dict[str, Any]] = Field(default_factory=list)
+    parallax: list[dict[str, Any]] = Field(default_factory=list)
+
+
 class Scene(StrictModel):
     """One scene: free-form HTML/CSS/JS plus narration and images.
 
@@ -518,11 +560,17 @@ class Scene(StrictModel):
     images: list[ImageRef] = Field(default_factory=list, max_length=64)
     background: str = Field(default="#000000")
     data: dict[str, Any] = Field(default_factory=dict)
+    motion: SceneMotion | None = Field(
+        default=None,
+        description="v8.1: declarative motion plan (camera/elements/text/"
+                    "particles/parallax + life floor policy). Executed by the "
+                    "engine each frame; scene js may use rk.motion on top.",
+    )
     transition: Transition | None = Field(
         default=None,
-        description="v7: per-scene transition (entrance of this scene, exit "
-                    "of the previous one). Built-ins or 'auto' only - custom "
-                    "is project-level. Overrides project.transition.",
+        description="v8: per-scene authored transition code (html/css/js + "
+                    "duration). Overrides project.transition for this "
+                    "boundary; no prebuilt types exist anymore.",
     )
 
     @field_validator("id")
