@@ -33,6 +33,7 @@ from .timeline import (
     write_timing_files,
 )
 from .transitions import transitions_summary
+from .motion import motion_summary
 from .voice import resolve_scene_audio
 from . import emotion as emotion_layer
 
@@ -257,6 +258,7 @@ def prepare(
         "sfx_count": len(sfx_files),
         "sfx_auto": auto_sfx_count,
         "transitions": transitions_summary(project),
+        "motion": motion_summary(project),
         "created_at": now_iso(),
         "started_at": now_iso(),
         "prepare_ms": int((time.time() - t0) * 1000),
