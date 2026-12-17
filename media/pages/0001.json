@@ -2,6 +2,43 @@
   "page": 1,
   "videos": [
     {
+      "id": "batch-probe-1",
+      "title": "Batch probe 1",
+      "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
+      "tags": [
+        "probe"
+      ],
+      "orientation": "horizontal",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "duration": 4.0,
+      "duration_label": "0:04",
+      "created_at": "2026-12-17T14:10:46Z",
+      "scene_count": 1,
+      "voice": "silent",
+      "model": "code",
+      "render_ms": 159404,
+      "bytes": 66217,
+      "sha256": "e75610359b03aa548de9275f3d7a8293d475c5e9d1b877bdc0fbcf7e97e4ede9",
+      "poster": "media/batch-probe-1/poster.jpg",
+      "video_url": "media/batch-probe-1/video.mp4",
+      "captions_url": "media/batch-probe-1/captions.vtt",
+      "srt_url": "media/batch-probe-1/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-batch-probe-1/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agriiwo76jfwhqyy43m26iod34",
+        "machine_name": "renderkit-20261217-141325",
+        "url": "https://8080-agriiwo76jfwhqyy43m26iod34.instabox.tech",
+        "video_url": "https://8080-agriiwo76jfwhqyy43m26iod34.instabox.tech/video.mp4",
+        "expires_at": "2026-12-17T15:13:55Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/batch-probe-1/hover.mp4"
+    },
+    {
       "id": "renderkit-v8-audit-60",
       "title": "RenderKit v8, Audited in 60 Seconds",
       "description": "A 60-second honest audit of RenderKit v8, rendered live through the public MCP URL with zero local installation. Five hand-coded scenes: a link that renders a film, a boy at a desk as a 17-joint rig, the 28-emotion mood layer repainting the palette, the parallel GitHub Actions factory, and the score: 8.4/10 with the front door as the one thing v9 must fix.",
