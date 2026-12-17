@@ -1,0 +1,234 @@
+{
+  "id": "sea-two-moods-v9",
+  "title": "Two Moods of the Sea",
+  "description": "A calm morning sail turns into a screaming storm and back to gold. Multi-BGM v9: love, then fear, then relief - the music changes when the weather does. Waves, boat, lightning and captain drawn with rk.vec + rk.human.",
+  "tags": [
+    "v9",
+    "multi-bgm",
+    "emotion",
+    "sea",
+    "storm"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1561,
+  "duration": 26.017,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "calm-dawn",
+      "duration": 5.933,
+      "frames": 356,
+      "voice": "kokoro"
+    },
+    {
+      "id": "sailing",
+      "duration": 4.617,
+      "frames": 277,
+      "voice": "kokoro"
+    },
+    {
+      "id": "black-clouds",
+      "duration": 5.283,
+      "frames": 317,
+      "voice": "kokoro"
+    },
+    {
+      "id": "the-fight",
+      "duration": 5.517,
+      "frames": 331,
+      "voice": "kokoro"
+    },
+    {
+      "id": "exhale",
+      "duration": 4.667,
+      "frames": 280,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "af_heart",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 17,
+  "caption_modes": {
+    "calm-dawn": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "sailing": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "black-clouds": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "the-fight": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "exhale": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 0,
+  "chunks": 3,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "calm-dawn",
+        "sailing"
+      ],
+      "frames": 633,
+      "duration": 10.55
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "black-clouds",
+        "the-fight"
+      ],
+      "frames": 648,
+      "duration": 10.8
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "exhale"
+      ],
+      "frames": 280,
+      "duration": 4.67
+    }
+  ],
+  "music": true,
+  "music_source": "ai-tracks",
+  "bgm": {
+    "tracks": [
+      {
+        "id": "morning",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 1919500745,
+        "tempo": 72,
+        "key": "F",
+        "instruments": [
+          "Acoustic Grand",
+          "Pad 2 (warm)",
+          "French Horn"
+        ],
+        "drum_kit": "none",
+        "mood": "love",
+        "mood_source": "track.mood",
+        "start": 0.0,
+        "end": 10.55,
+        "crossfade": 2.0,
+        "source": "ai",
+        "decoded_s": 12.55
+      },
+      {
+        "id": "storm",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 2027283700,
+        "tempo": 116,
+        "key": "Cm",
+        "instruments": [
+          "String Ensemble 2",
+          "Timpani"
+        ],
+        "drum_kit": "TR-808",
+        "mood": "fear",
+        "mood_source": "track.mood",
+        "start": 10.55,
+        "end": 21.35,
+        "crossfade": 2.5,
+        "source": "ai",
+        "decoded_s": 13.3
+      },
+      {
+        "id": "after",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 1668992895,
+        "tempo": 72,
+        "key": "C",
+        "instruments": [
+          "Pad 1 (new age)",
+          "Flute"
+        ],
+        "drum_kit": "none",
+        "mood": "relief",
+        "mood_source": "track.mood",
+        "start": 21.35,
+        "end": 26.017,
+        "crossfade": 0.0,
+        "source": "ai",
+        "decoded_s": 4.667
+      }
+    ],
+    "mixed": true,
+    "wav": "bundle/audio/music.wav"
+  },
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 14,
+    "dominant_mix": [
+      {
+        "label": "neutral",
+        "count": 13
+      },
+      {
+        "label": "fear",
+        "count": 1
+      }
+    ],
+    "arc": [
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "fear",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral"
+    ]
+  },
+  "sfx_count": 6,
+  "sfx_auto": 6,
+  "transitions": {
+    "mode": "per-scene",
+    "authored_boundaries": 5,
+    "scene_count": 5,
+    "authored_hooks": true,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T15:16:51Z",
+  "started_at": "2026-12-17T15:16:51Z",
+  "prepare_ms": 235956,
+  "bytes": 4392073,
+  "render_ms": 650575,
+  "total_ms": 650575,
+  "sha256": "784edfc04043546a4f7b4512b358e9fe328578ceee9956f4820a171f30de2364",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T15:27:41Z",
+  "join_ms": 1797,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
