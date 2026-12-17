@@ -1,0 +1,147 @@
+{
+  "id": "boy-home-vs-gym",
+  "title": "Same Boy, Two Rooms - the environment does the work",
+  "description": "The v8 flagship: the script is DRAWN, not typed. A boy works at home vs the gym - both rooms built with rk.vec, the boy a posed rk.human figure typing and curling, the palette following the 28-emotion model, AI BGM composed from the arc, and a different authored transition on every boundary. No templates, no presets, no prebuilt looks.",
+  "tags": [
+    "v8",
+    "visual",
+    "figure",
+    "emotion",
+    "ai-bgm",
+    "authored-transitions"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1662,
+  "duration": 27.7,
+  "scene_count": 4,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 4.6,
+      "frames": 276,
+      "voice": "kokoro"
+    },
+    {
+      "id": "home",
+      "duration": 8.583,
+      "frames": 515,
+      "voice": "kokoro"
+    },
+    {
+      "id": "gym",
+      "duration": 8.517,
+      "frames": 511,
+      "voice": "kokoro"
+    },
+    {
+      "id": "payoff",
+      "duration": 6.0,
+      "frames": 360,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_onyx",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 18,
+  "caption_modes": {
+    "hook": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "home": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "gym": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "payoff": {
+      "mode": "whisper",
+      "cues": 5
+    }
+  },
+  "placeholders": 0,
+  "chunks": 2,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "hook",
+        "home"
+      ],
+      "frames": 791,
+      "duration": 13.18
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "gym",
+        "payoff"
+      ],
+      "frames": 871,
+      "duration": 14.52
+    }
+  ],
+  "music": false,
+  "music_source": "ai",
+  "bgm": null,
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 14,
+    "dominant_mix": [
+      {
+        "label": "neutral",
+        "count": 14
+      }
+    ],
+    "arc": [
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral"
+    ]
+  },
+  "sfx_count": 5,
+  "sfx_auto": 5,
+  "transitions": {
+    "mode": "per-scene",
+    "authored_boundaries": 4,
+    "scene_count": 4,
+    "authored_hooks": true,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T08:12:10Z",
+  "started_at": "2026-12-17T08:12:10Z",
+  "prepare_ms": 159481,
+  "bytes": 3381127,
+  "render_ms": 187309,
+  "total_ms": 187309,
+  "sha256": "9ec86842095dc96b61b48a177a7287c625378e1b1a3c35f5485135dedf9f5e90",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T08:15:17Z",
+  "join_ms": 1740,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
