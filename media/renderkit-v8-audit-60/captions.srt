@@ -1,0 +1,135 @@
+1
+00:00:00,200 --> 00:00:00,900
+No install.
+
+2
+00:00:01,160 --> 00:00:01,860
+No GPU.
+
+3
+00:00:02,020 --> 00:00:02,860
+No local anything.
+
+4
+00:00:03,420 --> 00:00:04,660
+This film was rendered by one
+
+5
+00:00:04,700 --> 00:00:06,660
+URL, on machines you never touched.
+
+6
+00:00:06,700 --> 00:00:08,400
+Sixty seconds, from a link to
+
+7
+00:00:08,440 --> 00:00:09,140
+a gallery.
+
+8
+00:00:10,250 --> 00:00:12,370
+RenderKit compiles a JSON spec into
+
+9
+00:00:12,410 --> 00:00:13,110
+real code.
+
+10
+00:00:13,470 --> 00:00:15,830
+Every frame is HTML, CSS and
+
+11
+00:00:15,870 --> 00:00:17,590
+JavaScript, drawn by the agent.
+
+12
+00:00:17,950 --> 00:00:18,890
+No template library.
+
+13
+00:00:19,390 --> 00:00:20,750
+That figure is a posable rig
+
+14
+00:00:20,790 --> 00:00:21,930
+with seventeen joints.
+
+15
+00:00:23,417 --> 00:00:24,797
+It scores each sentence across
+
+16
+00:00:24,837 --> 00:00:25,857
+twenty-eight emotions.
+
+17
+00:00:26,437 --> 00:00:28,077
+Joy, fear, pride, curiosity.
+
+18
+00:00:28,617 --> 00:00:29,657
+Then it repaints the room to
+
+19
+00:00:29,697 --> 00:00:30,277
+match.
+
+20
+00:00:30,317 --> 00:00:31,417
+You are watching a palette feel
+
+21
+00:00:31,457 --> 00:00:32,157
+the script.
+
+22
+00:00:33,367 --> 00:00:34,927
+The render runs in parallel on
+
+23
+00:00:34,967 --> 00:00:35,767
+GitHub Actions.
+
+24
+00:00:35,807 --> 00:00:37,667
+Twenty-eight films and thirty-seven
+
+25
+00:00:37,707 --> 00:00:39,387
+minutes of footage already sit in
+
+26
+00:00:39,427 --> 00:00:40,127
+one gallery.
+
+27
+00:00:40,427 --> 00:00:41,787
+Your laptop stays cold.
+
+28
+00:00:43,217 --> 00:00:44,597
+So, the honest score: eight point
+
+29
+00:00:44,637 --> 00:00:45,657
+four out of ten.
+
+30
+00:00:45,697 --> 00:00:46,857
+The art layer is excellent.
+
+31
+00:00:47,177 --> 00:00:48,057
+The front door is not.
+
+32
+00:00:48,577 --> 00:00:50,597
+Cloudflare bans half the MCP clients
+
+33
+00:00:50,637 --> 00:00:51,457
+before they knock.
+
+34
+00:00:51,777 --> 00:00:52,797
+v9 should open it.
