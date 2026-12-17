@@ -1,116 +1,13 @@
 {
   "id": "night-runner-v9",
-  "title": "The Night Runner",
-  "description": "A runner's 3am arc: doubt, the wall, first light, the finish. Multi-BGM v9: nervousness, fear, then pride - one AI-composed track per act. Runner, city and dawn drawn with rk.vec + rk.human.",
-  "tags": [
-    "v9",
-    "multi-bgm",
-    "emotion",
-    "runner",
-    "storytelling"
-  ],
-  "voice": {
-    "provider": "kokoro",
-    "voice": "am_michael"
-  },
-  "captions": {
-    "enabled": true
-  },
-  "sound": {
-    "auto": true
-  },
-  "bgm_tracks": [
-    {
-      "id": "doubt",
-      "source": "ai",
-      "scenes": [
-        "cold-open",
-        "heavy-legs"
-      ],
-      "mood": "nervousness",
-      "crossfade": 2
-    },
-    {
-      "id": "the-wall",
-      "source": "ai",
-      "scenes": [
-        "burning-lungs"
-      ],
-      "mood": "fear",
-      "crossfade": 2.5
-    },
-    {
-      "id": "dawn",
-      "source": "ai",
-      "scenes": [
-        "first-light",
-        "finish"
-      ],
-      "mood": "pride"
-    }
-  ],
+  "title": "retry probe",
   "scenes": [
     {
-      "id": "cold-open",
-      "narration": "Three in the morning, and I cannot sleep. The street is empty and cold. My breath makes little clouds under the streetlights. My name is Maya. Tonight I want to quit running forever.",
-      "html": "<div id=\"stage\"><div id=\"mount\"></div><div id=\"moon\"></div></div>",
-      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#moon{position:absolute;left:72%;top:11%;width:110px;height:110px;border-radius:50%;\nbackground:radial-gradient(circle at 38% 34%, #fff7e0, #cfd8e8 62%, #93a3bd);box-shadow:0 0 60px 18px rgba(207,222,244,.25)}\n",
-      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nfunction drawRunner(joints, opts) {\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  rk.human.draw(s, joints, opts, fig);\n  const m = rig.byId(joints);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#7c3aed'});\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 20, m.pelvis.y - 10, m.pelvis.x + 20, m.pelvis.y + 32, 19), {fill: '#111827'});\n}\n\nconst city = s.g('city');\nconst heights = [300, 470, 380, 560, 420, 620, 340, 500, 460, 380];\nheights.forEach(function (h, i) {\n  const x = i * 200, y = 890 - h;\n  rk.vec.add(city, rk.vec.roundRect(x + 10, y, 175, h, 6), {fill: i % 2 ? '#0d141f' : '#111a28'});\n  for (let w = 0; w < Math.floor(h / 90); w++) {\n    for (let c = 0; c < 3; c++) {\n      const lit = rk.hash(i * 31 + w * 7 + c) > .55;\n      rk.vec.add(city, rk.vec.roundRect(x + 26 + c * 52, y + 22 + w * 88, 30, 40, 3),\n        {fill: lit ? '#ffd76a' : '#1a2736', op: lit ? .8 : 1});\n    }\n  }\n});\nconst stars = s.g('stars');\nfor (let i = 0; i < 40; i++) {\n  const sx = rk.hash(i * 13, 1) * 1920, sy = rk.hash(i * 29, 5) * 620;\n  rk.vec.add(stars, rk.vec.ellipse(sx, sy, 1.8, 1.8), {fill: '#cfe2ff', op: .3 + .6 * rk.hash(i, 9)});\n}\nrk.vec.add(s.g('road'), rk.vec.roundRect(0, 890, 1920, 190, 0), {fill: '#0a0e15'});\nconst dashes = s.g('dashes');\nfor (let i = 0; i < 9; i++) rk.vec.add(dashes, rk.vec.roundRect(60 + i * 220, 960, 90, 6, 3), {fill: '#e8c35a', op: .35});\nconst rig = rk.human.rig({height: 430});\nfunction tick() {\n  drawRunner(rig.joints({\n    armL: 5 + Math.sin(rk.t * 1.5) * 2, armR: -5 - Math.sin(rk.t * 1.5) * 2,\n    legL: 3, legR: -3, spine: 2 + Math.sin(rk.t * 1.3) * 1.6,\n    head: Math.sin(rk.t * .8) * 2,\n  }, rk.t, {x: 1330, y: 905}),\n    {skin: '#f2d9c4', h: 430, hair: '#12151c', face: true, faceColor: '#12151c', limbR: 11});\n  requestAnimationFrame(tick);\n}\ntick();\n",
-      "transition": {
-        "duration": 0.8,
-        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = 'radial-gradient(circle at 50% 40%, transparent ' + (e * 70) + '%, #05070c ' + (e * 100) + '%)'; };"
-      }
-    },
-    {
-      "id": "heavy-legs",
-      "narration": "My legs feel like concrete. Every single step asks the same question. My shoes are heavy with rain. The whole city sleeps, and I do not. Why do I even try?",
-      "html": "<div id=\"stage\"><div id=\"mount\"></div><div id=\"rain\"></div></div>",
-      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#rain{position:absolute;inset:0;pointer-events:none;opacity:.5;\nbackground-image:repeating-linear-gradient(102deg, transparent 0 46px, rgba(160,190,230,.35) 46px 47.4px);\nanimation:rainfall 1.1s linear infinite}\n@keyframes rainfall{to{background-position:0 340px}}\n",
-      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nfunction drawRunner(joints, opts) {\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  rk.human.draw(s, joints, opts, fig);\n  const m = rig.byId(joints);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#7c3aed'});\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 20, m.pelvis.y - 10, m.pelvis.x + 20, m.pelvis.y + 32, 19), {fill: '#111827'});\n}\n\nconst city = s.g('city');\ncity.setAttribute('transform', 'translate(0 60) scale(1.06)');\n[520, 660, 580, 700, 620].forEach(function (h, i) {\n  rk.vec.add(city, rk.vec.roundRect(i * 400 + 40, 890 - h, 350, h, 8), {fill: '#0b111b'});\n});\nrk.vec.add(s.g('road'), rk.vec.roundRect(0, 890, 1920, 190, 0), {fill: '#080d14'});\nconst rig = rk.human.rig({height: 420});\nfunction tick() {\n  const t = rk.t * 2.1;\n  const sw = Math.sin(t * Math.PI) * 24;\n  drawRunner(rig.joints({\n    legL: sw * .8, legR: -sw * .8,\n    shinL: Math.max(0, Math.sin(t * Math.PI)) * 30,\n    shinR: Math.max(0, -Math.sin(t * Math.PI)) * 30,\n    armL: -sw * 1.05, armR: sw * 1.05, foreL: 16, foreR: 16,\n    spine: 6, chest: 3,\n  }, rk.t, {x: 930, y: 900 + Math.abs(Math.sin(t * Math.PI)) * -6}),\n    {skin: '#f2d9c4', h: 420, hair: '#12151c', face: true, faceColor: '#12151c', limbR: 11});\n  requestAnimationFrame(tick);\n}\ntick();\n",
-      "transition": {
-        "duration": 0.7,
-        "js": "(() => { let bars = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!bars) { ov.innerHTML = ''; bars = []; for (let i = 0; i < 12; i++) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:' + (100 / 12) + '%;top:-100%;bottom:0;background:linear-gradient(#233246,#0d141f);left:' + (i * 100 / 12) + '%;'; ov.appendChild(d); bars.push(d); } } const q = ctx.entering ? pin : pout; bars.forEach((d, i) => { const e = ctx.ease('outQuint', Math.max(0, Math.min(1, q * 1.4 - i * .04))); d.style.top = ctx.entering ? ((1 - e) * -100) + '%' : (e * 100) + '%'; }); ov.style.opacity = '1'; }; })()"
-      }
-    },
-    {
-      "id": "burning-lungs",
-      "narration": "My lungs are burning. My heartbeat is too loud in my ears. I want to stop so badly it hurts. I hate this moment with my whole body. And I keep running anyway.",
-      "html": "<div id=\"stage\"><div id=\"pulse\"></div><div id=\"mount\"></div></div>",
-      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#pulse{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%, rgba(255,60,60,.4), transparent 58%);\nopacity:calc(.18 + .8 * var(--rk-a-level, .3))}\n",
-      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nfunction drawRunner(joints, opts) {\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  rk.human.draw(s, joints, opts, fig);\n  const m = rig.byId(joints);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#7c3aed'});\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 20, m.pelvis.y - 10, m.pelvis.x + 20, m.pelvis.y + 32, 19), {fill: '#111827'});\n}\n\nconst breath = s.g('breath');\nrk.vec.add(s.g('road'), rk.vec.roundRect(0, 890, 1920, 190, 0), {fill: '#0a0d13'});\nconst rig = rk.human.rig({height: 400});\nfunction tick() {\n  breath.innerHTML = '';\n  for (let i = 0; i < 3; i++) {\n    const p = (rk.t * .5 + i * .33) % 1;\n    rk.vec.add(breath, rk.vec.ellipse(1060 + i * 18, 620 - p * 130, 16 * (1 - p) + 4, 12 * (1 - p) + 3), {fill: '#9fb6d4', op: .5 * (1 - p)});\n  }\n  const t = rk.t * 1.6;\n  const sw = Math.sin(t * Math.PI) * 18;\n  drawRunner(rig.joints({\n    legL: sw * .7, legR: -sw * .7,\n    shinL: Math.max(0, Math.sin(t * Math.PI)) * 24,\n    shinR: Math.max(0, -Math.sin(t * Math.PI)) * 24,\n    armL: -sw, armR: sw, foreL: 22, foreR: 22,\n    spine: 9, head: -4,\n  }, rk.t, {x: 950, y: 910}),\n    {skin: '#e7c4a8', h: 400, hair: '#12151c', face: true, faceColor: '#12151c', limbR: 11});\n  requestAnimationFrame(tick);\n}\ntick();\n",
-      "transition": {
-        "duration": 0.55,
-        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = '#200a0a'; el.style.filter = 'brightness(' + (1 + .9 * (1 - e)) + ') saturate(' + (1 + .8 * (1 - e)) + ')'; };"
-      }
-    },
-    {
-      "id": "first-light",
-      "narration": "Then the sky cracks open, slow and gold. I suddenly understand something true. The pain was never the wall. The pain was the door. I am already on the other side of it.",
-      "html": "<div id=\"stage\"><div id=\"sun\"></div><div id=\"mount\"></div></div>",
-      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#sun{position:absolute;left:50%;top:64%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);\nbackground:radial-gradient(circle, #ffd9a0 0%, #ffb347 34%, rgba(255,140,40,0) 72%)}\n",
-      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nfunction drawRunner(joints, opts) {\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  rk.human.draw(s, joints, opts, fig);\n  const m = rig.byId(joints);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#7c3aed'});\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 20, m.pelvis.y - 10, m.pelvis.x + 20, m.pelvis.y + 32, 19), {fill: '#111827'});\n}\n\nconst rig = rk.human.rig({height: 430});\nconst sun = document.getElementById('sun');\nconst stage = document.getElementById('stage');\nfunction tick() {\n  const p = Math.min(1, rk.t / (rk.duration * .55));\n  stage.style.background = 'linear-gradient(hsl(' + (222 - p * 30) + ' 45% ' + (7 + p * 9) + '%), hsl(' + (230 - p * 175) + ' 70% ' + (10 + p * 46) + '%))';\n  sun.style.width = sun.style.height = (p * 1400) + 'px';\n  drawRunner(rig.joints({\n    armL: 8 + p * 10, armR: -8 - p * 24,\n    legL: 3, legR: -3,\n    spine: 3 - p * 4, head: 4 - p * 16,\n  }, rk.t, {x: 950, y: 900}),\n    {skin: '#f2d9c4', h: 430, hair: '#12151c', face: true, faceColor: '#12151c', limbR: 11});\n  requestAnimationFrame(tick);\n}\ntick();\n",
-      "transition": {
-        "duration": 0.8,
-        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = 'radial-gradient(circle at 50% 66%, transparent ' + (e * 62) + '%, rgba(255,190,110,.9) ' + (e * 88) + '%, #170d05 ' + (e * 105) + '%)'; el.style.filter = 'brightness(' + (.8 + .5 * e) + ')'; };"
-      }
-    },
-    {
-      "id": "finish",
-      "narration": "I am not the girl who quit tonight. I am the girl who finished the run. The morning belongs to runners like me. And tomorrow night, I will go out and do it all again.",
-      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
-      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:linear-gradient(hsl(32 80% 26%), hsl(45 90% 64%)) !important}\n",
-      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nfunction drawRunner(joints, opts) {\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  rk.human.draw(s, joints, opts, fig);\n  const m = rig.byId(joints);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#7c3aed'});\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 20, m.pelvis.y - 10, m.pelvis.x + 20, m.pelvis.y + 32, 19), {fill: '#111827'});\n}\n\nconst road = s.g('road');\nrk.vec.add(road, rk.vec.poly([[0, 1080], [620, 760], [1300, 760], [1920, 1080]], true), {fill: '#2b2333'});\nfor (let i = 0; i < 6; i++) {\n  const p = .18 + i * .13;\n  rk.vec.add(road, rk.vec.capsule(960 - 400 * p, 760 + 330 * p, 960 + 400 * p, 760 + 330 * p, 3), {fill: '#ffd76a', op: .5 - i * .07});\n}\nconst conf = s.g('confetti');\nconst rig = rk.human.rig({height: 450});\nfunction tick() {\n  conf.innerHTML = '';\n  for (let i = 0; i < 26; i++) {\n    const p = (rk.t * .34 + rk.hash(i * 17, 3) * 2) % 1;\n    const x = rk.hash(i * 7, 11) * 1920, y = p * 760;\n    rk.vec.add(conf, rk.vec.star(x, y, 7, 3, 5, rk.t * 2 + i), {fill: i % 3 ? '#ffd76a' : '#ff8fab', op: 1 - p});\n  }\n  const t = rk.t * 3.1;\n  const sw = Math.sin(t * Math.PI) * 28;\n  drawRunner(rig.joints({\n    legL: sw * .85, legR: -sw * .85,\n    shinL: Math.max(0, Math.sin(t * Math.PI)) * 36,\n    shinR: Math.max(0, -Math.sin(t * Math.PI)) * 36,\n    armL: -sw * 1.15, armR: sw * 1.15, foreL: 20, foreR: 20,\n    spine: 8, chest: 4, head: -3,\n  }, rk.t, {x: 940, y: 880 + Math.abs(Math.sin(t * Math.PI)) * -9}),\n    {skin: '#f2d9c4', h: 450, hair: '#12151c', face: true, faceColor: '#12151c', limbR: 11});\n  requestAnimationFrame(tick);\n}\ntick();\n",
-      "transition": {
-        "duration": 0.7,
-        "js": "(() => { let panels = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!panels) { ov.innerHTML = ''; panels = []; for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:14.28%;top:0;bottom:0;background:' + ctx.data.colors[i % ctx.data.colors.length] + ';left:' + (i * 100 / 14) + '%;'; ov.appendChild(d); panels.push(d); } } const q = ctx.entering ? pin : pout; panels.forEach((d, i) => { const e = ctx.ease('outQuint', Math.max(0, Math.min(1, q * 1.5 - i * .05))); d.style.transform = 'translateY(' + (ctx.entering ? (1 - e) * 100 : e * -100) + '%)'; }); ov.style.opacity = '1'; }; })()",
-        "data": {
-          "colors": [
-            "#ffd76a",
-            "#ff8fab",
-            "#ffb347"
-          ]
-        }
-      }
+      "id": "s",
+      "duration": 4,
+      "html": "<div>x</div>",
+      "css": "div{color:#fff}",
+      "js": ""
     }
   ]
 }
