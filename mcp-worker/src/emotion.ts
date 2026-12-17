@@ -80,7 +80,7 @@ export const EMOTION_LEXICON: Record<string, string[]> = {
 export function lexiconScores(text: string): { scores: Record<string, number>; dominant: string; mood: typeof MOODS[string] } {
   const t = ` ${text.toLowerCase().replace(/[^a-z'\s]/g, " ")} `;
   const scores: Record<string, number> = {};
-  for (const labels of Object.values(EMOTION_LEXICON)) for (const l of labels) scores[l] = 0;
+  for (const label of Object.keys(EMOTION_LEXICON)) scores[label] = 0;
   scores.neutral = 0;
   for (const [label, words] of Object.entries(EMOTION_LEXICON)) {
     for (const word of words) {

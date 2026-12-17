@@ -15,6 +15,14 @@ test("the worker emotion preview scores clearly emotional lines", () => {
   assert.ok(["pride", "joy", "realization"].includes(proud.dominant), proud.dominant);
 });
 
+test("scores are keyed by the 28 labels, never by lexicon cue words", () => {
+  const out = lexiconScores("I am terrified and shaking");
+  const keys = Object.keys(out.scores).sort();
+  assert.equal(keys.length, 28, JSON.stringify(keys));
+  assert.ok(keys.includes("fear") && keys.includes("neutral"));
+  assert.ok(!keys.includes("terrified") && !keys.includes("adore"), JSON.stringify(keys));
+});
+
 test("the worker emotion preview keeps expository lines neutral", () => {
   const flat = lexiconScores("HTML for the layout, CSS for the look, JavaScript for the motion.");
   assert.equal(flat.dominant, "neutral");

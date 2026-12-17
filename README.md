@@ -281,6 +281,7 @@ renderkit instabox cleanup --max-age 6
 | AI SFX fails to start | First run downloads ~1.76GB into `~/.cache/renderkit`; ensure disk/network. The model is ungated and needs no HF token. |
 | Image without a url | No AI generation exists in v6: a prompt-only image renders the deterministic designed fallback. Draw the visual in HTML/CSS/JS or supply a direct image url. |
 | `renderkit mcp` HTTP 404 | Mount path must match the client URL (`--path /mcp` → `https://host/mcp`). |
+| Worker returns `error code: 1010` (403) | Cloudflare's Browser Integrity Check bans the **default stdlib `Python-urllib` User-Agent** on workers.dev. Send any custom UA (`User-Agent: renderkit-agent/1.0`) — `requests`, `httpx`, node, curl and every real MCP client are unaffected. |
 
 ## Examples
 

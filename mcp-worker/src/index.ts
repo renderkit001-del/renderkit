@@ -1057,6 +1057,8 @@ export default {
           tools: 27,
           quickstart:
             "POST /mcp JSON-RPC (initialize -> tools/call renderkit_start_here -> tools/call renderkit_render_video). Zero install: rendering runs in GitHub Actions and publishes to the gallery.",
+          note_stdlib_clients:
+            "Cloudflare's Browser Integrity Check (error 1010) blocks the DEFAULT stdlib Python-urllib User-Agent on workers.dev. Set any custom UA header (User-Agent: renderkit-agent/1.0) and you are through - requests/httpx/node/curl and every normal MCP client are unaffected.",
         });
       }
       if (url.pathname === "/.well-known/mcp.json") {
