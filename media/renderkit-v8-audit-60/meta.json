@@ -1,0 +1,204 @@
+{
+  "id": "renderkit-v8-audit-60",
+  "title": "RenderKit v8, Audited in 60 Seconds",
+  "description": "A 60-second honest audit of RenderKit v8, rendered live through the public MCP URL with zero local installation. Five hand-coded scenes: a link that renders a film, a boy at a desk as a 17-joint rig, the 28-emotion mood layer repainting the palette, the parallel GitHub Actions factory, and the score: 8.4/10 with the front door as the one thing v9 must fix.",
+  "tags": [
+    "v8",
+    "audit",
+    "zero-install",
+    "60fps",
+    "rk.vec",
+    "rk.human",
+    "emotion",
+    "ai-bgm"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 3233,
+  "duration": 53.883,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "link",
+      "duration": 10.05,
+      "frames": 603,
+      "voice": "kokoro"
+    },
+    {
+      "id": "engine",
+      "duration": 13.167,
+      "frames": 790,
+      "voice": "kokoro"
+    },
+    {
+      "id": "mood",
+      "duration": 9.95,
+      "frames": 597,
+      "voice": "kokoro"
+    },
+    {
+      "id": "factory",
+      "duration": 9.85,
+      "frames": 591,
+      "voice": "kokoro"
+    },
+    {
+      "id": "verdict",
+      "duration": 10.867,
+      "frames": 652,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_onyx",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "small.en",
+  "caption_cues": 34,
+  "caption_modes": {
+    "link": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "engine": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "mood": {
+      "mode": "whisper",
+      "cues": 7
+    },
+    "factory": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "verdict": {
+      "mode": "whisper",
+      "cues": 7
+    }
+  },
+  "placeholders": 0,
+  "chunks": 5,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "link"
+      ],
+      "frames": 603,
+      "duration": 10.05
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "engine"
+      ],
+      "frames": 790,
+      "duration": 13.17
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "mood"
+      ],
+      "frames": 597,
+      "duration": 9.95
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "factory"
+      ],
+      "frames": 591,
+      "duration": 9.85
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "verdict"
+      ],
+      "frames": 652,
+      "duration": 10.87
+    }
+  ],
+  "music": true,
+  "music_source": "ai",
+  "bgm": {
+    "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+    "renderer": "fluidsynth-cli",
+    "seed": 312346338,
+    "tempo": 96,
+    "key": "C",
+    "instruments": [
+      "Pad 1 (new age)",
+      "Electric Piano 1"
+    ],
+    "drum_kit": "none",
+    "mood_source": "emotion arc",
+    "composed_events": 172,
+    "composed_duration_s": 164.375,
+    "seconds": 53.88333333333333,
+    "wav": "bundle/audio/music.wav"
+  },
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 21,
+    "dominant_mix": [
+      {
+        "label": "neutral",
+        "count": 21
+      }
+    ],
+    "arc": [
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral"
+    ]
+  },
+  "sfx_count": 6,
+  "sfx_auto": 6,
+  "transitions": {
+    "mode": "per-scene",
+    "authored_boundaries": 5,
+    "scene_count": 5,
+    "authored_hooks": true,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T14:05:50Z",
+  "started_at": "2026-12-17T14:05:50Z",
+  "prepare_ms": 220080,
+  "bytes": 8782431,
+  "render_ms": 255650,
+  "total_ms": 255650,
+  "sha256": "b7cd6d78f28c5d49f0a27f69ff1c500e6e24aa1f2af521166a32d4db5287ee4e",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T14:10:05Z",
+  "join_ms": 1991,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
