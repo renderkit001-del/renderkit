@@ -1,6 +1,7 @@
 """Static gallery builder: merge rendered videos into the Pages index.json."""
 from __future__ import annotations
 
+import time as _time  # module-level: retry backoff uses it in nested closures
 import datetime as dt
 import hashlib
 import json
@@ -326,7 +327,6 @@ def publish_entry_to_github(
         instabox=instabox,
     )
     entry["hover"] = hover_url
-    import time as _time
 
     lock_path = "media/.gallery.lock"
 
