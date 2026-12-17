@@ -1,0 +1,90 @@
+{
+  "version": "8.1",
+  "philosophy": "A video that explains only with text is a slide, and a scene that does not move is a photo. v8.1 makes EVERY video move like a professional edit: author a compact motion plan per scene (or call rk.motion from scene js) and the engine choreographs it every frame. No per-frame JS bookkeeping, no frameworks, no downloaded animation libraries. And if a scene would otherwise sit frozen, the engine life floor keeps it alive - the floor never runs when the agent authors motion, and it can be forced off with life:'off'.",
+  "contract": {
+    "declarative_plan": "scene.motion = {life, camera, elements, text, particles, parallax} - the engine registers and applies everything every frame. A whole cinematic scene can be 10 lines of JSON.",
+    "js_api": "rk.motion.cam(spec) | .el(sel, spec) | .stagger(sel, spec) | .text(sel, opts) | .particles(mount, spec) | .parallax(sel, depth) | .plan(plan) | .clear() | .noFloor() - register once from scene js (usually top-level, before the first frame); the motion tick does the rest. Register-and-forget: never write a rAF loop for these.",
+    "life_floor": "life: 'auto' (default) - if the scene has NO motion plan, NO rk.motion calls and NO animating js, the engine adds a subtle emotion-aware camera drift + ambient dust so no frame is ever frozen. Author ANY motion (or set life:'off') and the floor is gone - the agent owns every pixel. 'subtle' 0.5x / 'normal' 1x / 'rich' 1.7x force it explicitly. Graphic captures (thumbnails/banners/logos) never take the floor.",
+    "camera_wrapper": "The camera transforms #rk-cam, a wrapper the engine creates around the scene content, so authored transitions keep full control of #rk-scene. Target elements by your own ids/classes; avoid '#rk-scene > *' selectors in scene css. Live camera state is mirrored to css vars --rk-cam-x / --rk-cam-y / --rk-cam-zoom.",
+    "overscan": "Dolly/tracking moves expose stage edges when zoom is 1. Keep zoom >= 1 + (move_px / stage_size), or design content ~5% larger than the frame for pans. The life floor is overscan-safe already.",
+    "sync": "react:{on:'word'|'cue'} pulses an element on every spoken word/cue with a spring (anticipation dip -> overshoot -> settle) - figure animation locked to narration with zero timing code. Combine with rk.sentence / rk.emotion / rk.audio for scene-scale reactions, and --rk-cam-* vars for css that follows the camera.",
+    "determinism": "All motion derives from (t, params, seeds) - seeded rng/noise, analytic springs, keyframe tracks. Seeking backwards replays exactly; two renders are byte-identical."
+  },
+  "camera_params": {
+    "dolly": "[x, y] | {x, y} | track [[t, [x, y]], ...] | {from: [x, y], to: [x, y], dur, ease} - px/frame offset the camera moves",
+    "zoom": "number | track | {from, to, dur, ease} - 1 = neutral, >1 pushes in (keep overscan in mind)",
+    "rotate": "number | track | {from, to, dur, ease} - degrees",
+    "drift": "{amp, speed, zoom} - organic fbm wander (amp px); the cinematic 'alive camera'",
+    "shake": "{amp, speed, rot} - handheld micro-shake (amp px)",
+    "ease": "default ease name for this camera's tracks (linear/quad/cubic/quart/expo/sine/back/elastic/bounce, in/out/inOut)",
+    "seed": "number|string - change for a different drift/noise personality"
+  },
+  "element_params": {
+    "select": "css selector (resolved once found; new DOM is retried for ~4s)",
+    "enter.from": "{x, y, scale, rot, skew, opacity, blur} - the pose/opacity/blur the element starts from",
+    "enter.dur/.delay/.stagger": "seconds; delay applies to the whole group, stagger to each next element",
+    "enter.order": "linear | center | edges | random | reverse - wave direction across the selection",
+    "enter.ease|spring": "ease name, or spring:{frequency, damping} for overshoot physics",
+    "exit.to/.at/.dur/.ease": "target pose at second 'at' - e.g. title leaves before the next scene",
+    "idle.bob/.sway/.wobble/.breathe": "{amp, speed} - continuous seeded life (y/x/rotation/scale)",
+    "react.on/.prop/.amp": "on: word|cue; prop: scale|y|rot|opacity; amp scales the spring pulse",
+    "origin": "transform-origin for this element",
+    "z": "z-index override"
+  },
+  "text_params": {
+    "select": "element whose TEXT gets split (plain text content)",
+    "units": "word | char",
+    "effect": "rise | slide | flip | blur | scale | mask - starting poses, fully overridable via from",
+    "from": "{x, y (em, font-relative), rx, scale, blurFs, opacity, clip, ease} - merge onto the effect",
+    "dur/.stagger/.start": "seconds per unit; stagger 0.02-0.08 reads best",
+    "idle.wave": "{amp, speed, phase} - continuous per-unit bob after the reveal",
+    "note": "units become span.rk-u (inline-block); the original text is kept as aria-label"
+  },
+  "particles_params": {
+    "kind": "dust | embers | snow | confetti | bokeh | sparks (a kind is just a starting param set)",
+    "count": "how many (life floor uses 8-130 by emotion energy)",
+    "hue": "number | [from, to] | 'emo' (follows the 28-emotion mood hue) | 'rainbow'",
+    "size": "[min, max] px",
+    "vel": "[[vx0, vx1], [vy0, vy1]] px/s per particle (seeded inside the range)",
+    "alpha": "[min, max]",
+    "drift": "fbm wind px",
+    "shape": "dot | soft | rect | streak",
+    "blend": "lighter (glow) | source-over",
+    "z": "z-index of the canvas, mount: selector to attach inside (default scene root)"
+  },
+  "worked_examples": {
+    "cinematic_push_in": {
+      "scene.motion": "{life: 'off', camera: {dolly: [0, 24], zoom: {from: 1.14, to: 1.02, dur: 3.2, ease: 'inOutSine'}, drift: {amp: 7, speed: 0.05}, rotate: {from: -1.2, to: 0, dur: 3.2}}, particles: [{kind: 'dust', count: 46}], text: [{select: 'h1', effect: 'rise', stagger: 0.07}]}",
+      "why": "slow push + drift reads 'cinematic' instantly; kinetic title lands on top"
+    },
+    "staggered_cards": {
+      "scene.motion": "{elements: [{select: '.card', enter: {from: {y: 90, scale: 0.9, opacity: 0, blur: 6}, dur: 0.8, stagger: 0.11, order: 'center', ease: 'outExpo'}, idle: {breathe: {amp: 0.015, speed: 0.35}}}]}",
+      "why": "center-out wave + outExpo = the 'premium UI reel' entrance"
+    },
+    "word_pop_figures": {
+      "scene.motion": "{elements: [{select: '#figure', react: {on: 'word', prop: 'scale', amp: 0.07, frequency: 2.4, damping: 0.4}, idle: {bob: {amp: 4, speed: 0.7}}}]}",
+      "why": "every spoken word makes the drawing pulse - sentence-to-visual lock with zero timing math"
+    },
+    "vertical_gym_energy": {
+      "scene.motion": "{camera: {zoom: {from: 1.05, to: 1.12, dur: 4, ease: 'inOutQuad'}, shake: {amp: 1.6, speed: 2.8}}, particles: [{kind: 'embers', count: 40, hue: [18, 40]}], text: [{select: '.hook', units: 'char', effect: 'flip', stagger: 0.03, dur: 0.5}]}",
+      "why": "shake+push for training intensity, embers carry the heat, char-flip hook stops the scroll"
+    },
+    "parallax_world": {
+      "scene.motion": "{camera: {dolly: {from: [-60, 10], to: [60, -10], dur: 5, ease: 'inOutSine'}, zoom: 1.08}, parallax: [{select: '.bg-far', depth: 0.25}, {select: '.bg-mid', depth: 0.6}, {select: '.hero', depth: 1.15}], particles: [{kind: 'bokeh', count: 14}]}",
+      "why": "depth>1 overshoots the camera = foreground moves FASTER, instant 2.5D depth"
+    },
+    "js_api_full_control": "// scene js - same power, imperative form:\nrk.motion.cam({zoom: {from: 1.12, to: 1.0, dur: 2.5, ease: 'outCubic'}});\nrk.motion.stagger('.stat', {enter: {from: {y: 64, opacity: 0}, dur: 0.7, stagger: 0.09, order: 'random'}});\nrk.motion.text('#title', {units: 'word', effect: 'blur', stagger: 0.06});\nrk.motion.particles(null, {kind: 'sparks', count: 60});\nrk.motion.el('#logo', {enter: {from: {scale: 0, rot: -16}, spring: {frequency: 1.8, damping: 0.5}}});",
+    "exit_before_the_cut": "{elements: [{select: '.title-card', enter: {from: {y: 60, opacity: 0}, dur: 0.7}, exit: {to: {y: -80, opacity: 0, blur: 4}, at: 3.4, dur: 0.5, ease: 'inQuad'}}]}"
+  },
+  "recipes": [
+    "Every scene needs a camera opinion: at minimum a 1.03-1.10 push or a dolly track - static cameras are what made renders look cheap",
+    "Match camera mood to emotion energy: rk.emotion.energy > 0.6 -> shake + faster push; < 0.35 -> slow drift only",
+    "Stagger 0.05-0.12s per element; 'center' for reveals, 'edges' for grids, 'random' with a seed for confetti energy",
+    "Kinetic text: word units for hooks, char units for logos/short titles; add idle.wave so revealed text keeps breathing",
+    "One particle field per scene maximum, count 20-60; 'dust' for calm, 'embers' for heat, 'sparks' for reveals, 'confetti' for payoffs",
+    "Use react.on:'word' on the main visual (figure/logo/graph) - the animation lock to narration is what separates premium from slideshow",
+    "Set enter.blur > 0 and clear it in the same move: blur-in sells depth-of-field for free",
+    "life:'rich' on calm b-roll scenes gives documentary drift without authoring anything",
+    "Force life:'off' when a scene's own js animates everything - the floor never runs on top of authored motion anyway"
+  ]
+}
