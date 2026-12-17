@@ -2,6 +2,43 @@
   "page": 1,
   "videos": [
     {
+      "id": "batch-probe-2",
+      "title": "Batch probe 2",
+      "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
+      "tags": [
+        "probe"
+      ],
+      "orientation": "horizontal",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "duration": 4.0,
+      "duration_label": "0:04",
+      "created_at": "2026-12-17T14:10:42Z",
+      "scene_count": 1,
+      "voice": "silent",
+      "model": "code",
+      "render_ms": 204487,
+      "bytes": 71175,
+      "sha256": "b4f80b507328d59711ee7dd70c9dca6c52d64d8b623ea9340a24bc99da872fe5",
+      "poster": "media/batch-probe-2/poster.jpg",
+      "video_url": "media/batch-probe-2/video.mp4",
+      "captions_url": "media/batch-probe-2/captions.vtt",
+      "srt_url": "media/batch-probe-2/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-batch-probe-2/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agriiwt7xumc4builoguuuzyme",
+        "machine_name": "renderkit-20261217-141406",
+        "url": "https://8080-agriiwt7xumc4builoguuuzyme.instabox.tech",
+        "video_url": "https://8080-agriiwt7xumc4builoguuuzyme.instabox.tech/video.mp4",
+        "expires_at": "2026-12-17T15:14:23Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/batch-probe-2/hover.mp4"
+    },
+    {
       "id": "batch-probe-1",
       "title": "Batch probe 1",
       "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
