@@ -45,6 +45,13 @@ from .transitions import normalize_transition, resolve_scene_transitions
 CLOCK_JS = r"""
 (() => {
   const INIT = window.__RK_INIT || {};
+  // Publish the payload for the layers that load AFTER the clock (RKMotion
+  // reads window.__RK_INIT for the scene's motion plan). When the engine
+  // inlines the payload through the replace() the const above IS the data -
+  // without this line window.__RK_INIT stays undefined and the motion layer
+  // would only ever see the life floor. (v8.1 bug caught by the real-stage
+  // debug: smoke tests must never be the only caller that sets it.)
+  try { window.__RK_INIT = INIT; } catch (e) {}
   const RK = window.__RK = {
     t: 0, frame: 0, fps: INIT.fps || 60, duration: INIT.duration || 0,
     scene: INIT.scene || '', data: INIT.data || {}, project: INIT.project || {},
@@ -608,6 +615,12 @@ CLOCK_JS = r"""
     syncSentence(t);
     if (!swapsInited) initAutoSwaps();
     updateSwaps(t);
+    // v8.1: the motion-design layer (camera, choreography, kinetic type,
+    // particles, parallax, life floor). Guarded: stages built before the
+    // module (or with it disabled) keep rendering exactly as before.
+    if (window.__rkMotionTick) {
+      try { window.__rkMotionTick(t); } catch (e) { console.error(e); }
+    }
     setVar('--rk-sentence', String(sentence.index));
     setVar('--rk-sentences', String(sentence.count));
     setVar('--rk-sp', sentence.progress.toFixed(4));
@@ -1259,6 +1272,668 @@ RKV_JS = r"""
 })();
 """
 
+# RKMotion (v8.1): the motion-design layer. The v8 "draw-it" release made
+# every pixel code-drawn; this release makes every pixel MOVE like a
+# professional edit. Like RKFX and RKV these are construction tools, not
+# looks: a parametric camera, element choreography, kinetic typography,
+# deterministic particles and depth parallax the AI agent composes freely.
+#
+# Two quality guarantees ship in the engine itself, so ALL videos improve -
+# not just the ones where the agent wrote good motion code:
+#
+# - **Register-and-forget**: rk.motion.cam/el/stagger/text/particles/parallax
+#   register once (from scene JS or the declarative scene.motion plan); the
+#   frame driver applies them every frame. No per-frame bookkeeping.
+# - **The life floor** (scene.motion.life, default "auto"): a scene with no
+#   authored motion is never allowed to sit frozen - the engine adds a subtle
+#   deterministic camera drift + ambient dust, intensity aware of the emotion
+#   layer. Any authored motion (or life:"off") removes the floor; the agent
+#   always owns the frame.
+#
+# Everything is a pure function of (t, params, seeds): deterministic,
+# byte-identical rerenders and exact 60fps survive. See docs/MOTION.md.
+RKM_JS = r"""
+(() => {
+  const rk = window.rk;
+  const INIT = window.__RK_INIT || {};
+  if (!rk) return;
+  const M = {
+    items: [],        // {kind, apply(t, camState)}
+    cam: null,        // resolved camera (null = none)
+    camEl: null,      // the #rk-cam wrapper
+    wrapped: false,
+    floor: false,    // life floor active?
+    floorBlocked: false,
+    started: false,
+    last: { x: 0, y: 0, zoom: 1, rot: 0 },
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sHash = (s) => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  const seedOf = (v) => (typeof v === 'number' && isFinite(v)) ? (v | 0)
+    : sHash(String((INIT.scene || '') + '#' + (v === undefined ? '' : v)));
+  const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
+
+  // value-or-track: number | [[t,v],...] | {track, ease} | {from,to,dur,ease}.
+  // Pure function of t; dolly accepts [x, y] / {x, y} pairs too.
+  function vot(v, t, ease, base) {
+    if (v === undefined || v === null) return base;
+    if (typeof v === 'number') return v;
+    if (Array.isArray(v) && v.length && Array.isArray(v[0])) return rk.track(v, t, ease);
+    if (v && typeof v === 'object') {
+      if (v.track) return rk.track(v.track, t, v.ease || ease);
+      if (v.from !== undefined || v.to !== undefined) {
+        return rk.track([[0, num(v.from, base)], [num(v.dur, 1), num(v.to, base)]], t, v.ease || ease);
+      }
+    }
+    return base;
+  }
+
+  // ------------------------------------------------------------- the camera
+  // Wraps the scene content in #rk-cam so authored transitions keep full
+  // control of #rk-scene and the camera never fights them.
+  function camWrap() {
+    if (M.wrapped) return M.camEl;
+    const scene = document.getElementById('rk-scene');
+    if (!scene) return null;
+    const wrapEl = document.createElement('div');
+    wrapEl.id = 'rk-cam';
+    wrapEl.setAttribute('style',
+      'position:absolute;inset:0;transform-origin:center center;will-change:transform');
+    const kids = Array.prototype.slice.call(scene.children);
+    for (const k of kids) wrapEl.appendChild(k);
+    scene.appendChild(wrapEl);
+    M.wrapped = true;
+    M.camEl = wrapEl;
+    return wrapEl;
+  }
+
+  function camResolve(spec) {
+    spec = spec || {};
+    const dolly = spec.dolly;
+    const dollyXY = (t) => {
+      let x = 0, y = 0;
+      if (Array.isArray(dolly) && dolly.length === 2 && typeof dolly[0] === 'number') {
+        x = dolly[0]; y = dolly[1];
+      } else if (dolly && typeof dolly === 'object' && !Array.isArray(dolly)
+                 && dolly.track === undefined && dolly.from === undefined && !Array.isArray(dolly)) {
+        x = vot(dolly.x, t, spec.ease, 0); y = vot(dolly.y, t, spec.ease, 0);
+      } else if (dolly) {
+        const p = vot(dolly, t, spec.ease, [0, 0]);
+        if (Array.isArray(p)) { x = p[0] || 0; y = p[1] || 0; }
+      }
+      return [x, y];
+    };
+    const shake = spec.shake === undefined ? null : (typeof spec.shake === 'number' ? { amp: spec.shake } : spec.shake);
+    const drift = spec.drift === undefined ? null : (typeof spec.drift === 'number' ? { amp: spec.drift } : spec.drift);
+    const seed = seedOf(spec.seed === undefined ? 'cam' : spec.seed);
+    return { spec, dollyXY, shake, drift, seed };
+  }
+
+  function camState(c, t) {
+    const s = c.spec;
+    const dxy = c.dollyXY(t);
+    let x = dxy[0], y = dxy[1];
+    let zoom = vot(s.zoom, t, s.ease, 1), rot = vot(s.rotate, t, s.ease, 0);
+    if (c.drift) {
+      const amp = num(c.drift.amp, 10), spd = num(c.drift.speed, 0.06);
+      x += rk.fbm(t * spd, 3, c.seed) * amp;
+      y += rk.fbm(t * spd + 57.3, 3, c.seed + 7) * amp * 0.7;
+      if (c.drift.zoom) zoom *= 1 + rk.fbm(t * num(c.drift.speed, 0.06), 2, c.seed + 13) * num(c.drift.zoom, 0.01);
+    }
+    if (c.shake) {
+      const amp = num(c.shake.amp, 1.2), spd = num(c.shake.speed, 2.4);
+      x += rk.noise(t * spd, c.seed + 31) * amp;
+      y += rk.noise(t * spd, c.seed + 67) * amp * 0.8;
+      if (c.shake.rot) rot += rk.noise(t * spd * 0.7, c.seed + 97) * num(c.shake.rot, 0.4);
+    }
+    return { x, y, zoom: Math.max(0.05, zoom), rot };
+  }
+
+  // ---------------------------------------------------- element choreography
+  // orderRank: how far into the wave each element sits (0..n-1), by pattern.
+  function orderRanks(n, order, seed) {
+    const rank = new Array(n);
+    if (order === 'reverse') { for (let i = 0; i < n; i++) rank[i] = n - 1 - i; return rank; }
+    if (order === 'center') {
+      const mid = (n - 1) / 2;
+      for (let i = 0; i < n; i++) rank[i] = Math.abs(i - mid);
+      return rank;
+    }
+    if (order === 'edges') {
+      const mid = (n - 1) / 2;
+      const idx = Array.from({ length: n }, (_, i) => i);
+      const outer = idx.slice().sort((a, b) => (Math.abs(b - mid) - Math.abs(a - mid)) || (a - b));
+      outer.forEach((el, r) => { rank[el] = r; });
+      return rank;
+    }
+    if (order === 'random') {
+      const r = rk.rng(seed || 1);
+      const perm = Array.from({ length: n }, (_, i) => i);
+      for (let i = perm.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        const tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
+      }
+      perm.forEach((el, r2) => { rank[el] = r2; });
+      return rank;
+    }
+    for (let i = 0; i < n; i++) rank[i] = i;
+    return rank;
+  }
+
+  function resolveSel(sel) {
+    if (!sel) return [];
+    if (typeof sel === 'string') return Array.prototype.slice.call(document.querySelectorAll(sel));
+    if (sel.nodeType === 1) return [sel];
+    if (typeof sel === 'object' && sel.length !== undefined) return Array.prototype.slice.call(sel);
+    return [];
+  }
+
+  // el spec: {enter:{from:{x,y,scale,rot,skew,opacity,blur}, dur, delay,
+  // stagger, order, ease, spring:{frequency,damping}}, exit:{to:{...}, at,
+  // dur, ease}, idle:{bob,sway,breathe,wobble}, react:{on:'word'|'cue', prop,
+  // amp, frequency, damping}, origin, seed, z}
+  function elItem(sel, spec, group) {
+    return { kind: 'el', sel, spec: spec || {}, group: group || spec || {}, els: null, ranks: null, tried: 0 };
+  }
+
+  function elEnsure(it) {
+    if (it.els) return true;
+    if (it.tried > 240) return false;
+    it.tried++;
+    const els = resolveSel(it.sel);
+    if (!els.length) return false;
+    it.els = els;
+    const order = it.group.order || (it.spec.enter && it.spec.enter.order) || 'linear';
+    it.ranks = orderRanks(els.length, order,
+      seedOf(it.group.seed === undefined ? it.sel : it.group.seed));
+    return true;
+  }
+
+  const EV = {
+    word: (t) => {
+      let last = -1e9;
+      for (const c of (INIT.cues || [])) {
+        for (const w of (c.w || [])) { if (w[0] <= t + 1e-6 && w[0] > last) last = w[0]; }
+      }
+      return last;
+    },
+    cue: (t) => {
+      let last = -1e9;
+      for (const c of (INIT.cues || [])) { if (c.s <= t + 1e-6 && c.s > last) last = c.s; }
+      return last;
+    },
+  };
+
+  function elApply(it, t) {
+    if (!elEnsure(it) || !it.els.length) return;
+    const s = it.spec;
+    const enter = s.enter === false ? null : (s.enter || null);
+    const exit = s.exit || null;
+    const idle = s.idle || null;
+    const react = s.react || null;
+    const gap = num(enter && enter.stagger, 0);
+    const eDur = Math.max(1e-6, num(enter && enter.dur, 0.7));
+    const eDelay = num(enter && enter.delay, 0);
+    const sp = (enter && enter.spring) || null;
+    for (let i = 0; i < it.els.length; i++) {
+      const el = it.els[i];
+      const off = (it.ranks[i] || 0) * gap;
+      let e = 1;
+      if (enter) {
+        const lt = (t - eDelay - off) / eDur;
+        if (lt <= 0) e = 0;
+        else if (sp) e = rk.spring(Math.min(lt, 30), 0, 1, { frequency: num(sp.frequency, 1.4), damping: num(sp.damping, 0.55) });
+        else e = rk.ease(enter.ease || 'outCubic', lt);
+      }
+      let x = 0;
+      // exit.at is required: an exit without a timing would fade the element
+      // from frame 0 and the agent would never see the element at rest.
+      if (exit && exit.at !== undefined) {
+        const xt = (t - num(exit.at, 0)) / Math.max(1e-6, num(exit.dur, 0.4));
+        x = rk.ease(exit.ease || 'inQuad', xt);
+      }
+      const f = (enter && enter.from) || {};
+      const to = (exit && exit.to) || {};
+      const from = {
+        x: num(f.x, 0), y: num(f.y, 0), scale: num(f.scale, 1), rot: num(f.rot, 0),
+        skew: num(f.skew, 0), opacity: f.opacity === undefined ? 1 : f.opacity, blur: num(f.blur, 0),
+      };
+      const cur = {
+        x: lerp(from.x, 0, e), y: lerp(from.y, 0, e),
+        scale: lerp(from.scale, 1, e), rot: lerp(from.rot, 0, e),
+        skew: lerp(from.skew, 0, e),
+        opacity: lerp(from.opacity, 1, e),
+        blur: lerp(from.blur, 0, e),
+      };
+      if (x > 0) {
+        cur.x = lerp(cur.x, num(to.x, cur.x), x);
+        cur.y = lerp(cur.y, num(to.y, cur.y), x);
+        cur.scale = lerp(cur.scale, num(to.scale, cur.scale), x);
+        cur.rot = lerp(cur.rot, num(to.rot, cur.rot), x);
+        cur.opacity = lerp(cur.opacity, num(to.opacity, 0), x);
+        cur.blur = lerp(cur.blur, num(to.blur, cur.blur), x);
+      }
+      const sd = seedOf(String(i) + '#' + (it.group.seed === undefined ? it.sel : it.group.seed));
+      if (idle) {
+        if (idle.bob) cur.y += rk.noise(t * num(idle.bob.speed, 0.8), sd) * num(idle.bob.amp, 6);
+        if (idle.sway) cur.x += rk.noise(t * num(idle.sway.speed, 0.6), sd + 5) * num(idle.sway.amp, 5);
+        if (idle.wobble) cur.rot += rk.noise(t * num(idle.wobble.speed, 0.9), sd + 9) * num(idle.wobble.amp, 2.5);
+        if (idle.breathe) cur.scale *= 1 + rk.noise(t * num(idle.breathe.speed, 0.5), sd + 17) * num(idle.breathe.amp, 0.012);
+      }
+      if (react && EV[react.on]) {
+        const start = EV[react.on](t);
+        if (start > -1e8) {
+          const dt = Math.max(0, t - start);
+          const p = rk.spring(dt, 0, 1, { frequency: num(react.frequency, 2.2), damping: num(react.damping, 0.42) });
+          const dev = p - 1;
+          const amp = num(react.amp, 0.06);
+          const prop = react.prop || 'scale';
+          if (prop === 'scale') cur.scale *= 1 + amp * dev * 2;
+          else if (prop === 'y') cur.y -= amp * 90 * dev;
+          else if (prop === 'rot') cur.rot += amp * 120 * dev;
+          else if (prop === 'opacity') cur.opacity = clamp(cur.opacity + amp * dev, 0, 1);
+        }
+      }
+      const tf =
+        'translate(' + cur.x.toFixed(3) + 'px,' + cur.y.toFixed(3) + 'px)' +
+        (Math.abs(cur.rot) > 1e-4 ? ' rotate(' + cur.rot.toFixed(3) + 'deg)' : '') +
+        (Math.abs(cur.skew) > 1e-4 ? ' skew(' + cur.skew.toFixed(3) + 'deg)' : '') +
+        (Math.abs(cur.scale - 1) > 1e-6 ? ' scale(' + cur.scale.toFixed(4) + ')' : '');
+      el.style.transform = tf;
+      if (enter || exit) el.style.opacity = String(clamp(cur.opacity, 0, 1));
+      const blurPx = Math.max(0, cur.blur);
+      el.style.filter = blurPx > 0.05 ? 'blur(' + blurPx.toFixed(2) + 'px)' : '';
+      if (s.origin) el.style.transformOrigin = s.origin;
+      if (s.z !== undefined) el.style.zIndex = String(s.z);
+    }
+  }
+
+  // ------------------------------------------------------ kinetic typography
+  const TEXT_EFFECTS = {
+    rise:  { y: 0.8, opacity: 0, ease: 'outCubic' },
+    slide: { x: -0.7, opacity: 0, ease: 'outCubic' },
+    flip:  { rx: 82, y: 0.35, opacity: 0, ease: 'outBack' },
+    blur:  { blurFs: 0.14, scale: 1.06, opacity: 0, ease: 'outCubic' },
+    scale: { scale: 0.55, opacity: 0, ease: 'outBack' },
+    mask:  { clip: 1, ease: 'inOutQuad' },
+  };
+
+  function textSplit(el, units) {
+    if (el.__rkKinetic === units) return el.__rkUnits || [];
+    // Keep the original string for re-splits, then CLEAR the element before
+    // appending the unit spans - the original text node must go, or the
+    // text renders twice (caught by the VLM frame check: "HOME | GYMHOME | GYM").
+    const text = el.__rkText || (el.textContent || '');
+    el.__rkText = text;
+    el.__rkKinetic = units;
+    el.setAttribute('aria-label', text.trim());
+    const spans = [];
+    el.__rkUnits = spans;
+    const parts = units === 'char'
+      ? Array.from(text)
+      : text.split(/(\s+)/).filter((p) => p.length);
+    const frag = document.createDocumentFragment();
+    for (const p of parts) {
+      if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); continue; }
+      const sp = document.createElement('span');
+      sp.className = 'rk-u';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = p;
+      sp.style.display = 'inline-block';
+      sp.style.willChange = 'transform,opacity,filter,clip-path';
+      frag.appendChild(sp);
+      spans.push(sp);
+    }
+    el.textContent = '';
+    el.appendChild(frag);
+    return spans;
+  }
+
+  function textItem(sel, opts) {
+    return { kind: 'text', sel, opts: opts || {}, els: null, tried: 0 };
+  }
+
+  function textApply(it, t) {
+    if (!it.els) {
+      if (it.tried > 240) return;
+      it.tried++;
+      const root = resolveSel(it.sel);
+      if (!root.length) return;
+      it.els = root;
+    }
+    const o = it.opts;
+    const units = o.units === 'char' ? 'char' : 'word';
+    const recipe = Object.assign({}, TEXT_EFFECTS[o.effect] || TEXT_EFFECTS.rise, o.from || {});
+    const dur = Math.max(1e-6, num(o.dur, 0.55));
+    const stag = Math.max(0, num(o.stagger, units === 'char' ? 0.028 : 0.07));
+    const start = num(o.start, 0);
+    for (const root of it.els) {
+      const spans = textSplit(root, units);
+      if (!spans.length) continue;
+      const fs = parseFloat(getComputedStyle(root).fontSize) || 40;
+      if (o.perspective !== false && !root.__rkPersp) {
+        root.style.perspective = String(num(o.perspective, 900)) + 'px';
+        root.__rkPersp = true;
+      }
+      for (let i = 0; i < spans.length; i++) {
+        const sp = spans[i];
+        const lt = (t - start - i * stag) / dur;
+        const e = rk.ease(recipe.ease, lt);
+        const inv = 1 - e;
+        let tf = '';
+        if (recipe.x) tf += ' translateX(' + (recipe.x * fs * inv).toFixed(2) + 'px)';
+        if (recipe.y) tf += ' translateY(' + (recipe.y * fs * inv).toFixed(2) + 'px)';
+        if (recipe.rx) tf += ' rotateX(' + (recipe.rx * inv).toFixed(2) + 'deg)';
+        if (recipe.scale !== undefined && recipe.scale !== 1) tf += ' scale(' + lerp(recipe.scale, 1, e).toFixed(4) + ')';
+        sp.style.transform = tf.trim() || 'none';
+        if (recipe.opacity !== undefined) sp.style.opacity = String(e);
+        if (recipe.blurFs) sp.style.filter = 'blur(' + (recipe.blurFs * fs * inv).toFixed(2) + 'px)';
+        else if (sp.style.filter) sp.style.filter = '';
+        if (recipe.clip) sp.style.clipPath = 'inset(-20% ' + (100 * inv).toFixed(2) + '% -20% -20%)';
+        else if (sp.style.clipPath) sp.style.clipPath = '';
+        if (o.idle && o.idle.wave && lt >= 1) {
+          const w = o.idle.wave;
+          sp.style.transform = 'translateY(' +
+            (Math.sin(t * num(w.speed, 2.2) + i * num(w.phase, 0.55)) * num(w.amp, 4)).toFixed(2) + 'px)';
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------- particles
+  // A deterministic field: every particle's position is an analytic function
+  // of t (seeded start + velocity*t + fbm drift, wrapped over the canvas), so
+  // seeking backwards replays the same frame exactly.
+  const P_KINDS = {
+    // sat/light are HSL ranges per kind: dust/bokeh want soft, confetti and
+    // sparks must be VIVID - a pale rainbow on a dark stage reads as noise.
+    dust:     { count: 42, size: [1.4, 3.4], vel: [[-6, 6], [-16, -5]], alpha: [0.05, 0.14], drift: 14, shape: 'soft', blend: 'lighter', hue: 'emo', sat: [30, 65], light: [55, 80] },
+    embers:   { count: 34, size: [1.6, 3.2], vel: [[-10, 10], [-55, -22]], alpha: [0.18, 0.55], drift: 22, shape: 'dot', blend: 'lighter', hue: [22, 46], sat: [85, 100], light: [55, 70] },
+    snow:     { count: 60, size: [1.8, 4.2], vel: [[-8, 8], [18, 42]], alpha: [0.25, 0.7], drift: 16, shape: 'dot', blend: 'source-over', hue: 210, sat: [5, 20], light: [88, 98] },
+    confetti: { count: 80, size: [14, 30], vel: [[-32, 32], [42, 88]], alpha: [0.8, 1], drift: 24, shape: 'rect', blend: 'source-over', hue: 'rainbow', spin: 260, sat: [88, 100], light: [45, 62] },
+    bokeh:    { count: 16, size: [36, 120], vel: [[-7, 7], [-9, 9]], alpha: [0.03, 0.09], drift: 6, shape: 'soft', blend: 'lighter', hue: 'emo', sat: [45, 80], light: [55, 75] },
+    sparks:   { count: 44, size: [1, 2.4], vel: [[-70, 70], [-70, 70]], alpha: [0.25, 0.8], drift: 0, shape: 'streak', blend: 'lighter', hue: [38, 55], sat: [92, 100], light: [55, 68] },
+  };
+
+  function particlesItem(mount, spec) {
+    return { kind: 'particles', mount, spec: spec || {}, canvas: null, parts: null, K: null, tried: 0, w: 0, h: 0 };
+  }
+
+  function particlesEnsure(it) {
+    if (it.canvas) return true;
+    if (it.tried > 240) return false;
+    it.tried++;
+    let parent = it.mount ? resolveSel(it.mount)[0] : null;
+    if (!parent) parent = M.wrapped ? M.camEl : document.getElementById('rk-scene');
+    if (!parent) return false;
+    const spec = it.spec;
+    const K = Object.assign({}, P_KINDS[spec.kind] || P_KINDS.dust, spec);
+    // scalar or missing sat/light collapse to safe ranges (never NaN colours)
+    const normRange = (v, d) => (Array.isArray(v) && v.length === 2) ? v : (typeof v === 'number' && isFinite(v) ? [v, v + 15] : d);
+    K.sat = normRange(K.sat, [60, 95]);
+    K.light = normRange(K.light, [55, 80]);
+    const canvas = document.createElement('canvas');
+    const w = Math.max(2, parent.clientWidth || (window.__RK.project && window.__RK.project.width) || 1280);
+    const h = Math.max(2, parent.clientHeight || (window.__RK.project && window.__RK.project.height) || 720);
+    canvas.width = w; canvas.height = h;
+    canvas.setAttribute('style',
+      'position:absolute;left:0;top:0;width:' + w + 'px;height:' + h + 'px;' +
+      'pointer-events:none;z-index:' + num(spec.z, 2));
+    parent.appendChild(canvas);
+    it.canvas = canvas;
+    it.w = w; it.h = h;
+    it.K = K;
+    const seed = seedOf(spec.seed === undefined ? ('pc-' + (M.items.length)) : spec.seed);
+    const rr = rk.rng(seed);
+    const count = Math.max(0, Math.round(num(K.count, 40)));
+    const emoHue = (rk.emotion && rk.emotion.hue) || 210;
+    const parts = [];
+    for (let i = 0; i < count; i++) {
+      const hue = K.hue === 'emo' ? emoHue + (rr() * 40 - 20)
+        : K.hue === 'rainbow' ? rr() * 360
+        : Array.isArray(K.hue) ? K.hue[0] + rr() * (K.hue[1] - K.hue[0])
+        : num(K.hue, 40);
+      parts.push({
+        x0: rr() * (w + 40) - 20, y0: rr() * (h + 40) - 20,
+        vx: K.vel[0][0] + rr() * (K.vel[0][1] - K.vel[0][0]),
+        vy: K.vel[1][0] + rr() * (K.vel[1][1] - K.vel[1][0]),
+        sz: K.size[0] + rr() * (K.size[1] - K.size[0]),
+        al: K.alpha[0] + rr() * (K.alpha[1] - K.alpha[0]),
+        hue, sat: K.sat[0] + rr() * (K.sat[1] - K.sat[0]), light: K.light[0] + rr() * (K.light[1] - K.light[0]),
+        spin: K.spin ? (rr() * 2 - 1) * K.spin : 0,
+        ang: rr() * 360,
+        ring: Array.isArray(K.ring) ? (0.28 + rr() * 0.5) : 0,
+        sd: Math.floor(rr() * 1e6),
+      });
+    }
+    it.parts = parts;
+    return true;
+  }
+
+  function particlesApply(it, t) {
+    if (!particlesEnsure(it)) return;
+    const K = it.K, c = it.canvas;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, it.w, it.h);
+    if (!it.parts.length) return;
+    ctx.globalCompositeOperation = K.blend || 'lighter';
+    const wrap = (v, min, max) => { const s = max - min; return (((v - min) % s) + s) % s + min; };
+    const drift = num(K.drift, 0);
+    for (let i = 0; i < it.parts.length; i++) {
+      const p = it.parts[i];
+      let x = p.x0 + p.vx * t, y = p.y0 + p.vy * t;
+      if (drift) {
+        x += rk.fbm(t * 0.25 + i * 0.37, 2, p.sd) * drift;
+        y += rk.fbm(t * 0.25 + 91.7, 2, p.sd + 3) * drift;
+      }
+      p._fade = 1;
+      if (K.ring) {
+        const R = Math.max(it.w, it.h) * 0.75;
+        const ph = (t * (0.2 + p.ring * 0.35) + (p.sd % 1000) / 1000) % 1;
+        const d2 = ph * R;
+        const a = (p.ang * Math.PI) / 180;
+        x = it.w / 2 + Math.cos(a) * d2;
+        y = it.h / 2 + Math.sin(a) * d2;
+        p._fade = 1 - ph;
+      }
+      const wx = wrap(x, -20, it.w + 20), wy = wrap(y, -20, it.h + 20);
+      const al = clamp(p.al * p._fade, 0, 1);
+      if (al <= 0.004) continue;
+      ctx.globalAlpha = al;
+      ctx.fillStyle = 'hsl(' + p.hue.toFixed(1) + ' ' + p.sat.toFixed(1) + '% ' + p.light.toFixed(1) + '%)';
+      if (K.shape === 'soft') {
+        const g = ctx.createRadialGradient(wx, wy, 0, wx, wy, p.sz * 4);
+        g.addColorStop(0, ctx.fillStyle);
+        g.addColorStop(1, 'hsla(' + p.hue.toFixed(1) + ',' + p.sat.toFixed(1) + '%,' + p.light.toFixed(1) + '%,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(wx, wy, p.sz * 4, 0, 6.2832); ctx.fill();
+      } else if (K.shape === 'rect') {
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(((p.ang + p.spin * t) * Math.PI) / 180);
+        ctx.fillRect(-p.sz / 2, -p.sz / 4, p.sz, p.sz / 2);
+        ctx.restore();
+      } else if (K.shape === 'streak') {
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        ctx.fillRect(0, -p.sz * 0.35, p.sz * 6, p.sz * 0.7);
+        ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(wx, wy, p.sz, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---------------------------------------------------------------- parallax
+  function parallaxItem(sel, depth, spec) {
+    return { kind: 'parallax', sel, depth: clamp(num(depth, 1), -4, 4), spec: spec || {}, els: null, tried: 0 };
+  }
+
+  function parallaxApply(it, t, cam) {
+    if (!it.els) {
+      if (it.tried > 240) return;
+      it.tried++;
+      const els = resolveSel(it.sel);
+      if (!els.length) return;
+      it.els = els;
+    }
+    if (!cam) return;
+    const d = it.depth;
+    for (const el of it.els) {
+      el.style.transform =
+        'translate(' + (-cam.x * d).toFixed(2) + 'px,' + (-cam.y * d).toFixed(2) + 'px)' +
+        (Math.abs(cam.rot * d) > 0.01 ? ' rotate(' + (cam.rot * d).toFixed(3) + 'deg)' : '') +
+        ' scale(' + (1 + (cam.zoom - 1) * d).toFixed(4) + ')';
+    }
+  }
+
+  // ------------------------------------------------------------ the life floor
+  // No authored motion + not a graphic capture + life != off: the engine
+  // itself keeps the frame alive - a slow emotion-aware camera drift with a
+  // micro push-in and a soft dust field. Purely deterministic; intensity by
+  // life: subtle 0.5 / normal 1 / rich 1.7.
+  function applyFloor(intensity) {
+    if (M.floorBlocked || M.floor) return;
+    const energy = (rk.emotion && rk.emotion.energy) || 0.4;
+    const hue = (rk.emotion && rk.emotion.hue) || 210;
+    const es = 0.7 + energy;
+    const dur = Math.max(0.5, (INIT.duration || 4));
+    if (!M.cam) {
+      // Overscan: the zoom never drops below ~1.04 so the ~9px drift can
+      // never expose the stage edges. The floor must only ever ADD life,
+      // never artifacts.
+      M.cam = camResolve({
+        drift: { amp: 8 * intensity * es, speed: 0.055, zoom: 0.01 * intensity },
+        shake: { amp: 0.6 * intensity },
+        zoom: { from: 1 + 0.06 * intensity, to: 1.035, dur: dur * 0.92, ease: 'outSine' },
+        seed: 'floor',
+      });
+    }
+    const dust = particlesItem(null, {
+      kind: 'dust', count: Math.round(clamp(34 * intensity * es, 8, 130)),
+      alpha: [0.04, 0.13], z: 2, seed: 'floor-dust', hue,
+    });
+    M.items.push(dust);
+    M.floor = true;
+  }
+
+  // ------------------------------------------------------------------ the plan
+  function planApply(plan) {
+    if (!plan) return 0;
+    let n = 0;
+    if (plan.camera) { M.cam = camResolve(plan.camera); n++; }
+    for (const e of (plan.elements || [])) {
+      if (!e || !e.select) continue;
+      M.items.push(elItem(e.select, e, e)); n++;
+    }
+    for (const t of (plan.text || [])) {
+      if (!t || !t.select) continue;
+      M.items.push(textItem(t.select, t)); n++;
+    }
+    for (const p of (plan.particles || [])) {
+      const spec = Object.assign({}, p);
+      const mount = spec.mount; delete spec.mount;
+      M.items.push(particlesItem(mount, spec)); n++;
+    }
+    for (const px of (plan.parallax || [])) {
+      if (!px || !px.select) continue;
+      M.items.push(parallaxItem(px.select, px.depth, px)); n++;
+    }
+    return n;
+  }
+
+  function start() {
+    if (M.started) return;
+    M.started = true;
+    const jsCount = M.items.length;
+    const jsCam = !!M.cam;
+    const plan = INIT.motion || null;
+    const fromPlan = planApply(plan);
+    const life = (plan && plan.life) || 'auto';
+    const graphic = !!INIT.graphic;
+    if (life === 'auto') {
+      if (!fromPlan && jsCount === 0 && !jsCam && !graphic) applyFloor(1);
+    } else if (life === 'subtle') applyFloor(0.5);
+    else if (life === 'normal') applyFloor(1);
+    else if (life === 'rich') applyFloor(1.7);
+    // 'off' or authored: the agent owns every pixel of motion.
+  }
+
+  // --------------------------------------------------------------- the API
+  const api = {
+    cam: (spec) => { M.cam = camResolve(spec); M.floorBlocked = true; return api; },
+    el: (sel, spec) => { M.items.push(elItem(sel, spec || {}, spec || {})); M.floorBlocked = true; return api; },
+    stagger: (sel, spec) => {
+      const s2 = Object.assign({}, spec || {});
+      s2.enter = Object.assign(
+        { from: { y: 56, opacity: 0 }, stagger: 0.09, order: 'linear', dur: 0.6, ease: 'outCubic' },
+        s2.enter || {});
+      M.items.push(elItem(sel, s2, s2)); M.floorBlocked = true; return api;
+    },
+    text: (sel, opts) => { M.items.push(textItem(sel, opts)); M.floorBlocked = true; return api; },
+    particles: (mount, spec) => { M.items.push(particlesItem(mount, spec)); M.floorBlocked = true; return api; },
+    parallax: (sel, depth, spec) => { M.items.push(parallaxItem(sel, depth, spec)); M.floorBlocked = true; return api; },
+    plan: (plan) => { planApply(plan); M.floorBlocked = true; return api; },
+    noFloor: () => { M.floorBlocked = true; return api; },
+    clear: () => { M.items = []; M.cam = null; M.floor = false; M.floorBlocked = true; return api; },
+    state: () => ({ cam: Object.assign({}, M.last), items: M.items.length, floor: M.floor }),
+  };
+  rk.motion = api;
+
+  window.__rkMotionDiag = () => ({
+    items: M.items.length, cam: !!M.cam, floor: M.floor,
+    kinds: M.items.map((i) => i.kind).join(','),
+    camState: Object.assign({}, M.last),
+  });
+
+  window.__rkMotionTick = (t) => {
+    start();
+    let camNow = null;
+    if (M.cam) {
+      const host = camWrap();
+      camNow = M.last = camState(M.cam, t);
+      if (host) {
+        host.style.transform =
+          'translate(' + (-camNow.x).toFixed(3) + 'px,' + (-camNow.y).toFixed(3) + 'px)' +
+          (Math.abs(camNow.rot) > 0.001 ? ' rotate(' + camNow.rot.toFixed(3) + 'deg)' : '') +
+          ' scale(' + camNow.zoom.toFixed(5) + ')';
+      }
+      try {
+        document.documentElement.style.setProperty('--rk-cam-x', camNow.x.toFixed(3));
+        document.documentElement.style.setProperty('--rk-cam-y', camNow.y.toFixed(3));
+        document.documentElement.style.setProperty('--rk-cam-zoom', camNow.zoom.toFixed(5));
+      } catch (e) {}
+    }
+    for (let i = 0; i < M.items.length; i++) {
+      const it = M.items[i];
+      if (it.broken) continue;
+      // One bad item must never take the render down: an agent's malformed
+      // motion spec degrades to a console error for THAT item only.
+      try {
+        if (it.kind === 'el') elApply(it, t);
+        else if (it.kind === 'text') textApply(it, t);
+        else if (it.kind === 'particles') particlesApply(it, t);
+        else if (it.kind === 'parallax') parallaxApply(it, t, camNow);
+      } catch (e) {
+        it.errors = (it.errors || 0) + 1;
+        if (it.errors >= 3) it.broken = true;
+        console.error('rk.motion item failed:', it.kind, e);
+      }
+    }
+  };
+})();
+"""
+
 BOOT_JS = r"""
 (async () => {
   try {
@@ -1442,11 +2117,19 @@ def _init_script(
         # v8: this scene's per-sentence emotion moods (28-emotion go_emotions
         # model). None/empty = neutral fallback; never blocks a render.
         "emotions": emotions or {"available": False},
+        # v8.1: the declarative motion plan (scene.motion) - camera,
+        # element choreography, kinetic typography, particles, parallax.
+        # None = the agent animates via scene JS (or gets the life floor).
+        "motion": (getattr(scene, "motion", None) and scene.motion.model_dump(mode="json", exclude_none=True)) or None,
+        # v8.1: graphic captures (thumbnails/banners/logos) never take the
+        # life floor - a social image must be exactly what was authored.
+        "graphic": bool(timing.get("graphic")),
     }
     return (
         CLOCK_JS.replace("window.__RK_INIT || {}", json.dumps(payload))
         + "\n" + RKFX_JS
         + "\n" + RKV_JS
+        + "\n" + RKM_JS
     )
 
 
