@@ -14,11 +14,13 @@ type Unit = {
 
 const FPS_VALUES = [24, 30, 60, 120];
 
-/** The members of the rk namespace the v7 scene runtime defines (clock + RKFX). */
+/** The members of the rk namespace the v8 scene runtime defines (clock + RKFX + RKV + emotion). */
 const RK_API = [
   "t", "frame", "fps", "duration", "scene", "data", "project", "images",
-  // beat sync + sentence sync + audio reactivity
-  "beat", "sentence", "beatSwap", "audio",
+  // beat sync + sentence sync + audio reactivity + v8 emotion layer
+  "beat", "sentence", "beatSwap", "audio", "emotion",
+  // v8 vector kit + figure builder
+  "vec", "human",
   // RKFX math + easing
   "clamp", "lerp", "smoothstep", "map", "easing", "ease", "track", "spring",
   "noise", "noise2", "fbm", "hash", "rng", "hsl", "lerpColor",
@@ -26,18 +28,26 @@ const RK_API = [
   "v3", "mat4", "rig2d", "rig3d", "pose",
 ];
 
-/** Mirrors renderkit.transitions.TRANSITION_TYPES + auto/custom (schema enum). */
-export const TRANSITION_TYPES = [
-  "dip", "fade", "slide", "zoom", "wipe",
-  "push", "whip", "lift", "roll", "swing", "shake", "tilt", "flip",
-  "spin", "dolly", "drop", "rise",
+/**
+ * v8 removed every prebuilt transition type: a transition is code the agent
+ * authors (duration + html/css/js + data). Old v5-v7 type names are kept
+ * ONLY to fail with a helpful message when an old spec arrives.
+ */
+export const REMOVED_TRANSITION_TYPES = [
+  "dip", "fade", "slide", "zoom", "wipe", "push", "whip", "lift", "roll",
+  "swing", "shake", "tilt", "flip", "spin", "dolly", "drop", "rise",
   "wipe-soft", "jam", "doors", "blinds", "venetian", "iris", "diamond",
-  "luma", "ripple", "slice",
-  "flash", "strobe", "burn", "leak", "glitch", "rgb", "pixel", "grain",
-  "morph",
-  "cube", "door", "page", "card",
+  "luma", "ripple", "slice", "flash", "strobe", "burn", "leak", "glitch",
+  "rgb", "pixel", "grain", "morph", "cube", "door", "page", "card",
   "auto", "custom",
 ];
+
+/** The authored-transition error the Python engine also produces. */
+export const TRANSITION_V8_HINT =
+  "v8 removed prebuilt transition types (a preset library is a creative ceiling). " +
+  "Author the transition as code: transition {duration, html, css, js, data} - js defines " +
+  "window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx); drop the 'type' field. " +
+  "See renderkit_transition_guide() for complete worked examples.";
 
 /** Mirrors renderkit.spec.KOKORO_VOICES; test/lint.test.ts fails if it drifts. */
 export const KOKORO_VOICES = [
@@ -221,18 +231,32 @@ export function lintHeuristics(project: any): LintResult {
       );
     }
 
-    // v7 per-scene transitions: built-ins or auto only (custom is project-level).
+    // v8: transitions are authored code per scene (no types).
     const sceneTr = scene?.transition;
-    if (sceneTr && !TRANSITION_TYPES.includes(String(sceneTr.type))) {
-      errors.push(
-        `project.scenes.${i}.transition.type: unknown type '${sceneTr.type}' ` +
-          `(pick from the 40 built-ins or 'auto')`,
-      );
+    if (sceneTr && typeof sceneTr === "object") {
+      const t: string = String((sceneTr as any).type ?? "");
+      if (t && t !== "code") {
+        errors.push(`project.scenes.${i}.transition: ${TRANSITION_V8_HINT}`);
+      }
+      if (!t && !(sceneTr as any).html && !(sceneTr as any).css && !(sceneTr as any).js) {
+        errors.push(
+          `project.scenes.${i}.transition: needs html, css or js authored from ` +
+            `scratch (v8 ships zero prebuilt looks); see renderkit_transition_guide()`,
+        );
+      }
     }
-    if (sceneTr && String(sceneTr.type) === "custom") {
-      errors.push(
-        `project.scenes.${i}.transition: 'custom' is project-level only (one ` +
-          `__rkTransitionCustom hook per stage); use a built-in or 'auto' here`,
+    // v8: text-only scenes are the bug - nudge toward drawing the subject.
+    const blob =
+      String(scene?.html || "") + String(scene?.js || "") + String(scene?.css || "");
+    const drawSignals = (blob.match(
+      /rk\.vec|rk\.human|<svg|<canvas|<img|data-rk-swap|rk\.rig2d|rk\.rig3d/g) || []).length;
+    const textSignals = (blob.match(
+      /<h1|<h2|<h3|<blockquote|font-size\s*:\s*(?:[5-9]\d|[1-9]\d{2,})(?:\.\d+)?px/g) || []).length;
+    if (narration && textSignals >= 1 && drawSignals === 0) {
+      suggestions.push(
+        `project.scenes.${i}: text-heavy with nothing drawn - DRAW the subject with ` +
+          `rk.vec + rk.human (renderkit_visual_cookbook ships complete recipes for ` +
+          `figures, rooms, gyms, streets, objects); text-only videos lose viewers`,
       );
     }
   });
@@ -247,17 +271,24 @@ export function lintHeuristics(project: any): LintResult {
   }
 
   const projectTr = p.transition;
-  if (projectTr && !TRANSITION_TYPES.includes(String(projectTr.type))) {
-    errors.push(
-      `project.transition.type: unknown type '${projectTr.type}' ` +
-        `(pick from the 40 built-ins, 'auto' or 'custom')`,
-    );
+  if (projectTr && typeof projectTr === "object") {
+    const t: string = String((projectTr as any).type ?? "");
+    if (t && t !== "code") {
+      errors.push(`project.transition: ${TRANSITION_V8_HINT}`);
+    }
+    if (!t && String((projectTr as any).js || "").length < 20) {
+      suggestions.push(
+        "project.transition has no js hook: the overlay will only fade. Define " +
+          "window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx) for real motion",
+      );
+    }
   }
   const hasSceneTr = (Array.isArray(p.scenes) ? p.scenes : []).some((s: any) => s?.transition);
   if (!projectTr && !hasSceneTr) {
     suggestions.push(
-      "add transitions: type 'auto' gives every boundary a different cinematic " +
-        "transition; or set per-scene built-ins (whip, glitch, doors, cube, ...)",
+      "no transitions: every boundary will be a hard cut. Author them as code - " +
+        "per scene, so each boundary can differ; renderkit_transition_guide() ships " +
+        "worked examples to mutate",
     );
   }
   if (!p.sfx || !p.sfx.length) {

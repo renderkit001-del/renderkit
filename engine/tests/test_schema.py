@@ -29,11 +29,13 @@ def test_schema_carries_hard_limits_the_worker_enforces():
     assert schema["project"]["$defs"]["Voice"]["properties"]["speed"]["maximum"] == 1.6
 
 
-def test_schema_advertises_the_custom_transition():
+def test_schema_advertises_the_v8_authored_transition():
     tr = schema_bundle()["project"]["$defs"]["Transition"]
-    assert "custom" in tr["properties"]["type"]["enum"]
+    assert "type" not in tr["properties"], "v8 removed transition types entirely"
     for field in ("html", "css", "js"):
         assert tr["properties"][field]["type"] == "string"
+    assert tr["properties"]["duration"]["type"] == "number"
+    assert "data" in tr["properties"]
 
 
 def test_every_voice_in_the_pattern_is_accepted():

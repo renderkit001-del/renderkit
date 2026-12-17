@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renderkit"
-version = "6.0.0"
-description = "RenderKit: AI video render engine - HTML/CSS/JS scenes to 60fps video with beat sync, audio reactivity, RKFX motion, Kokoro voice, Whisper captions and GitHub Actions parallel backend"
+version = "8.0.0"
+description = "RenderKit v8: AI video engine - code-drawn visuals, agent-authored transitions, 28-emotion mood layer, AI background music, beat sync, Kokoro voice, Whisper captions, GitHub Actions parallel backend"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -28,6 +28,9 @@ dependencies = [
   "playwright>=1.45",
   "faster-whisper>=1.0",
   "kokoro-onnx>=0.6",
+  # v8 model hosts (public repos, keyless): 28-emotion scorer + AI BGM composer
+  "emotion@ git+https://github.com/coreselfmastery/emotion.git",
+  "bgm@ git+https://github.com/coreselfmastery/bgm.git",
 ]
 
 [project.optional-dependencies]

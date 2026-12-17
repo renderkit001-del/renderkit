@@ -2,32 +2,89 @@
   "id": "creative-layers-v6",
   "title": "Every Creative Layer, One Video",
   "description": "The v6 showcase: beat-synced layouts that change with every sentence, audio-reactive glow from the narration, RKFX springs and keyframe tracks, a 2D bone-rig character, a 3D projected cube, and a fully custom shutter transition.",
-  "tags": ["v6", "beat-sync", "audio-reactive", "rkfx", "bones", "3d", "showcase"],
+  "tags": [
+    "v6",
+    "beat-sync",
+    "audio-reactive",
+    "rkfx",
+    "bones",
+    "3d",
+    "showcase"
+  ],
   "width": 1920,
   "height": 1080,
   "fps": 60,
-  "voice": { "provider": "kokoro", "voice": "af_heart" },
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart"
+  },
   "captions": {
     "html": "<div class=\"cap\"><span class=\"cap-in\">{{words}}</span></div>",
     "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:78%;padding:.34em .9em;border-radius:.3em;background:rgba(6,12,22,.72);backdrop-filter:blur(8px);font:700 clamp(20px,2.6vw,52px)/1.3 system-ui,sans-serif;color:#eaf4ff;letter-spacing:.005em}.cap .rk-w{white-space:pre;transition:none}.cap .rk-w.rk-active{color:#67e8f9;text-shadow:0 0 24px rgba(103,232,249,.55)}"
   },
   "transition": {
-    "type": "custom",
     "duration": 0.5,
-    "color": "#000000",
     "html": "<div class=\"shutter\"></div>",
     "css": ".shutter{position:absolute;inset:-2%;background:repeating-linear-gradient(90deg,#0b1220 0 9.5%,#67e8f9 9.5% 10%,transparent 10%);transform-origin:center;filter:drop-shadow(0 0 30px rgba(103,232,249,.35))}",
     "js": "window.__rkTransitionCustom = (pin, pout) => {const cover = Math.max(1 - pin, pout);const el = document.getElementById('rk-transition');el.style.opacity = '1';el.style.transform = 'scaleX(' + Math.max(0.001, cover) + ')';};"
   },
   "sfx": [
-    { "name": "impact-open", "prompt": "cinematic deep impact boom with sub bass, short", "start": 0.0, "duration": 1.6, "volume": 0.85 },
-    { "name": "whoosh-1", "prompt": "fast airy whoosh left to right", "start": 5.2, "duration": 0.9, "volume": 0.6 },
-    { "name": "hit-cards", "prompt": "soft UI tick tap, clean and short", "start": 7.6, "duration": 0.5, "volume": 0.5 },
-    { "name": "hit-cards-2", "prompt": "soft UI tick tap, clean and short", "start": 9.6, "duration": 0.5, "volume": 0.5 },
-    { "name": "whoosh-2", "prompt": "fast airy whoosh left to right", "start": 12.4, "duration": 0.9, "volume": 0.6 },
-    { "name": "robot-wave", "prompt": "playful synth pop blip ascending", "start": 13.4, "duration": 1.2, "volume": 0.55 },
-    { "name": "cube-spin", "prompt": "warm analog synth pad swelling, calm", "start": 17.8, "duration": 5.0, "volume": 0.4 },
-    { "name": "riser-end", "prompt": "bright riser swoosh into soft boom", "start": 22.0, "duration": 2.6, "volume": 0.7 }
+    {
+      "name": "impact-open",
+      "prompt": "cinematic deep impact boom with sub bass, short",
+      "start": 0.0,
+      "duration": 1.6,
+      "volume": 0.85
+    },
+    {
+      "name": "whoosh-1",
+      "prompt": "fast airy whoosh left to right",
+      "start": 5.2,
+      "duration": 0.9,
+      "volume": 0.6
+    },
+    {
+      "name": "hit-cards",
+      "prompt": "soft UI tick tap, clean and short",
+      "start": 7.6,
+      "duration": 0.5,
+      "volume": 0.5
+    },
+    {
+      "name": "hit-cards-2",
+      "prompt": "soft UI tick tap, clean and short",
+      "start": 9.6,
+      "duration": 0.5,
+      "volume": 0.5
+    },
+    {
+      "name": "whoosh-2",
+      "prompt": "fast airy whoosh left to right",
+      "start": 12.4,
+      "duration": 0.9,
+      "volume": 0.6
+    },
+    {
+      "name": "robot-wave",
+      "prompt": "playful synth pop blip ascending",
+      "start": 13.4,
+      "duration": 1.2,
+      "volume": 0.55
+    },
+    {
+      "name": "cube-spin",
+      "prompt": "warm analog synth pad swelling, calm",
+      "start": 17.8,
+      "duration": 5.0,
+      "volume": 0.4
+    },
+    {
+      "name": "riser-end",
+      "prompt": "bright riser swoosh into soft boom",
+      "start": 22.0,
+      "duration": 2.6,
+      "volume": 0.7
+    }
   ],
   "scenes": [
     {

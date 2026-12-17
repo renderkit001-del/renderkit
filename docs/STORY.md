@@ -56,15 +56,19 @@ least one:
 6. **Audio fillers** — glows, particles and camera drift reacting to
    `rk.audio.bands` keep the frame alive between layout changes.
 
-## Transitions and sound (v7)
+## Transitions and sound (v8)
 
-- `transition: {type: "auto"}` gives every boundary a different cinematic
-  look with no design work; override the hero boundaries per scene
-  (`scene.transition`) when the story needs a signature move.
+- v8 has no transition types: author each boundary's look as code
+  (`transition: {duration, html, css, js, data}`) and give the hero
+  boundaries a signature move via `scene.transition`. Read
+  `ctx.emotion.hue` in the hook so the boundary matches the mood, and vary
+  parameters via `data` so a 100-video batch stays fresh.
 - `sound: {auto: true}` places whooshes at every scene boundary, an opening
   impact and a closing riser. Add 1-3 manual accents per scene at sentence
   boundaries (sfx volume 0.5-0.8 so narration stays dominant).
-- Music optional: `volume` 0.10-0.15, `fade_out` 2s.
+- `music: {source: "ai"}` composes the BGM from the script's own emotion arc
+  - zero effort, mood-matched, deterministic per project. Pin `music.mood`
+  or `music.params` when the brand needs a fixed sound.
 - The mix feeds `rk.audio` — let bass move the biggest shapes and highs
   sparkle the small ones.
 

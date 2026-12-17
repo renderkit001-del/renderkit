@@ -1,8 +1,24 @@
 # Creative surface: what is possible
 
-RenderKit has no templates or presets. The engine gives an agent a deterministic browser stage, a timing API and (since v7) six built-in creative layers: **sentence sync**, **beat sync**, **audio reactivity**, the **RKFX** motion library, the **40-transition library** and the **auto sound design**. Everything else is ordinary web code. Call the `renderkit_creative_catalog` MCP tool for the same list with copy-paste snippets.
+RenderKit has no templates or presets. The engine gives an agent a deterministic browser stage, a timing API and (v8) nine built-in creative layers: the **drawing kit (rk.vec + rk.human)**, **sentence sync**, **beat sync**, the **28-emotion mood layer**, **audio reactivity**, the **RKFX** motion library, **transitions as authored code**, **AI background music** and the **auto sound design**. Everything else is ordinary web code. Call the `renderkit_creative_catalog` and `renderkit_visual_cookbook` MCP tools for the same list with copy-paste snippets.
 
-## Visuals
+## Drawing kit (v8) - DRAW the script, don't type it
+
+Text explains, art sells: a script about *"a boy at home vs the gym"* must
+SHOW a boy, a room, a gym. `rk.vec` (SVG paths, capsules, noise-warped blobs,
+gradients) and `rk.human` (a parametric posable figure) are injected into
+every scene and make any noun drawable. Full recipes:
+[VISUALS.md](VISUALS.md) + the `renderkit_visual_cookbook` MCP tool; the
+flagship is `examples/boy-home-vs-gym.json`.
+
+## Emotion layer (v8) - 28 moods, scored per sentence
+
+The go_emotions model scores every sentence during prepare; `rk.emotion` +
+`--rk-emo-hue` / `--rk-emo-energy` / `--rk-emo-valence` follow the script's
+feelings in every scene, and the arc conditions the AI BGM. Details:
+[EMOTION.md](EMOTION.md).
+
+## Visuals (v5)
 
 - **HTML/CSS** — any layout, typography, grid, glassmorphism, blend modes, masks, clip-path, gradients, filters. CSS animations are paused and seeked deterministically; CSS transitions are discouraged because they run on wall time.
 - **SVG** — vector illustrations, animated paths, charts, diagrams, dataviz.
@@ -87,7 +103,7 @@ A creative library injected into every scene — no download, no framework, and 
 - **`requestAnimationFrame`** — driven by a virtual clock; rAF-based frameworks work deterministically.
 - **Timers** — `setTimeout`/`setInterval` also follow the virtual clock.
 - **CSS keyframes** — paused and seeked by `animation.currentTime`.
-- **Transitions** — `dip`, `fade`, `slide`, `zoom`, `wipe` are generic entrance/exit primitives. Type `custom` removes the last preset entirely: the transition overlay is your own HTML/CSS/JS driven by `--rk-pin`/`--rk-pout` or `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` called every frame.
+- **Transitions (v8)** — zero prebuilt looks. The transition overlay is your own HTML/CSS/JS per scene, driven by `--rk-pin`/`--rk-pout` or `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx)` called every boundary frame. See [TRANSITIONS.md](TRANSITIONS.md) and `renderkit_transition_guide()`.
 - **Captions** — custom HTML/CSS; `{{words}}` gives karaoke word spans, `.rk-active` marks the current word; `captions.js` can define `window.__rkCaptionHook(markup, activeWord)`.
 - **SFX** — AI-generated Stable Audio 3 Small SFX, placed at any global time with volume. No event-count cap: stack and overlap as many as the timeline needs.
 

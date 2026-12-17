@@ -24,8 +24,8 @@
     "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.rk-caption{position:absolute;left:50%;bottom:6.5%;transform:translateX(-50%);max-width:86%;padding:.28em .7em;border-radius:.16em;background:rgba(4,8,14,.62);color:#fff;font:600 44px/1.32 system-ui;text-align:center}\n.rk-caption .rk-w{white-space:pre}.rk-caption .rk-active{color:#fbbf24}"
   },
   "transition": {
-    "duration": 0.5,
-    "color": "#05070c"
+    "duration": 0.6,
+    "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n  const q = ctx.entering ? pin : pout;\n  const e = ctx.ease('inOutQuad', q);\n  const lead = e * 260;\n  ov.style.opacity = '1';\n  ov.style.background = 'radial-gradient(circle at ' + (ctx.entering ? 110 - lead : -30 + lead) + '% 30%, transparent 46%, #ffb347 78%, #181410 100%)';\n  el.style.filter = 'brightness(' + (1 + .5 * (1 - e)) + ')';\n};"
   },
   "sfx": [
     {

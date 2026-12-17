@@ -1,8 +1,12 @@
-"""v7 unit tests: transition library, sentence-aware cues, auto sound design.
+"""v8-era unit tests: authored transitions, sentence-aware cues, auto sound design.
 
-The browser-level behaviour (sentence layer, beatSwap, per-scene transitions
+The browser-level behaviour (sentence layer, beatSwap, authored transitions
 rendering) is proven by test_render_smoke-style e2e renders and the release
 proofs; these tests pin the pure-Python contracts that must never drift.
+
+v8 deleted the v7 prebuilt transition library: transitions are code the
+agent authors. The first block pins the new contract (old types rejected
+with guidance, per-scene authored overrides, summary shape).
 """
 from __future__ import annotations
 
@@ -14,8 +18,7 @@ from renderkit.sfx import auto_sfx_events
 from renderkit.spec import Project, Scene, Transition, load_project
 from renderkit.timeline import compute_timeline
 from renderkit.transitions import (
-    AUTO_POOL,
-    TRANSITION_TYPES,
+    REMOVED_V7_TYPES,
     normalize_transition,
     resolve_scene_transitions,
     transitions_summary,
@@ -34,48 +37,51 @@ def words(texts, start=0.0, step=0.4):
 # transitions
 
 
-def test_registry_covers_the_documented_families():
-    for t in ("dip", "fade", "slide", "zoom", "wipe", "custom"):
-        assert t in TRANSITION_TYPES or t == "custom"
-    for t in ("whip", "glitch", "doors", "cube", "iris", "ripple", "pixel", "page"):
-        assert t in TRANSITION_TYPES
-    assert "custom" not in TRANSITION_TYPES
-    assert "auto" not in TRANSITION_TYPES
-    assert len(TRANSITION_TYPES) == 40
+AUTHORED_JS = (
+    "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {"
+    " ov.style.opacity = String(1 - pin); };"
+)
 
 
-def test_normalize_fills_per_type_defaults_and_auto_is_deterministic():
-    tr = Transition(type="auto")
-    a = normalize_transition(tr, "proj", 3)
-    b = normalize_transition(tr, "proj", 3)
-    c = normalize_transition(tr, "proj", 4)
-    assert a == b, "the same scene must always resolve the same transition"
-    assert a != c, "different boundaries should vary"
-    assert a["type"] in AUTO_POOL
-    assert a["duration"] > 0 and a["ease"] and a["easeOut"]
+def _authored(**kw):
+    base = {"duration": 0.6, "js": AUTHORED_JS}
+    base.update(kw)
+    return base
 
 
-def test_auto_pool_only_contains_builtins_and_normalizes_direction():
-    assert set(AUTO_POOL) <= set(TRANSITION_TYPES)
-    cfg = normalize_transition(Transition(type="slide", dir="auto"), "p", 0)
-    assert cfg["dir"] in ("left", "right")
-    cfg = normalize_transition(Transition(type="lift", dir="auto"), "p", 0)
-    assert cfg["dir"] in ("up", "down")
-    cfg = normalize_transition(Transition(type="zoom", dir="auto"), "p", 0)
-    assert cfg["dir"] in ("in", "out")
+def test_v7_registry_is_gone_but_kept_for_rejection_messages():
+    # the 40 v7 types (plus auto/custom) exist only to fail with guidance
+    assert len(REMOVED_V7_TYPES) == 42
+    assert set(REMOVED_V7_TYPES) >= {"slide", "glitch", "auto", "custom", "dip"}
 
 
-def test_auto_pool_narrows_and_rejects_unknown():
-    cfg = normalize_transition(Transition(type="auto", pool=["whip", "glitch"]), "p", 0)
-    assert cfg["type"] in ("whip", "glitch")
-    with pytest.raises(ValueError):
-        Transition(type="auto", pool=["teleport"])
+def test_authored_transition_normalizes_to_the_runtime_contract():
+    cfg = normalize_transition(Transition(duration=0.9, js=AUTHORED_JS, data={"colors": ["#123"]}))
+    assert cfg["duration"] == 0.9
+    assert cfg["js"] == AUTHORED_JS
+    assert cfg["data"] == {"colors": ["#123"]}
+    assert cfg["html"] == "" and cfg["css"] == ""
+
+
+def test_duration_is_clamped_for_safety():
+    # the pydantic field enforces 0.08..2.0; normalize_transition additionally
+    # clamps raw configs that never went through the model
+    cfg = normalize_transition({"duration": 99, "js": AUTHORED_JS})
+    assert cfg["duration"] == 2.0
+    cfg = normalize_transition({"duration": 0.001, "js": AUTHORED_JS})
+    assert cfg["duration"] >= 0.08
+
+
+@pytest.mark.parametrize("type_", ["slide", "glitch", "auto", "custom", "teleport"])
+def test_prebuilt_and_unknown_types_fail_with_authoring_guidance(type_):
+    with pytest.raises(ValueError, match="Author it as code"):
+        Transition(type=type_, js=AUTHORED_JS)
 
 
 def test_resolve_transitions_matches_v6_when_only_project_sets_one():
     project = load_project({
-        "id": "v6-like", "title": "v6", "voice": {"provider": "none"},
-        "transition": {"type": "dip", "duration": 0.4},
+        "id": "v8-like", "title": "v8", "voice": {"provider": "none"},
+        "transition": _authored(),
         "scenes": [
             {"id": "a", "duration": 1},
             {"id": "b", "duration": 1},
@@ -83,31 +89,33 @@ def test_resolve_transitions_matches_v6_when_only_project_sets_one():
         ],
     })
     resolved = resolve_scene_transitions(project)
-    assert all(r["in"]["type"] == "dip" for r in resolved)
-    assert all(r["out"]["type"] == "dip" for r in resolved)
+    assert all(r["in"]["js"] == AUTHORED_JS for r in resolved)
+    assert all(r["out"]["js"] == AUTHORED_JS for r in resolved)
     assert all(r["in"] == r["out"] for r in resolved)
 
 
 def test_scene_transition_overrides_entrance_and_previous_exit():
+    glitch_js = "window.__rkTransitionCustom = (p, o, el, ov, c) => { ov.style.opacity = String(c.data.k); };"
+    cube_js = "window.__rkTransitionCustom = (p, o, el, ov, c) => { el.style.transform = 'rotateY(' + p * 90 + 'deg)'; };"
     project = load_project({
         "id": "per-scene", "title": "ps", "voice": {"provider": "none"},
-        "transition": {"type": "dip"},
+        "transition": _authored(),
         "scenes": [
             {"id": "a", "duration": 1},
-            {"id": "b", "duration": 1, "transition": {"type": "glitch"}},
-            {"id": "c", "duration": 1, "transition": {"type": "cube", "dir": "left"}},
+            {"id": "b", "duration": 1, "transition": {"duration": 0.45, "js": glitch_js}},
+            {"id": "c", "duration": 1, "transition": {"duration": 0.7, "js": cube_js}},
         ],
     })
     resolved = resolve_scene_transitions(project)
-    # scene a: enters with project dip, exits with b's glitch
-    assert resolved[0]["in"]["type"] == "dip"
-    assert resolved[0]["out"]["type"] == "glitch"
+    # scene a: enters with the project transition, exits with b's glitch
+    assert resolved[0]["in"]["js"] == AUTHORED_JS
+    assert resolved[0]["out"]["js"] == glitch_js
     # scene b: glitch in, cube out
-    assert resolved[1]["in"]["type"] == "glitch"
-    assert resolved[1]["out"]["type"] == "cube"
+    assert resolved[1]["in"]["js"] == glitch_js
+    assert resolved[1]["out"]["js"] == cube_js
     # scene c: cube in, exits with its own entrance config (last scene)
-    assert resolved[2]["in"]["type"] == "cube"
-    assert resolved[2]["out"]["type"] == "cube"
+    assert resolved[2]["in"]["js"] == cube_js
+    assert resolved[2]["out"]["js"] == cube_js
 
 
 def test_no_transition_resolves_to_none():
@@ -118,40 +126,39 @@ def test_no_transition_resolves_to_none():
     assert resolve_scene_transitions(project) == [{"in": None, "out": None}]
 
 
-def test_scene_custom_transition_is_rejected_by_the_spec():
-    with pytest.raises(ValueError, match="project-level only"):
-        load_project({
-            "id": "bad-custom", "title": "x", "voice": {"provider": "none"},
-            "scenes": [{"id": "a", "duration": 1, "transition": {"type": "custom", "html": "<i>x</i>"}}],
-        })
+def test_scene_authored_transitions_are_first_class_in_v8():
+    # v5-v7 restricted the authored hook to project level; v8 allows it per
+    # scene - the restriction is GONE and this must stay gone.
+    project = load_project({
+        "id": "scene-authored", "title": "ok", "voice": {"provider": "none"},
+        "scenes": [{"id": "a", "duration": 1, "transition": _authored()}],
+    })
+    assert project.scenes[0].transition is not None
+    assert project.scenes[0].transition.js == AUTHORED_JS
 
 
-def test_unknown_transition_type_is_rejected():
-    with pytest.raises(ValueError, match="unknown transition type"):
-        Transition(type="teleport")
-
-
-def test_transitions_summary_reports_auto_and_per_scene():
+def test_transitions_summary_reports_authored_boundaries():
     project = load_project({
         "id": "sum", "title": "s", "voice": {"provider": "none"},
-        "transition": {"type": "auto"},
+        "transition": _authored(),
         "scenes": [{"id": "a", "duration": 1}, {"id": "b", "duration": 1}],
     })
     s = transitions_summary(project)
-    assert s["auto"] is True
     assert s["mode"] == "project"
-    assert len(s["entrance_types"]) == 2
-    assert s["library_size"] == 40
+    assert s["authored_boundaries"] == 2
+    assert s["authored_hooks"] is True
+    assert s["library_size"] == 0, "v8 ships zero prebuilt looks"
     project2 = load_project({
         "id": "sum2", "title": "s", "voice": {"provider": "none"},
-        "scenes": [{"id": "a", "duration": 1, "transition": {"type": "whip"}}],
+        "scenes": [{"id": "a", "duration": 1, "transition": _authored()}],
     })
     assert transitions_summary(project2)["mode"] == "per-scene"
 
 
 def test_transition_params_resolved_supports_different_in_out_durations():
-    cfg_in = {"type": "whip", "duration": 0.1}
-    cfg_out = {"type": "dip", "duration": 0.5}
+    # v8 cfg shape: {duration, html, css, js, data} - timing is the timing
+    cfg_in = {"duration": 0.1, "js": AUTHORED_JS}
+    cfg_out = {"duration": 0.5, "js": AUTHORED_JS}
     n, fps = 60, 60
     # entrance is 6 frames, exit is 30 frames
     pin, pout = transition_params_resolved(cfg_in, cfg_out, n, 0, fps)
@@ -164,14 +171,14 @@ def test_transition_params_resolved_supports_different_in_out_durations():
     assert pin == 1.0 and pout == 0.0
 
 
-def test_transition_params_v6_shape_is_preserved():
+def test_transition_params_authored_shape():
     project = load_project({
-        "id": "v6params", "title": "p", "voice": {"provider": "none"},
-        "transition": {"type": "dip", "duration": 0.5},
+        "id": "v8params", "title": "p", "voice": {"provider": "none"},
+        "transition": {"duration": 0.5, "js": AUTHORED_JS},
         "scenes": [{"id": "a", "duration": 1}],
     })
     kind, pin, pout = transition_params(project, 60, 0, 60)
-    assert kind == "dip" and pin == 0.0 and pout == 0.0
+    assert kind == "authored" and pin == 0.0 and pout == 0.0
     _, pin, pout = transition_params(project, 60, 59, 60)
     assert pout == pytest.approx(1.0)
 
@@ -303,8 +310,6 @@ def test_sound_fields_reach_the_schema():
     assert "Sound" in project_schema["$defs"]
     scene_schema = project_schema["$defs"]["Scene"]["properties"]
     assert "transition" in scene_schema, "per-scene transitions must be in the schema"
-    transition_types = project_schema["$defs"]["Transition"]["properties"]["type"]["enum"]
-    assert "auto" in transition_types and "custom" in transition_types
-    assert len(transition_types) == 42, "40 built-ins + auto + custom"
     tr_props = project_schema["$defs"]["Transition"]["properties"]
-    assert set(tr_props) >= {"type", "duration", "color", "color2", "dir", "ease", "easeOut", "soft", "amount", "pool", "html", "css", "js"}
+    assert set(tr_props) >= {"duration", "html", "css", "js", "data"}, "v8 authored contract"
+    assert "type" not in tr_props, "v8 removed transition types from the schema"

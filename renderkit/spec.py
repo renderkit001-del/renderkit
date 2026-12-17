@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .transitions import ALL_TYPES, TRANSITION_TYPES
+# v8: transitions are agent-authored code; no type registry is imported.
 
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -240,107 +240,102 @@ class Voice(StrictModel):
 
 
 class Music(StrictModel):
-    """Optional background music mixed under narration (url or local path)."""
+    """Background music mixed under narration: a url, a local file - or AI.
+
+    ``source: "ai"`` (v8) composes the track with the midi-model music
+    model (keyless, deterministic): the emotion model scores the script,
+    the mood arc picks tempo/key/instruments/drum kit, the model composes
+    and the engine loops + fades the result to the exact video length.
+    ``mood`` overrides the arc with one of the 28 emotion labels, ``seed``
+    pins the composition (default: derived from the project id so the same
+    project always renders the same track) and ``params`` gives the agent
+    full manual control of the model conditioning (tempo, key, time_sig,
+    instruments, drum_kit, temp, top_p, top_k, max_events).
+    """
 
     source: str = Field(default="", min_length=1)
     volume: float = Field(default=0.12, ge=0.0, le=1.0)
     fade_in: float = Field(default=1.0, ge=0.0, le=30.0)
     fade_out: float = Field(default=2.0, ge=0.0, le=30.0)
+    mood: str = Field(
+        default="",
+        description="source=ai: one of the 28 emotion labels; empty = follow the script's own emotion arc",
+    )
+    seed: int | None = Field(
+        default=None, ge=0, le=2_147_483_647,
+        description="source=ai: deterministic composition seed (default: project id hash)",
+    )
+    params: dict[str, Any] = Field(
+        default_factory=dict,
+        description="source=ai: direct model conditioning overrides - tempo, key, time_sig, instruments, drum_kit, temp, top_p, top_k, max_events",
+    )
+
+    @property
+    def is_ai(self) -> bool:
+        return str(self.source).strip().lower() == "ai"
 
 
 class Transition(StrictModel):
-    """A scene transition. v7 ships 40 cinematic built-ins plus ``custom``.
+    """A scene transition authored as code (v8: zero prebuilt looks).
 
-    ``type`` picks the built-in (see docs/TRANSITIONS.md for the full list
-    with parameters): motion cuts (``slide`` ``push`` ``whip`` ``lift``
-    ``roll`` ``swing`` ``shake`` ``tilt`` ``flip`` ``spin`` ``zoom`` ``dolly``
-    ``drop`` ``rise``), wipes and masks (``wipe`` ``wipe-soft`` ``jam``
-    ``doors`` ``blinds`` ``venetian`` ``iris`` ``diamond`` ``luma`` ``ripple``
-    ``slice``), light and fx (``flash`` ``strobe`` ``burn`` ``leak``
-    ``glitch`` ``rgb`` ``pixel`` ``grain`` ``morph``) and 3D turns
-    (``cube`` ``door`` ``page`` ``card``) - plus the v5 primitives ``dip`` and
-    ``fade``.
+    v8 deleted the 40 built-in types: a preset library is a creative
+    ceiling. The transition IS the agent's code now:
 
-    ``auto`` is the zero-effort variety mode: the engine deterministically
-    picks a different cinematic transition for every scene boundary, seeded
-    from the project id. ``pool`` narrows the draw to the listed types.
+    - ``duration`` - the agent controls the timing (seconds; the engine
+      clamps it to half the scene on each side for safety)
+    - ``html`` - overlay content, injected full-screen above the scene
+    - ``css`` - overlay styles; may read the ``--rk-pin``/``--rk-pout``
+      progress variables the engine updates every frame
+    - ``js`` - the motion: define ``window.__rkTransitionCustom(pin, pout,
+      sceneEl, overlayEl, ctx)``; the engine calls it on every frame of
+      the boundary with exact phase progress and a rich ctx (rk helpers,
+      the scene's emotion, the agent's own ``data``, a deterministic rng)
 
-    ``custom`` removes the last preset: the transition itself is authored
-    from scratch. ``html`` is injected into the full-screen transition
-    overlay, ``css`` styles it, and ``js`` may define
-    ``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the
-    engine calls every frame with the entrance/exit progress. Even without
-    JS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom
-    properties the engine updates every frame, so a transition can be built
-    with CSS alone. No preset look is imposed. ``custom`` is project-level
-    only: per-scene transitions must use the built-ins or ``auto`` (a stage
-    page can host only one ``__rkTransitionCustom`` hook).
-
-    ``dir`` is the direction the motion moves toward on exit (left/right/
-    up/down; in/out for axis-free types; ``auto`` = deterministic pick).
-    ``ease``/``easeOut`` name RKFX easing curves for the entrance/exit.
-    ``soft`` feathers wipe edges (0-1), ``amount`` scales light/glitch/shake
-    intensity (0-1), ``color2`` is the secondary colour for two-tone
-    transitions and ``leak``/``burn`` tints.
+    Use it per scene (``scene.transition`` - every boundary can differ) or
+    project-wide (``project.transition``). No transition set = a hard cut,
+    by design. Passing a removed v7 ``type`` (slide, glitch, auto, custom,
+    ...) fails with a message pointing at the authored path.
     """
 
-    type: str = Field(
-        default="dip",
-        description="dip/fade/slide/zoom/wipe or any of the 40 v7 cinematic "
-                    "built-ins, 'auto' for deterministic per-boundary variety, "
-                    "or 'custom' (project-level only)",
-        json_schema_extra={"enum": list(ALL_TYPES)},
+    duration: float = Field(
+        default=0.55, ge=0.08, le=2.0,
+        description="Seconds of entrance/exit motion; the agent controls the timing",
     )
-    duration: float = Field(default=0.6, ge=0.1, le=2.0)
-    color: str = Field(default="#000000", description="Primary colour (dip base, wipe bar, door panels)")
-    color2: str = Field(default="", description="Secondary/tint colour for leak, burn and two-tone looks")
-    dir: str = Field(
-        default="auto",
-        description="Motion direction on exit: left/right/up/down, in/out, or auto (deterministic)",
-    )
-    ease: str = Field(default="", description="RKFX ease name for the entrance (default per type)")
-    easeOut: str = Field(default="", description="RKFX ease name for the exit (default per type)")
-    soft: float | None = Field(default=None, ge=0.0, le=1.0, description="Edge feather 0-1 (wipe-soft, luma)")
-    amount: float | None = Field(default=None, ge=0.0, le=1.0, description="Intensity 0-1 (glitch, shake, flash, burn)")
-    pool: list[str] = Field(
-        default_factory=list, max_length=40,
-        description="type=auto: restrict the automatic draw to these built-ins",
-    )
-    html: str = Field(default="", description="custom type: overlay HTML authored from scratch")
-    css: str = Field(default="", description="custom type: overlay CSS (can use --rk-pin/--rk-pout)")
+    html: str = Field(default="", description="Overlay HTML authored from scratch (injected above the scene)")
+    css: str = Field(default="", description="Overlay CSS (can use --rk-pin/--rk-pout progress vars)")
     js: str = Field(
         default="",
-        description="custom type: optional JS defining window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)",
+        description="Motion hook: define window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx)"
+        " - the engine calls it every boundary frame",
+    )
+    data: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Free-form params the hook reads via ctx.data (colours, shapes, stagger counts, ...)",
     )
 
-    @field_validator("type")
+    @model_validator(mode="before")
     @classmethod
-    def _known_type(cls, v: str) -> str:
-        if v not in ALL_TYPES:
-            raise ValueError(
-                f"unknown transition type '{v}'. Built-ins: {', '.join(ALL_TYPES)}"
-            )
-        return v
-
-    @field_validator("dir")
-    @classmethod
-    def _known_dir(cls, v: str) -> str:
-        if v not in ("auto", "left", "right", "up", "down", "in", "out"):
-            raise ValueError("dir must be auto, left, right, up, down, in or out")
-        return v
-
-    @field_validator("pool")
-    @classmethod
-    def _pool_types(cls, v: list[str]) -> list[str]:
-        bad = [t for t in v if t not in TRANSITION_TYPES]
-        if bad:
-            raise ValueError(f"transition pool must list built-ins (no auto/custom): {bad}")
-        return v
+    def _reject_prebuilt(cls, values: Any) -> Any:
+        """v8 removed the prebuilt library - fail loudly with guidance."""
+        if isinstance(values, dict):
+            t = values.get("type")
+            if isinstance(t, str) and t not in ("", "code"):
+                raise ValueError(
+                    f"transition type '{t}' was removed in v8 (prebuilt looks are a creative "
+                    "ceiling). Author it as code: js defines "
+                    "window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx), "
+                    "html/css build the overlay, duration controls timing; drop the 'type' "
+                    "field. The renderkit_transition_guide MCP tool ships complete worked examples."
+                )
+        return values
 
     @model_validator(mode="after")
-    def _custom_needs_code(self) -> "Transition":
-        if self.type == "custom" and not (self.html or self.css or self.js):
-            raise ValueError("transition type 'custom' needs html, css or js authored from scratch")
+    def _needs_code(self) -> "Transition":
+        if not (self.html or self.css or self.js):
+            raise ValueError(
+                "transition needs html, css or js authored from scratch (v8 has no built-in looks); "
+                "see renderkit_transition_guide()"
+            )
         return self
 
 
@@ -456,12 +451,8 @@ class Scene(StrictModel):
         names = [i.name for i in self.images]
         if len(names) != len(set(names)):
             raise ValueError(f"scene '{self.id}' has duplicate image names")
-        if self.transition is not None and self.transition.type == "custom":
-            raise ValueError(
-                f"scene '{self.id}': transition type 'custom' is project-level only "
-                "(one __rkTransitionCustom hook per stage page); use any of the 40 "
-                "built-ins or 'auto' here and keep the custom look on project.transition"
-            )
+        # v8: scene-level transitions ARE the authored kind - the v5-v7
+        # "custom is project-level only" restriction is gone for good.
         return self
 
 

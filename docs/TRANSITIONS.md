@@ -1,91 +1,115 @@
-# Transitions (v7)
+# Transitions (v8): every transition is code the agent authors
 
-Every scene boundary can look different. v7 ships a **40-type cinematic
-library**, **per-scene overrides** and a deterministic **auto-variety mode**
-on top of the v5 from-scratch `custom` transition — with zero creative
-blockage: a project with no transition settings renders exactly like before.
+v7 shipped a 40-type built-in library. **v8 deleted it.** A preset library is
+a creative ceiling: after a hundred videos every `glitch` looks like every
+other glitch. The engine now ships **zero looks** - it ships the *contract*
+below, and every boundary look is the agent's own JS/HTML/CSS, with the
+agent's own timing.
 
-## Where transitions live
+```
+v5    custom (project-level only)
+v6    custom + 5 primitives
+v7    40 built-ins + auto variety   <- removed
+v8    authored code, per scene, agent-owned timing
+```
+
+## The spec
 
 ```json
 {
-  "transition": { "type": "auto", "duration": 0.55 },
-  "scenes": [
-    { "id": "hook" },
-    { "id": "beat", "transition": { "type": "whip", "dir": "left", "duration": 0.4 } },
-    { "id": "payoff", "transition": { "type": "auto", "pool": ["cube", "doors", "page"] } }
-  ],
-  "sound": { "auto": true }
+  "transition": {
+    "duration": 0.6,
+    "html": "<div class='veil'></div>",
+    "css": ".veil{position:absolute;inset:0;background:var(--v);opacity:calc(1 - var(--rk-pin))}",
+    "js": "window.__rkTransitionCustom = (pin, pout, sceneEl, overlayEl, ctx) => { ... }",
+    "data": {"v": "#ff7a1a"}
+  }
 }
 ```
 
-- **`project.transition`** — the default for every scene that does not set
-  its own.
-- **`scene.transition`** — the look of THIS scene's entrance; the previous
-  scene's exit automatically uses it too (the incoming scene's transition is
-  what carries the viewer across the boundary). With no per-scene overrides
-  this is exactly the v5/v6 behaviour.
-- **`type: "auto"`** — the engine picks a different cinematic transition for
-  every boundary, deterministically seeded from the project id: the same
-  project always renders the same, a 100-video batch varies boundary by
-  boundary. `pool: [...]` narrows the draw.
-- **`type: "custom"`** — fully agent-authored (HTML/CSS/JS, the
-  `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` hook and the
-  `--rk-pin/--rk-pout` CSS vars). **Project-level only** — a stage page can
-  host one custom hook, so the spec rejects `scene.transition.type ==
-  "custom"` with a clear message.
-
-## Parameters (all types)
-
 | Field | Meaning |
 | --- | --- |
-| `duration` | Seconds, 0.1–2.0 (clamped to half the scene on both ends) |
-| `dir` | Direction the motion moves toward on exit: `left/right/up/down`, `in/out`, or `auto` (deterministic pick) |
-| `color` | Primary colour (dip base, wipe bar, door/blinds panels) |
-| `color2` | Secondary tint (burn glow, leak light band) |
-| `ease` / `easeOut` | RKFX easing names for entrance/exit (default per type) |
-| `soft` | Edge feather 0–1 (wipe-soft, luma) |
-| `amount` | Intensity 0–1 (glitch, shake, flash, strobe, burn) |
+| `duration` | Seconds of motion per phase (0.08–2.0, clamped to half the scene per side). **The agent owns the timing.** |
+| `html` | Overlay content, injected full-screen above the scene (overlay starts transparent + hidden) |
+| `css` | Overlay styles. May read the live `--rk-pin` / `--rk-pout` progress vars - zero-JS transitions work |
+| `js` | The motion: define `window.__rkTransitionCustom`; the engine calls it on **every boundary frame** |
+| `data` | Free-form params your hook reads via `ctx.data` (colours, shapes, stagger counts...) |
 
-The engine feeds raw linear entrance/exit progress; the library applies the
-per-type easing itself, so `pin` reaches 0 on the first frame, 1 when the
-entrance is done, and an exit that fully covers (dip, doors, jam) meets the
-next scene's entrance with **no one-frame pop**.
+At least one of `html` / `css` / `js` must be present - there are no
+built-ins to fall back to, by design. Passing any v5-v7 `type`
+(`"slide"`, `"auto"`, `"custom"`, ...) fails validation with a message that
+explains exactly this.
 
-## The 40 built-ins
+## Per scene
 
-**Motion cuts** — `slide`, `push` (translate + settle scale), `whip`
-(120% pan with motion blur), `lift` (vertical slide), `roll` (slide +
-rotation), `swing` (outBack arc), `shake` (deterministic camera jolt +
-scale punch), `tilt` (rotateX/Y with perspective), `flip` (3D Y flip),
-`spin` (180° rotate + scale), `zoom` (in/out scale), `dolly` (fast push-in
-with blur), `drop` (falls with outBounce), `rise`.
+`scene.transition` overrides `project.transition` for that boundary (both
+directions: this scene's entrance and the previous scene's exit). Give every
+scene break its own authored look - that is the point:
 
-**Wipes and masks** — `wipe` (hard edge, 4 directions), `wipe-soft`
-(feathered gradient edge), `jam` (two halves retract), `doors` (two door
-panels), `blinds` (10 staggered rows), `venetian` (staggered columns),
-`slice` (zig-zag diagonal stagger), `iris` (growing hole), `diamond`
-(collapsing diamond), `luma` (light wipe from the corner + brightness
-pulse), `ripple` (travelling sine-wave edge).
+```json
+"scenes": [
+  {"id": "hook",     "transition": {"duration": 0.7, "js": "...cascade..."}},
+  {"id": "proof",    "transition": {"duration": 0.45, "js": "...glitch..."}},
+  {"id": "cta",      "transition": {"duration": 0.8, "js": "...film burn..."}}
+]
+```
 
-**Light and fx** — `flash` (decaying blink in, smooth peak out), `strobe`
-(deterministic blink steps), `burn` (orange radial burn + sepia/saturate),
-`leak` (warm light band sweeping through), `glitch` (stepped jitter + RGB
-band overlay + hue-shift), `rgb` (chromatic edge split), `pixel`
-(mosaic blur + contrast), `grain` (feTurbulence noise dissolve), `morph`
-(blur + scale morph).
+A scene with no transition on either side renders a **hard cut** - also a
+choice, and respected.
 
-**3D turns** — `cube` (90° Y turn with perspective), `door` (hinged swing),
-`page` (100° page turn with dimming), `card` (rotateX flip from the bottom
-edge).
+## The runtime contract
 
-Plus the originals: `dip` (colour dip) and `fade`.
+```js
+window.__rkTransitionCustom = (pin, pout, sceneEl, overlayEl, ctx) => {
+  // pin:  0 -> 1 entrance progress (1 = entrance complete)
+  // pout: 0 -> 1 exit progress (1 = final frame of the scene)
+  // the hook runs on every boundary frame and once more with (1, 0)
+  // after the boundary ends, then the engine resets everything.
+};
+```
 
-## Determinism
+`ctx` carries everything a transition needs:
 
-Every transition is a pure function of the eased entrance/exit progress —
-no timers, no randomness, no state. The browser probe
-(`scripts/v7_browser_probe.py`) verifies all 40 types are deterministic and
-leave the scene at an exact identity once the entrance completes (no
-leftover `scale(1)` compositing layer, no stray `perspective()` shadowing
-3D content inside the scene).
+| Key | Content |
+| --- | --- |
+| `pin` / `pout` | the same phase progress (0..1, linear) |
+| `entering` | true during the entrance phase, false during the exit |
+| `duration` | the phase's duration in seconds |
+| `scene` | the scene id |
+| `data` | the transition's own `data` object |
+| `emotion` | the **live 28-emotion mood** at this moment: `{label, hue, energy, valence}` - colour your transition with `hsl(ctx.emotion.hue 70% 55%)` |
+| `sentence` | the live `rk.sentence` object |
+| `t` | current scene-local time |
+| `ease` / `EASE` | `ctx.ease('outCubic', p)` + the raw table (quad/cubic/quart/expo/sine/back/elastic/bounce, in/out/inOut) |
+
+Safety rails (all automatic):
+
+- the overlay container is transparent and `z-index`-ed above the scene; your
+  html/css is the only thing that appears
+- when a boundary ends the engine resets `sceneEl` and the overlay to a
+  strict identity (opacity/transform/filter/clip cleared) - nothing leaks
+- without a js hook, authored html/css still fades through as a safety net
+
+## CSS-only transitions
+
+The engine publishes `--rk-pin` / `--rk-pout` on `<html>` every boundary
+frame, so a transition can be pure CSS:
+
+```json
+{"duration": 0.55,
+ "html": "<div class='wipewrap'></div>",
+ "css": ".wipewrap{position:absolute;inset:0}.wipewrap::before{content:'';position:absolute;top:0;bottom:0;left:-12%;width:22%;background:linear-gradient(90deg,#f43f5e,#f59e0b);transform:translateX(calc((var(--rk-pin) + var(--rk-pout)) * 470%)) rotate(8deg)}"}
+```
+
+## Learn by mutation
+
+The MCP tool **`renderkit_transition_guide()`** ships complete worked
+transitions - luma sweep, shape cascade, glitch slice, 3D card turn, film
+burn, pure-CSS wipe - each a full hook you can paste and mutate. The
+`examples/*.json` files in this repo carry different authored transitions
+per file; `examples/boy-home-vs-gym.json` uses four distinct ones in one
+video.
+
+There is no `type: "auto"`. For a 100-video batch, vary the transition by
+**writing** variety: derive parameters from `ctx.data` + the project id and
+let the model author each one - deterministic, endless, and yours.

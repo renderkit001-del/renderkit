@@ -41,7 +41,7 @@ A project is one JSON object. Everything with a default can be omitted; the smal
 | `fps` | int | `60` | 24, 30, 60 or 120. RenderKit is built around 60. |
 | `voice` | object | Kokoro `af_heart` | See Voice. |
 | `captions` | object | enabled | See Captions. |
-| `music` | object | none | Optional background music. |
+| `music` | object | none | Optional background music: a url, a local file, or `source: "ai"` (composed from the script's emotion arc). |
 | `assets` | object[] | `[]` | Files copied into the bundle (fonts, frameworks). |
 | `data` | object | `{}` | Available to scene JS as `rk.project.data`. |
 | `render` | object | defaults | Engine knobs. |
@@ -156,54 +156,67 @@ A `GraphicProject` is a separate spec for social assets:
 
 `GraphicFrame` has `id`, `html`, `css`, `js`, `images`, `capture_time` (0-30s), `background`, `data`.
 
-## Transitions (v7)
+## Transitions (v8: authored code, zero prebuilt looks)
 
 ```json
-"transition": {"type": "auto", "duration": 0.55},
-"scenes": [
-  {"id": "a"},
-  {"id": "b", "transition": {"type": "whip", "dir": "left", "duration": 0.4}}
-]
-```
+"transition": {"duration": 0.6, "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { ... }", "data": {"colors": ["#0ea5e9"]}},
+  "scenes": [
+    {"id": "b", "transition": {"duration": 0.45, "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { ... }"}}
+  ]
+
+**v8 removed every prebuilt transition type** (the v7 40-type library, `auto`
+and `custom` are gone): a preset library is a creative ceiling. The
+transition IS your code now - per scene:
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `type` | string | `"dip"` | `dip`/`fade`/`slide`/`zoom`/`wipe`, any of the **40 v7 cinematic built-ins** (see [TRANSITIONS.md](TRANSITIONS.md)), `"auto"` (deterministic per-boundary variety) or `"custom"`. |
-| `duration` | number | `0.6` | 0.1-2.0s. Clamped to half a scene if short. Entrance and exit may use different durations (per-scene transitions). |
-| `color` | string | `#000000` | Primary colour (dip base, wipe bar, door panels). |
-| `color2` | string | `""` | Secondary tint (burn glow, leak light band). |
-| `dir` | `"auto"`, `left/right/up/down/in/out` | `"auto"` | Direction the motion moves toward on exit; `auto` picks deterministically. |
-| `ease` / `easeOut` | string | per type | RKFX easing names for the entrance/exit. |
-| `soft` | number | `0.5` | 0-1 edge feather (wipe-soft, luma). |
-| `amount` | number | `0.5` | 0-1 intensity (glitch, shake, flash, strobe, burn). |
-| `pool` | string[] | `[]` | `auto` only: restrict the automatic draw to these built-ins. |
-| `html` / `css` / `js` | string | `""` | `custom` only: overlay HTML/CSS/JS authored from scratch (`window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` per frame; CSS reads `--rk-pin`/`--rk-pout`). |
+| `duration` | number | `0.55` | 0.08-2.0s; the agent owns the timing; clamped to half a scene per side |
+| `html` | string | `""` | overlay content injected above the scene (container stays transparent) |
+| `css` | string | `""` | overlay styles; reads the live `--rk-pin` / `--rk-pout` vars |
+| `js` | string | `""` | defines `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx)` - called every boundary frame |
+| `data` | object | `{}` | free-form params your hook reads via `ctx.data` |
 
-`project.transition` is the default for every scene. **`scene.transition`**
-overrides it for that scene's entrance — and the previous scene's exit
-automatically uses the incoming scene's look, so boundaries compose. With no
-per-scene overrides the behaviour is exactly v5/v6. `custom` is
-project-level only (one `__rkTransitionCustom` hook per stage page); the
-spec rejects `scene.transition.type == "custom"` with a clear message.
+At least one of `html`/`css`/`js` is required. Any v5-v7 `type` value fails
+validation with a message pointing here. `project.transition` is the default
+for every scene; **`scene.transition`** overrides it for that boundary (this
+scene's entrance AND the previous scene's exit), so every break can carry a
+different authored look. No transition at all = a hard cut, by design.
 
-### From-scratch transitions (`type: "custom"`)
-
-No preset look is imposed: the transition overlay is your own code. The overlay container is transparent and sits above the captions; only your html/css is painted on top of the scene. The engine publishes `pin` (entrance progress, 0→1) and `pout` (exit progress, 0→1) every frame, both as CSS custom properties on `:root` (`--rk-pin`, `--rk-pout`) and to your JS hook. A CSS-only wipe:
+`ctx` carries `{pin, pout, entering, scene, duration, data, emotion
+({label,hue,energy,valence}), sentence, t, ease, EASE}` - colour your
+transition with `hsl(ctx.emotion.hue 70% 55%)`. Full contract + worked
+examples: [TRANSITIONS.md](TRANSITIONS.md), `renderkit_transition_guide()`.
+A CSS-only wipe (no js needed):
 
 ```json
 "transition": {
-  "type": "custom",
-  "duration": 0.5,
+  "duration": 0.55,
   "html": "<div class='wipe'></div>",
   "css": ".wipe{position:absolute;inset:0;background:#05070c;transform:translateX(calc((1 - var(--rk-pin)) * 100%))}"
 }
 ```
 
-With `js` you receive the scene and overlay elements directly and can do anything — glitch, shutter, particle sweeps, 3D transforms, per-layer timing:
+With `js` you receive the scene and overlay elements plus the ctx (live
+emotion included) and can do anything - glitch, shutter, particle sweeps, 3D
+transforms, per-layer timing:
 
 ```json
-"js": "window.__rkTransitionCustom = (pin, pout, scene, overlay) => { overlay.style.opacity = Math.max(1 - pin, pout); };"
+"js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { ov.style.background = 'hsl(' + ctx.emotion.hue + ' 70% 55%)'; ov.style.opacity = Math.max(1 - pin, pout); };"
 ```
+
+## AI background music (v8)
+
+```json
+"music": {"source": "ai", "volume": 0.5, "mood": "", "seed": null,
+          "params": {"tempo": 128, "key": "Am", "instruments": ["Acoustic Grand"], "drum_kit": "TR-808"}}
+```
+
+`source: "ai"` composes a deterministic BGM track with the midi-model music
+model, conditioned on the script's own emotion arc (or a pinned `mood`, or
+manual `params`), rendered locally and looped to the exact video length.
+`seed` defaults to a hash of the project id, so the same project always
+renders the same track. Fail-soft: without the model the render simply ships
+without music. Details: [BGM.md](BGM.md).
 
 ## Auto sound design (v7)
 

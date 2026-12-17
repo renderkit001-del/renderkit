@@ -2,15 +2,22 @@
   "id": "creative-freedom",
   "title": "Creative Freedom, From Scratch",
   "description": "v5 showcase: a fully custom code-authored transition, stacked AI sound design and scenes built from nothing but HTML, CSS and JS.",
-  "tags": ["renderkit", "v5", "custom-transition", "sfx"],
+  "tags": [
+    "renderkit",
+    "v5",
+    "custom-transition",
+    "sfx"
+  ],
   "width": 1920,
   "height": 1080,
   "fps": 60,
-  "voice": { "provider": "kokoro", "voice": "af_nova", "speed": 1.0 },
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_nova",
+    "speed": 1.0
+  },
   "transition": {
-    "type": "custom",
     "duration": 0.6,
-    "color": "#05070c",
     "html": "<div class='rk-shutter left'></div><div class='rk-shutter right'></div><div class='rk-flash'></div>",
     "css": ".rk-shutter{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(180deg,#0b1220,#1b2740)}\n.rk-shutter.left{left:0;transform-origin:left;transform:scaleX(var(--rk-cover))}\n.rk-shutter.right{right:0;transform-origin:right;transform:scaleX(var(--rk-cover))}\n.rk-flash{position:absolute;inset:0;background:#67e8f9;opacity:var(--rk-flash)}",
     "js": "window.__rkTransitionCustom = (pin, pout) => {\n  const cover = Math.max(1 - pin, pout);\n  const flash = Math.max(0, 1 - Math.abs(cover - 0.5) * 4);\n  document.documentElement.style.setProperty('--rk-cover', cover.toFixed(4));\n  document.documentElement.style.setProperty('--rk-flash', (flash * 0.35).toFixed(4));\n};"
@@ -21,14 +28,62 @@
     "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:80%;padding:.3em .9em;border-radius:.2em;background:rgba(5,9,18,.72);color:#eaf6ff;font:700 clamp(20px,3vw,56px)/1.25 system-ui,sans-serif;text-align:center;letter-spacing:.01em}\n.cap .rk-w{white-space:pre}\n.cap .rk-active{color:#8be9fd;text-shadow:0 0 18px rgba(103,232,249,.6)}"
   },
   "sfx": [
-    { "name": "shutter-slam", "prompt": "metallic camera shutter snap, tight, cinematic", "start": 0.0, "duration": 0.8, "volume": 0.9 },
-    { "name": "air-swell", "prompt": "soft airy swell, rising tension bed", "start": 0.9, "duration": 4.0, "volume": 0.35 },
-    { "name": "tick-burst", "prompt": "rapid clock ticking burst, mechanical", "start": 5.2, "duration": 1.6, "volume": 0.5 },
-    { "name": "deep-impact", "prompt": "deep cinematic impact boom with sub drop", "start": 7.0, "duration": 1.8, "volume": 0.85 },
-    { "name": "riser", "prompt": "cinematic riser, whoosh buildup", "start": 8.2, "duration": 4.4, "volume": 0.45 },
-    { "name": "sparkle", "prompt": "bright digital sparkle shimmer, short", "start": 12.4, "duration": 1.4, "volume": 0.4 },
-    { "name": "pulse", "prompt": "warm synth pulse, heartbeat-like, subtle", "start": 13.2, "duration": 6.5, "volume": 0.25 },
-    { "name": "final-slam", "prompt": "huge final door slam with reverb tail", "start": 18.6, "duration": 2.2, "volume": 0.9 }
+    {
+      "name": "shutter-slam",
+      "prompt": "metallic camera shutter snap, tight, cinematic",
+      "start": 0.0,
+      "duration": 0.8,
+      "volume": 0.9
+    },
+    {
+      "name": "air-swell",
+      "prompt": "soft airy swell, rising tension bed",
+      "start": 0.9,
+      "duration": 4.0,
+      "volume": 0.35
+    },
+    {
+      "name": "tick-burst",
+      "prompt": "rapid clock ticking burst, mechanical",
+      "start": 5.2,
+      "duration": 1.6,
+      "volume": 0.5
+    },
+    {
+      "name": "deep-impact",
+      "prompt": "deep cinematic impact boom with sub drop",
+      "start": 7.0,
+      "duration": 1.8,
+      "volume": 0.85
+    },
+    {
+      "name": "riser",
+      "prompt": "cinematic riser, whoosh buildup",
+      "start": 8.2,
+      "duration": 4.4,
+      "volume": 0.45
+    },
+    {
+      "name": "sparkle",
+      "prompt": "bright digital sparkle shimmer, short",
+      "start": 12.4,
+      "duration": 1.4,
+      "volume": 0.4
+    },
+    {
+      "name": "pulse",
+      "prompt": "warm synth pulse, heartbeat-like, subtle",
+      "start": 13.2,
+      "duration": 6.5,
+      "volume": 0.25
+    },
+    {
+      "name": "final-slam",
+      "prompt": "huge final door slam with reverb tail",
+      "start": 18.6,
+      "duration": 2.2,
+      "volume": 0.9
+    }
   ],
   "scenes": [
     {

@@ -1,16 +1,18 @@
-"""The v7 creative catalog and storytelling playbook.
+"""The v8 creative catalog, visual cookbook, transition guide and playbook.
 
-Two MCP-facing knowledge tools that give an agent the full creative surface
-(with copy-paste code snippets) and a concrete story structure before it
-writes a single scene. Pure data - no engine imports - so the MCP worker and
-the local server can both serve it cheaply.
+Three MCP-facing knowledge tools that give an agent the full creative
+surface (with copy-paste code snippets), concrete scene-DRAWING recipes and
+the authored-transition contract before it writes a single scene. Pure data
+- no engine imports - so the MCP worker and the local server can both serve
+it cheaply.
 
-v7: the catalog documents the sentence layer (visuals that change exactly when
-the script changes sentence), rk.beatSwap (one visual per sentence with zero
-timing code), the 40-transition library with per-scene overrides and auto
-variety, and the auto sound design. The storytelling guide grew into seven
-archetypes so a batch of 100 videos under one branding can still tell 100
-structurally different stories.
+v8: the text-only era is over. The catalog documents the vector kit (rk.vec
+- SVG paths, shapes, gradients, noise-warps) and the parametric figure
+builder (rk.human on the v6 bone rig) so every script noun can be DRAWN,
+the 28-emotion mood layer (rk.emotion + --rk-emo-* driving palette, pace
+and music), AI background music (music.source=ai, composed from the
+script's emotion arc), and transitions authored as CODE (the v7 prebuilt
+library is gone - every boundary look is the agent's own js/html/css).
 """
 from __future__ import annotations
 
@@ -19,13 +21,15 @@ from typing import Any
 
 
 def creative_catalog() -> dict[str, Any]:
-    """Every creative layer available in a v7 scene, with working snippets."""
+    """Every creative layer available in a v8 scene, with working snippets."""
     return {
-        "version": "7",
+        "version": "8",
         "principle": (
             "Every frame is the agent's own HTML/CSS/JS rendered by a deterministic "
             "virtual clock at exact 60fps. No templates, no presets, no AI image "
-            "generation. All motion must be a function of rk.t / rk.frame."
+            "generation. All motion must be a function of rk.t / rk.frame. v8: DRAW "
+            "the subject - a script about a boy at home vs the gym must show a boy, "
+            "a room, a gym; text cards are the last resort, not the default."
         ),
         "sentence_sync": {
             "what": (
@@ -156,31 +160,83 @@ def creative_catalog() -> dict[str, Any]:
             "performance.now() and Date.now() are virtualized - safe",
         ],
         "transitions": {
-            "v7_builtins": (
-                "40 cinematic built-ins, all with duration/dir/ease/color and a "
-                "per-type default: motion (slide, push, whip, lift, roll, swing, "
-                "shake, tilt, flip, spin, zoom, dolly, drop, rise), wipes/masks "
-                "(wipe, wipe-soft, jam, doors, blinds, venetian, iris, diamond, "
-                "luma, ripple, slice), light/fx (flash, strobe, burn, leak, "
-                "glitch, rgb, pixel, grain, morph) and 3D (cube, door, page, "
-                "card) - plus dip/fade from v5."
+            "v8_authored": (
+                "Zero prebuilt looks: the transition IS code the agent writes. "
+                "transition: {duration, html, css, js, data} - js defines "
+                "window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx), "
+                "called every boundary frame with exact phase progress. ctx "
+                "carries {entering, scene, duration, data, emotion, ease, EASE, "
+                "sentence, t}. CSS reads --rk-pin/--rk-pout for zero-JS motion."
             ),
             "per_scene": (
-                "scene.transition overrides project.transition for that scene's "
-                "entrance (and the previous scene's exit): a video can whoosh "
-                "into the demo, glitch into the proof, page-turn into the CTA."
+                "scene.transition overrides project.transition for that boundary "
+                "(both directions) - every scene break can carry a different "
+                "authored look. No transition set = a hard cut, by design."
             ),
-            "auto_variety": (
-                "type 'auto' picks a different cinematic transition for every "
-                "boundary, deterministically seeded from the project id (pool: "
-                "[...] narrows the draw). Zero effort, endless variety, same "
-                "video always renders the same."
+            "guide": (
+                "renderkit_transition_guide() ships the full contract plus complete "
+                "worked transitions (luma sweep, shape cascade, glitch slices, 3D "
+                "turn, film burn) to compose and mutate - the engine ships no looks."
             ),
-            "custom": (
-                "type 'custom' with html/css/js stays fully agent-authored: "
-                "--rk-pin/--rk-pout progress and window.__rkTransitionCustom(pin, "
-                "pout, sceneEl, overlayEl) every frame. Custom is project-level "
-                "only; scene.transition accepts built-ins or 'auto'."
+        },
+        "vec_human": {
+            "what": (
+                "v8 draws the world instead of typing over it. rk.vec is an SVG "
+                "construction kit: paths, rounded rects, capsules (THE limb "
+                "primitive), stars, organic noise-warped blobs, wavy lines, "
+                "linear/radial gradients - pure builders, zero preset art. "
+                "rk.human is a parametric posable biped on the v6 rig2d bones: "
+                "17 joints (spine, neck, head, arms with elbows, hands, legs with "
+                "knees, feet), proportions and pose fully agent-controlled, "
+                "painted with the agent's own style object."
+            ),
+            "vec_snippet": (
+                "const s = rk.vec.svg('#stage');"
+                "const g = s.g('room');"
+                "rk.vec.add(g, rk.vec.roundRect(200, 300, 520, 320, 18), {fill: '#1e293b'});"
+                "rk.vec.add(g, rk.vec.capsule(240, 360, 700, 360, 8), {fill: 'url(#bar)'});"
+                "const sun = rk.vec.gradRadial(s, 'sun', [[0, '#fde68a'], [1, '#f59e0b']]);"
+                "rk.vec.add(s.g('sky'), rk.vec.blob(960, 220, 130, {seed: 7, wobble: .12}), {fill: sun});"
+            ),
+            "human_snippet": (
+                "const rig = rk.human.rig({height: 520});"
+                "const joints = rig.joints({armR: [[0, -20], [1, 55]], foreR: 90}, rk.t, {x: 300, y: 760});"
+                "const s = rk.vec.svg('#stage');"
+                "rk.human.draw(s, joints, {skin: '#f8e7d8', h: 520, face: true, hair: '#27303f'});"
+            ),
+            "cookbook": (
+                "renderkit_visual_cookbook() returns complete recipes: the boy "
+                "figure, home room vs gym environments, objects (dumbbell, "
+                "laptop, bed, bench, window, trees...), motion cycles (walking, "
+                "lifting reps, typing, breathing) and the full "
+                "boy-home-vs-gym worked example."
+            ),
+        },
+        "emotion": {
+            "what": (
+                "v8: the 28-emotion go_emotions model (SamLowe/roberta-base, "
+                "ONNX int8, keyless) scores every script sentence during prepare. "
+                "rk.emotion is live in every stage: {available, index, label, "
+                "hue, energy, valence, arc, score(label), top(k)} - index follows "
+                "the sentence. The mood can drive the palette with zero code."
+            ),
+            "css_vars": (
+                "--rk-emo (sentence-mood index), --rk-emo-hue, --rk-emo-energy, "
+                "--rk-emo-valence. Example: .stage{background: "
+                "hsl(var(--rk-emo-hue) calc(28% + var(--rk-emo-energy) * 45%) 12%)} "
+                "- the whole scene's temperature follows the script's feelings."
+            ),
+            "hooks": (
+                "window.__rkEmotionHook = (i, emo) => {...} fires the moment the "
+                "mood changes; rk.emotion.score('fear') / rk.emotion.top(3) read "
+                "the full 28-label scores of the current sentence."
+            ),
+            "labels": (
+                "admiration amusement anger annoyance approval caring confusion "
+                "curiosity desire disappointment disapproval disgust "
+                "embarrassment excitement fear gratitude grief joy love "
+                "nervousness optimism pride realization relief remorse sadness "
+                "surprise neutral"
             ),
         },
         "sound": {
@@ -196,7 +252,13 @@ def creative_catalog() -> dict[str, Any]:
                 "drawn deterministically from curated variant libraries. Manual "
                 "sfx events always win within 0.25s."
             ),
-            "music": "music: {source: url-or-path, volume, fade_in, fade_out}",
+            "music_ai": (
+                "v8: music: {source: 'ai', volume, mood?, seed?, params?} - the "
+                "midi-model composes a full BGM track conditioned on the script's "
+                "emotion arc (or one pinned mood), deterministically from the "
+                "seed, looped + faded to the exact video length. Or keep "
+                "source: url-or-path for a custom track."
+            ),
             "whisper": "faster-whisper word timestamps drive captions and beat sync",
         },
         "captions": {
@@ -211,10 +273,12 @@ def creative_catalog() -> dict[str, Any]:
                       "logo 1080x1080 transparent"],
         },
         "tips": [
+            "DRAW the subject: a boy, a room, a gym, a phone, a tree - rk.vec + rk.human make any noun visible; text explains, art sells",
             "One visual per sentence: rk.beatSwap('#panels', {from:'random'}) does it with zero timing code",
-            "Recolour per sentence with --rk-shue: hsl(var(--rk-shue) 70% 18%)",
+            "Recolour per sentence with --rk-shue and per MOOD with --rk-emo-hue - the palette follows script and feeling",
+            "Author a different transition per boundary (scene.transition) - the guide ships worked code to mutate",
             "Pair every scene boundary with a whoosh (sound: {auto: true} does it for you)",
-            "Let transitions vary: type 'auto' or per-scene overrides keep 100 videos under one branding fresh",
+            "Let music.source='ai' compose the BGM from the script's own emotion arc - zero effort, mood-matched",
             "Bass-reactive glows make narration feel alive even on static layouts",
             "For 3D without WebGL, use rk.rig3d + rk.mat4.project and draw with absolutely positioned divs",
         ],
@@ -533,5 +597,467 @@ def storytelling_guide(
             "renderkit_storytelling_guide -> write the script beats (one archetype per video in a batch)",
             "renderkit_creative_catalog -> pick the visual/sound layers",
             "renderkit_lint_project -> renderkit_render_video -> renderkit_get_video",
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# v8: the visual cookbook and the transition guide (MCP-facing tools).
+# ---------------------------------------------------------------------------
+
+
+def visual_cookbook(topic: str = "") -> dict[str, Any]:
+    """Complete code-drawn visual recipes: figures, environments, objects, motion.
+
+    Every recipe is working JS for the v8 scene runtime (rk.vec + rk.human +
+    RKFX). Nothing here is an engine preset - the agent copies, mutates and
+    recombines the code; the look always stays the agent's.
+    """
+    topic = (topic or "").strip().lower()
+    return {
+        "version": "8",
+        "principle": (
+            "Text explains. Art sells. When the script says 'a boy works at "
+            "home', the viewer must SEE a boy in a room - not a headline that "
+            "says BOY. These recipes draw people, places and things with "
+            "rk.vec (SVG construction) and rk.human (posable figure); compose "
+            "them freely, restyle every colour and shape."
+        ),
+        "tool_reference": {
+            "vec": (
+                "rk.vec.svg(mountSel|el, {w?, h?, id?, style?}) -> {root, defs, g(cls), el(tag, attrs), w, h}; "
+                "rk.vec.add(group, d, {fill, stroke, lw, op, dash, tf, cap, join}); "
+                "rk.vec.path([['M',x,y],['L',x,y],['C',c1x,c1y,c2x,c2y,x,y],['Q',cx,cy,x,y],"
+                "['A',rx,ry,rot,large,sweep,x,y],['Z']]); "
+                "rk.vec.roundRect(x,y,w,h,r); rk.vec.capsule(x1,y1,x2,y2,r); rk.vec.poly(pts,close); "
+                "rk.vec.star(cx,cy,r1,r2,n,rot); rk.vec.ellipse(cx,cy,rx,ry); "
+                "rk.vec.blob(cx,cy,r,{seed,wobble,points}); rk.vec.wavePath(x1,y1,x2,y2,amp,periods,close); "
+                "rk.vec.grad(s,'id',[[0,'#a'],[1,'#b',.5]],{x1,y1,x2,y2}); rk.vec.gradRadial(s,'id',stops,{cx,cy,r}); "
+                "rk.vec.attrs(el,{k:v})"
+            ),
+            "human": (
+                "const rig = rk.human.rig({height: 520, proportions?}) -> {bones, height, joints(pose, t?, {x,y}), byId}; "
+                "pose keys: pelvis spine chest neck head armL armR foreL foreR handL handR "
+                "legL legR shinL shinR footL footR - values are degrees | [[t,deg],...] tracks "
+                "(angles add to rest; parents compose). rk.human.draw(svgApi, joints, style) paints it: "
+                "style {h, skin, hair, face, faceColor, limbR, headR, head:'fill'|'none', front, op} - "
+                "head:'none' lets the agent draw their own head. Joints: {x, y, tx, ty, angle}."
+            ),
+            "framing": (
+                "draw once into a group, then transform the group per frame: "
+                "g.setAttribute('transform', `translate(${x} ${y}) scale(${k}) rotate(${a} ${cx} ${cy})`) - "
+                "camera moves, parallax and idle float all become one line"
+            ),
+        },
+        # ------------------------------------------------------------------ people
+        "people": {
+            "standing_boy": (
+                "// a boy, 520px tall, standing - restyle skin/hair/clothes\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const rig = rk.human.rig({height: 520});\n"
+                "const j = rig.joints({\n"
+                "  armL: 6, armR: -6,                 // slight natural sway\n"
+                "  legL: 4, legR: -4,\n"
+                "  spine: 2 + Math.sin(rk.t * 1.4) * 1.5,  // breathing idle\n"
+                "  head: Math.sin(rk.t * .9) * 2,\n"
+                "}, rk.t, {x: 420, y: 940});\n"
+                "rk.human.draw(s, j, {skin: '#f2d9c4', h: 520, hair: '#20242e', face: true,\n"
+                "                     faceColor: '#20242e', limbR: 13, headR: .062});\n"
+                "// tee: capsule over the chest\n"
+                "const m = rig.byId(j);\n"
+                "// tee along the body axis: pelvis -> shoulder line (chest tip)\n"
+                "rk.vec.add(s.g('tee'), rk.vec.capsule(m.pelvis.x - 22, m.pelvis.y - 4, m.chest.tx + 20, m.chest.ty + 2, 34), {fill: '#2563eb'});\n"
+                "// shorts on the hips\n"
+                "rk.vec.add(s.g('shorts'), rk.vec.capsule(m.pelvis.x - 24, m.pelvis.y - 12, m.pelvis.x + 24, m.pelvis.y + 38, 22), {fill: '#1f2937'});"
+            ),
+            "walking_cycle": (
+                "// walk in place (treadmill look) - swap the phase for a real walk with x offset\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const t = rk.t * 2.4;                       // steps per second\n"
+                "const sw = Math.sin(t * Math.PI) * 26;      // swing amplitude\n"
+                "const rig = rk.human.rig({height: 500});\n"
+                "const j = rig.joints({\n"
+                "  legL: sw * .8, legR: -sw * .8,\n"
+                "  shinL: Math.max(0, Math.sin(t * Math.PI)) * 34,   // heel kicks back\n"
+                "  shinR: Math.max(0, -Math.sin(t * Math.PI)) * 34,\n"
+                "  armL: -sw * 1.1, armR: sw * 1.1,\n"
+                "  foreL: 18, foreR: 18,               // elbows bent forward\n"
+                "  spine: 3, chest: 2,\n"
+                "}, rk.t, {x: 480, y: 900 + Math.abs(Math.sin(t * Math.PI)) * -7});\n"
+                "rk.human.draw(s, j, {skin: '#e8b48f', h: 500, hair: '#14161c', face: true, limbR: 12});"
+            ),
+            "lifting_reps": (
+                "// a rep cycle: curl a dumbbell every ~2s, elbows bend on the lift\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const p = (rk.t % 2.2) / 2.2;\n"
+                "const lift = Math.sin(p * Math.PI);           // 0 -> 1 -> 0\n"
+                "const rig = rk.human.rig({height: 500});\n"
+                "const j = rig.joints({\n"
+                "  armR: -12 - lift * 58,                     // upper arm raises in front\n"
+                "  foreR: -12 - lift * 80,                    // elbow curls up\n"
+                "  armL: 6, foreL: -8, spine: 2 - lift * 2,\n"
+                "  head: -2 + lift * 3,                      // looks at the bell\n"
+                "}, rk.t, {x: 520, y: 920});\n"
+                "rk.human.draw(s, j, {skin: '#d9a272', h: 500, hair: '#171a21', face: true, front: true, limbR: 12});\n"
+                "const m = rig.byId(j);\n"
+                "// the dumbbell rides in the right hand\n"
+                "const hx = m.handR.tx, hy = m.handR.ty;\n"
+                "rk.vec.add(s.g('bell'), rk.vec.capsule(hx - 34, hy, hx + 34, hy, 9), {fill: '#3f4653'});\n"
+                "rk.vec.add(s.g('bell'), rk.vec.roundRect(hx - 44, hy - 20, 22, 40, 8), {fill: '#11151b'});\n"
+                "rk.vec.add(s.g('bell'), rk.vec.roundRect(hx + 22, hy - 20, 22, 40, 8), {fill: '#11151b'});"
+            ),
+            "typing_at_desk": (
+                "// seated figure typing - sit = bend legs, fast small arm oscillation\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const rig = rk.human.rig({height: 500});\n"
+                "const q = Math.sin(rk.t * 9) * 4;            // typing jitter\n"
+                "const j = rig.joints({\n"
+                "  legL: -95, shinL: 86, legR: -72, shinR: 88, // thighs forward, shins down\n"
+                "  armL: -78 + q, armR: -34 - q, foreL: -52, foreR: -48,\n"
+                "  spine: 6, chest: -4, head: 6,              // leans toward the keys\n"
+                "}, rk.t, {x: 460, y: 760});\n"
+                "rk.human.draw(s, j, {skin: '#f0c9a6', h: 500, hair: '#232833', face: true, limbR: 12});\n"
+                "// desk + laptop in front of the hands\n"
+                "const m = rig.byId(j);\n"
+                "rk.vec.add(s.g('desk'), rk.vec.capsule(m.handL.tx - 150, m.handL.ty + 66, m.handR.tx + 190, m.handR.ty + 78, 13), {fill: '#7c5a3e'});\n"
+                "rk.vec.add(s.g('desk'), rk.vec.roundRect(m.chest.tx - 74, m.handL.ty - 6, 148, 8, 3), {fill: '#111827'});"
+            ),
+            "faces_expressive": (
+                "// bigger head with mood-driven expression (eyes + mouth follow --rk-emo-valence)\n"
+                "const mood = rk.emotion.available ? rk.emotion : {label:'neutral', valence: .2, energy:.4};\n"
+                "const cx = 960, cy = 430, r = 190;\n"
+                "const g = s.g('face');\n"
+                "rk.vec.add(g, rk.vec.ellipse(cx, cy, r, r), {fill: '#f4d7bd'});\n"
+                "rk.vec.add(g, rk.vec.ellipse(cx - 66, cy - 24, 14, 20 + mood.energy * 10), {fill: '#22252d'});\n"
+                "rk.vec.add(g, rk.vec.ellipse(cx + 66, cy - 24, 14, 20 + mood.energy * 10), {fill: '#22252d'});\n"
+                "const smile = 34 * Math.max(-1, Math.min(1, mood.valence));\n"
+                "rk.vec.add(g, rk.vec.path([['M', cx - 52, cy + 60], ['Q', cx, cy + 60 + smile, cx + 52, cy + 60]]), {stroke: '#22252d', lw: 7, cap: 'round'});"
+            ),
+        },
+        # ------------------------------------------------------------ environments
+        "environments": {
+            "home_room": (
+                "// a cozy room: warm wall, floor line, window with sky, desk, lamp glow\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const wall = rk.vec.grad(s, 'wall', [[0, '#3b2f2a'], [1, '#241c18']]);\n"
+                "rk.vec.add(s.g('room'), rk.vec.roundRect(0, 0, 1920, 780, 0), {fill: wall});\n"
+                "rk.vec.add(s.g('room'), rk.vec.roundRect(0, 780, 1920, 300, 0), {fill: '#4a3627'});   // floor\n"
+                "// window\n"
+                "rk.vec.add(s.g('room'), rk.vec.roundRect(250, 190, 360, 330, 10), {fill: '#8ecae6'});\n"
+                "rk.vec.add(s.g('room'), rk.vec.roundRect(250, 190, 360, 330, 10), {fill: 'none', stroke: '#20140e', lw: 14});\n"
+                "rk.vec.add(s.g('room'), rk.vec.capsule(430, 190, 430, 520, 7), {fill: '#20140e'});\n"
+                "rk.vec.add(s.g('room'), rk.vec.blob(340, 280, 46, {seed: 3, wobble: .18}), {fill: '#fff', op: .92});\n"
+                "// desk\n"
+                "rk.vec.add(s.g('room'), rk.vec.capsule(700, 700, 1250, 710, 18), {fill: '#6d4c33'});\n"
+                "rk.vec.add(s.g('room'), rk.vec.capsule(740, 700, 748, 900, 12), {fill: '#533c28'});\n"
+                "rk.vec.add(s.g('room'), rk.vec.capsule(1210, 710, 1218, 900, 12), {fill: '#533c28'});\n"
+                "// lamp glow\n"
+                "const glow = rk.vec.gradRadial(s, 'glow', [[0, 'rgba(255,196,110,.55)'], [1, 'rgba(255,196,110,0)']]);\n"
+                "rk.vec.add(s.g('room'), rk.vec.ellipse(1180, 520, 320, 320), {fill: glow});\n"
+                "rk.vec.add(s.g('room'), rk.vec.capsule(1180, 320, 1180, 660, 10), {fill: '#cbb08a'});\n"
+                "rk.vec.add(s.g('room'), rk.vec.blob(1180, 300, 58, {seed: 9, wobble: .1}), {fill: '#ffcf8f'});"
+            ),
+            "gym": (
+                "// an iron gym: dark rubber floor, mirror wall, rack of dumbbells, bench\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "rk.vec.add(s.g('gym'), rk.vec.roundRect(0, 0, 1920, 800, 0), {fill: '#101318'});\n"
+                "rk.vec.add(s.g('gym'), rk.vec.roundRect(0, 800, 1920, 280, 0), {fill: '#1b1f27'});\n"
+                "// mirror wall panel\n"
+                "rk.vec.add(s.g('gym'), rk.vec.roundRect(60, 120, 700, 620, 8), {fill: '#263140'});\n"
+                "rk.vec.add(s.g('gym'), rk.vec.capsule(90, 430, 730, 430, 3), {fill: 'rgba(160,220,255,.10)'});\n"
+                "// dumbbell rack (3 rows)\n"
+                "for (let r = 0; r < 3; r++) {\n"
+                "  const y = 560 + r * 70;\n"
+                "  rk.vec.add(s.g('gym'), rk.vec.capsule(900, y, 1560, y, 8), {fill: '#2e3440'});\n"
+                "  for (let k = 0; k < 4; k++) {\n"
+                "    const x = 960 + k * 150;\n"
+                "    rk.vec.add(s.g('gym'), rk.vec.roundRect(x - 46, y - 30, 26, 60, 8), {fill: '#05070a'});\n"
+                "    rk.vec.add(s.g('gym'), rk.vec.roundRect(x + 20, y - 30, 26, 60, 8), {fill: '#05070a'});\n"
+                "  }\n"
+                "}\n"
+                "// bench\n"
+                "rk.vec.add(s.g('gym'), rk.vec.capsule(300, 880, 780, 890, 22), {fill: '#3a2f28'});\n"
+                "rk.vec.add(s.g('gym'), rk.vec.capsule(340, 890, 348, 1000, 11), {fill: '#20262f'});\n"
+                "rk.vec.add(s.g('gym'), rk.vec.capsule(740, 890, 748, 1000, 11), {fill: '#20262f'});\n"
+                "// motivational light strip pulsing with narration bass\n"
+                "const bass = rk.audio.level(rk.t);\n"
+                "rk.vec.add(s.g('gym'), rk.vec.capsule(120, 90, 1800, 96, 6), {fill: '#22d3ee', op: .35 + bass * .6});"
+            ),
+            "outdoor_street": (
+                "// sky, sun, ground, silhouetted buildings with window grids\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const sky = rk.vec.grad(s, 'sky', [[0, '#0f172a'], [1, '#334155']]);\n"
+                "rk.vec.add(s.g('sky'), rk.vec.roundRect(0, 0, 1920, 860, 0), {fill: sky});\n"
+                "const sun = rk.vec.gradRadial(s, 'sun', [[0, '#fde68a'], [1, '#f59e0b00']]);\n"
+                "rk.vec.add(s.g('sky'), rk.vec.ellipse(1520, 240, 260, 260), {fill: sun});\n"
+                "for (let i = 0; i < 7; i++) {\n"
+                "  const w = 150 + (i * 97) % 220, h = 320 + ((i * 173) % 460);\n"
+                "  const x = i * 285 - 60;\n"
+                "  rk.vec.add(s.g('city'), rk.vec.roundRect(x, 860 - h, w, h, 4), {fill: '#0b1120'});\n"
+                "  for (let r = 0; r < Math.floor(h / 70); r++)\n"
+                "    for (let c = 0; c < Math.floor(w / 52); c++)\n"
+                "      if (rk.hash(i * 31 + r * 7 + c, 5) > .45)\n"
+                "        rk.vec.add(s.g('city'), rk.vec.roundRect(x + 20 + c * 52, 860 - h + 24 + r * 70, 24, 34, 3), {fill: '#fbbf24', op: .5 + rk.hash(i + r + c, 3) * .5});\n"
+                "}\n"
+                "rk.vec.add(s.g('ground'), rk.vec.roundRect(0, 860, 1920, 220, 0), {fill: '#111827'});\n"
+                "for (let k = 0; k < 5; k++)\n"
+                "  rk.vec.add(s.g('ground'), rk.vec.capsule(-100 + k * 480, 930, 340 + k * 480, 930, 2), {fill: '#1f2937'});"
+            ),
+            "nature": (
+                "// rolling hills + trees + drifting clouds (parallax with rk.t)\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const sky = rk.vec.grad(s, 'sky', [[0, '#bfe3ff'], [1, '#e8f4ff']]);\n"
+                "rk.vec.add(s.g('bg'), rk.vec.roundRect(0, 0, 1920, 1080, 0), {fill: sky});\n"
+                "for (let i = 0; i < 4; i++) {\n"
+                "  const y = 520 + i * 150;\n"
+                "  const ops = [['M', -100, y + 300]];\n"
+                "  for (let x = -100; x <= 2020; x += 160)\n"
+                "    ops.push(['Q', x + 80, y + rk.noise(i * 10 + x * .01, i) * 90, x + 160, y + 300]);\n"
+                "  const hill = document.createElementNS('http://www.w3.org/2000/svg', 'path');\n"
+                "  hill.setAttribute('d', rk.vec.path(ops) + 'L2020 1080L0 1080Z');\n"
+                "  hill.setAttribute('fill', rk.hsl(120 - i * 8, 42, 18 + i * 6));\n"
+                "  s.g('hills').appendChild(hill);\n"
+                "}\n"
+                "for (let c = 0; c < 5; c++) {\n"
+                "  const cx = ((rk.t * (8 + c * 5) + c * 420) % 2320) - 200;\n"
+                "  rk.vec.add(s.g('clouds'), rk.vec.blob(cx, 130 + c * 66, 64 + c * 10, {seed: c + 1, wobble: .16}), {fill: '#fff', op: .85});\n"
+                "}\n"
+                "// a tree: trunk capsule + 3 noise blobs\n"
+                "const tx = 300;\n"
+                "rk.vec.add(s.g('tree'), rk.vec.capsule(tx, 980, tx, 700, 16), {fill: '#4a3524'});\n"
+                "rk.vec.add(s.g('tree'), rk.vec.blob(tx, 640, 110, {seed: 4, wobble: .22}), {fill: '#2f6b3a'});\n"
+                "rk.vec.add(s.g('tree'), rk.vec.blob(tx + 70, 700, 78, {seed: 8, wobble: .2}), {fill: '#3b7f47'});\n"
+                "rk.vec.add(s.g('tree'), rk.vec.blob(tx - 66, 712, 70, {seed: 12, wobble: .2}), {fill: '#295c33'});"
+            ),
+            "space": (
+                "// starfield + planet + drifting nebula gradients\n"
+                "const s = rk.vec.svg('#stage');\n"
+                "const neb = rk.vec.gradRadial(s, 'neb', [[0, 'rgba(129,140,248,.5)'], [1, 'rgba(129,140,248,0)']]);\n"
+                "rk.vec.add(s.g('space'), rk.vec.roundRect(0, 0, 1920, 1080, 0), {fill: '#04060f'});\n"
+                "rk.vec.add(s.g('space'), rk.vec.ellipse(1300, 380, 700, 700), {fill: neb});\n"
+                "for (let i = 0; i < 180; i++) {\n"
+                "  const x = rk.hash(i, 1) * 1920, y = rk.hash(i, 2) * 1080;\n"
+                "  const tw = .35 + .65 * Math.abs(Math.sin(rk.t * (1 + rk.hash(i, 3) * 2) + i));\n"
+                "  rk.vec.add(s.g('stars'), rk.vec.ellipse(x, y, 1.4 + rk.hash(i, 4) * 1.8, 1.4 + rk.hash(i, 4) * 1.8), {fill: '#fff', op: tw});\n"
+                "}\n"
+                "const planet = rk.vec.gradRadial(s, 'pl', [[0, '#93c5fd'], [.7, '#4c1d95'], [1, '#160f30']]);\n"
+                "rk.vec.add(s.g('space'), rk.vec.ellipse(620, 640, 300, 300), {fill: planet});\n"
+                "rk.vec.add(s.g('space'), rk.vec.ellipse(620, 640, 400, 90), {fill: 'none', stroke: '#c4b5fd', lw: 8, op: .6});"
+            ),
+        },
+        # ---------------------------------------------------------------- objects
+        "objects": {
+            "dumbbell": (
+                "const s = rk.vec.svg('#stage');\n"
+                "const bell = (x, y, k) => {\n"
+                "  const g = s.g('bell');\n"
+                "  rk.vec.add(g, rk.vec.capsule(x - 46 * k, y, x + 46 * k, y, 8 * k), {fill: '#8b93a1'});\n"
+                "  rk.vec.add(g, rk.vec.roundRect(x - 58 * k, y - 26 * k, 22 * k, 52 * k, 8 * k), {fill: '#0d1117'});\n"
+                "  rk.vec.add(g, rk.vec.roundRect(x + 36 * k, y - 26 * k, 22 * k, 52 * k, 8 * k), {fill: '#0d1117'});\n"
+                "};\n"
+                "bell(1180, 720, 1.6);"
+            ),
+            "phone": (
+                "const s = rk.vec.svg('#stage');\n"
+                "const g = s.g('phone');\n"
+                "rk.vec.add(g, rk.vec.roundRect(860, 320, 200, 400, 34), {fill: '#0b1220'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(872, 344, 176, 352, 24), {fill: rk.vec.grad(s, 'scr', [[0, '#38bdf8'], [1, '#6366f1']])});\n"
+                "rk.vec.add(g, rk.vec.capsule(950, 700, 960, 706, 5), {fill: '#334155'});"
+            ),
+            "laptop": (
+                "const s = rk.vec.svg('#stage');\n"
+                "const g = s.g('laptop');\n"
+                "rk.vec.add(g, rk.vec.roundRect(700, 620, 420, 26, 10), {fill: '#9aa4b2'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(720, 470, 380, 152, 12), {fill: '#111827'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(736, 486, 348, 120, 8), {fill: '#0ea5e9', op: .8});\n"
+                "rk.vec.add(g, rk.vec.capsule(760, 540, 1020, 548, 3), {fill: '#075985', op: .5});"
+            ),
+            "bed": (
+                "const s = rk.vec.svg('#stage');\n"
+                "const g = s.g('bed');\n"
+                "rk.vec.add(g, rk.vec.capsule(560, 860, 1360, 870, 40), {fill: '#b45309'});\n"
+                "rk.vec.add(g, rk.vec.capsule(600, 800, 1320, 812, 30), {fill: '#f8fafc'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(540, 700, 210, 120, 26), {fill: '#e2e8f0'});\n"
+                "rk.vec.add(g, rk.vec.capsule(580, 880, 588, 960, 11), {fill: '#7c2d12'});\n"
+                "rk.vec.add(g, rk.vec.capsule(1340, 880, 1348, 960, 11), {fill: '#7c2d12'});"
+            ),
+            "house": (
+                "const s = rk.vec.svg('#stage');\n"
+                "const g = s.g('house');\n"
+                "rk.vec.add(g, rk.vec.roundRect(700, 600, 520, 360, 6), {fill: '#e7d7c5'});\n"
+                "rk.vec.add(g, rk.vec.poly([[640, 600], [960, 380], [1280, 600]], true), {fill: '#b91c1c'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(790, 760, 120, 200, 8), {fill: '#7c4a21'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(1060, 700, 110, 110, 8), {fill: '#93c5fd'});\n"
+                "rk.vec.add(g, rk.vec.roundRect(860, 690, 110, 110, 8), {fill: '#93c5fd'});\n"
+                "rk.vec.add(g, rk.vec.capsule(960, 360, 960, 285, 7), {fill: '#57534e'});"
+            ),
+        },
+        # ----------------------------------------------------------------- motion
+        "motion": {
+            "idle_breathing": "spine: 2 + Math.sin(rk.t * 1.4) * 1.6, chest: Math.sin(rk.t * 1.4) * 1.2",
+            "camera_push": (
+                "cam.setAttribute('transform', `scale(${1 + rk.ease('outCubic', Math.min(1, rk.t / 1.2)) * .12}) translate(${(1 - rk.ease('outCubic', Math.min(1, rk.t / 1.2))) * 60} 0)`);"
+            ),
+            "parallax": (
+                "far.setAttribute('transform', `translate(${rk.sentence.index * -14} 0)`);\n"
+                "near.setAttribute('transform', `translate(${rk.sentence.index * -42} 0)`);"
+            ),
+            "float": (
+                "el.setAttribute('transform', `translate(0 ${Math.sin(rk.t * 2 + 1) * 14})`);"
+            ),
+        },
+        # ------------------------------------------------------- flagship example
+        "worked_example": (
+            "The flagship: 'a boy works at home vs the gym' - two scenes, each "
+            "drawing the boy IN the environment (room+desk+typing vs "
+            "gym+bench+dumbbell+reps), mood palettes following --rk-emo-hue, "
+            "authored transitions between them. Get the full JSON with "
+            "renderkit_example(name='boy-home-vs-gym')."
+        ),
+        "composition_rules": [
+            "Ground figures: the pelvis y is the hip height; feet should land on your floor line",
+            "Scale the figure against the environment (~520px in a 1080p stage reads as half-body shot)",
+            "One light source: one warm gradient (lamp/sun/nebula) per scene, everything else cooler",
+            "Silhouettes read best at speed: dark fills + bright rims for the far background",
+            "Animate cheap: redraw joints per frame into the same group (clear + human.draw) or transform cached groups",
+            "Match the drawing temperature to the emotion: --rk-emo-hue drives hue, --rk-emo-energy drives glow/pulse intensity",
+        ],
+    }
+
+
+def transition_guide() -> dict[str, Any]:
+    """The v8 authored-transition contract plus complete worked transitions.
+
+    The engine ships zero looks; this guide gives the API and several
+    full-code transitions the agent composes, restyles and mutates. All
+    examples are deterministic functions of the phase progress.
+    """
+    return {
+        "version": "8",
+        "contract": {
+            "spec_fields": (
+                "transition: {duration: seconds, html: overlay content, css: "
+                "overlay styles, js: motion hook, data: free-form params}"
+            ),
+            "where": (
+                "project.transition = default for every boundary; "
+                "scene.transition = this scene's entrance (and the previous "
+                "scene's exit). Different authored transitions per boundary "
+                "are the point. No transition set = hard cut."
+            ),
+            "hook": (
+                "window.__rkTransitionCustom = (pin, pout, sceneEl, overlayEl, ctx) => {...} "
+                "- pin: entrance progress 0..1 (1 = entrance complete); pout: exit "
+                "progress 0..1 (0 = exit not started); the hook is called on every "
+                "boundary frame and once more with (1, 0) for cleanup."
+            ),
+            "ctx": (
+                "ctx = {pin, pout, entering, scene, duration, data (the transition's "
+                "own data object), emotion: {label, hue, energy, valence} at that "
+                "moment, sentence, t, ease(name, p), EASE}"
+            ),
+            "css_progress": (
+                "--rk-pin and --rk-pout update every frame on <html>; pure CSS "
+                "transitions work without any JS: .bar {transform: "
+                "translateX(calc(var(--rk-pin) * 100%))}"
+            ),
+            "timing": (
+                "duration (0.08-2.0s) sets how many frames pin/pout take; the "
+                "engine clamps to half the scene on both sides. The agent OWNS "
+                "the timing curve via ctx.ease / -rk-pin shaping inside the hook."
+            ),
+            "safety": (
+                "The overlay starts transparent and hidden; write to it freely. "
+                "When the boundary ends the engine resets the scene element and "
+                "overlay to a strict identity (opacity/transform/filter/clip "
+                "cleared), so nothing leaks into the scene."
+            ),
+        },
+        "worked_examples": {
+            "luma_sweep": (
+                "// transition: {duration: .6, js: `window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
+                "//   const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout);\n"
+                "//   const lead = e * 260;\n"
+                "//   ov.style.opacity = '1';\n"
+                "//   ov.style.background =\n"
+                "//     'radial-gradient(circle at ' + (ctx.entering ? 110 - lead : -30 + lead) + '% 30%, transparent 46%, #ffb347 78%, #181410 100%)';\n"
+                "//   el.style.filter = 'brightness(' + (1 + .5 * (1 - e)) + ')';\n"
+                "// }`}"
+            ),
+            "shape_cascade": (
+                "// transition: {duration: .7, js: `(() => {\n"
+                "//   let panels = null;\n"
+                "//   window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
+                "//     if (!panels) {\n"
+                "//       ov.innerHTML = '';\n"
+                "//       panels = [];\n"
+                "//       for (let i = 0; i < 14; i++) {\n"
+                "//         const d = document.createElement('div');\n"
+                "//         d.style.cssText = 'position:absolute;width:14.28%;top:0;bottom:0;background:'\n"
+                "//           + ctx.data.colors[i % ctx.data.colors.length] + ';left:' + (i * 100 / 14) + '%;';\n"
+                "//         ov.appendChild(d); panels.push(d);\n"
+                "//       }\n"
+                "//     }\n"
+                "//     const q = ctx.entering ? pin : pout;\n"
+                "//     panels.forEach((d, i) => {\n"
+                "//       const e = ctx.ease('outQuint', Math.max(0, Math.min(1, q * 1.5 - i * .05)));\n"
+                "//       d.style.transform = 'translateY(' + (ctx.entering ? (1 - e) * 100 : e * -100) + '%)';\n"
+                "//     });\n"
+                "//     ov.style.opacity = '1';\n"
+                "//   };\n"
+                "// })()`, data: {colors: ['#0ea5e9', '#6366f1', '#f472b6']}}"
+            ),
+            "glitch_slice": (
+                "// transition: {duration: .45, js: `(() => {\n"
+                "//   window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
+                "//     const q = ctx.entering ? pin : pout;\n"
+                "//     const st = Math.floor(q * 8) / 8;\n"
+                "//     const j = Math.sin(st * 91.7) * 26 * (1 - q);\n"
+                "//     el.style.transform = 'translateX(' + j + 'px)';\n"
+                "//     el.style.filter = 'hue-rotate(' + (40 * (1 - q)) + 'deg) contrast(' + (1 + .6 * (1 - q)) + ')';\n"
+                "//     ov.style.opacity = String((1 - q) * .8);\n"
+                "//     ov.style.background = 'repeating-linear-gradient(0deg, rgba(0,255,240,.25) 0 2px, transparent 2px 6px, rgba(255,0,120,.2) 6px 9px, transparent 9px 14px)';\n"
+                "//   };\n"
+                "// })()`}"
+            ),
+            "card_turn_3d": (
+                "// transition: {duration: .65, js: `(() => {\n"
+                "//   window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
+                "//     const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n"
+                "//     el.style.transformOrigin = 'left center';\n"
+                "//     el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n"
+                "//     el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n"
+                "//     ov.style.opacity = ctx.entering ? String(Math.sin(q * Math.PI) * .35) : String(Math.sin(q * Math.PI) * .35);\n"
+                "//     ov.style.background = '#000';\n"
+                "//   };\n"
+                "// })()`}"
+            ),
+            "film_burn": (
+                "// transition: {duration: .8, js: `(() => {\n"
+                "//   window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
+                "//     const q = ctx.entering ? pin : pout;\n"
+                "//     const r = ctx.entering ? (1 - q) * 120 : q * 120;\n"
+                "//     ov.style.opacity = '1';\n"
+                "//     ov.style.background = 'radial-gradient(circle at 50% 60%, transparent ' + Math.max(0, 70 - r) + '%, '\n"
+                "//       + (ctx.data && ctx.data.tint || '#ff7a1a') + ' ' + Math.min(100, 92 - r) + '%, #0c0602 100%)';\n"
+                "//     el.style.filter = 'sepia(' + (.65 * (1 - q)) + ') contrast(' + (1 + .5 * (1 - q)) + ')';\n"
+                "//   };\n"
+                "// })()`, data: {tint: '#ff7a1a'}}"
+            ),
+            "pure_css_wipe": (
+                "// zero-JS transition: the CSS vars do all the motion\n"
+                "// transition: {duration: .55, css: `.wipewrap{position:absolute;inset:0;}\n"
+                "//   .wipewrap::before{content:'';position:absolute;top:0;bottom:0;left:-12%;width:22%;\n"
+                "//     background:linear-gradient(90deg,#f43f5e,#f59e0b);\n"
+                "//     transform:translateX(calc((var(--rk-pin) + var(--rk-pout)) * 470%)) rotate(8deg);}`,\n"
+                "//   html: `<div class='wipewrap'></div>`}"
+            ),
+        },
+        "recipes": [
+            "Make the transition EMOTIONAL: read ctx.emotion.hue and colour the overlay hsl(ctx.emotion.hue 70% 55%)",
+            "Chain two motions: overlay covers (p in), scene reveals under it (p out) - e.g. doors that close on pout and open on pin",
+            "Seed variety: derive per-boundary parameters from ctx.data + ctx.scene name, so 100 videos mutate the same authored transition",
+            "Reuse ctx.ease instead of reimplementing curves; it accepts linear/quad/cubic/quart/expo/sine/back/elastic/bounce in/out/inOut",
+            "A hard cut is a choice too: no transition at all is respected by the engine",
         ],
     }

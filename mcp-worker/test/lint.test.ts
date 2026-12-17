@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { KOKORO_VOICES, TRANSITION_TYPES, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
+import { KOKORO_VOICES, REMOVED_TRANSITION_TYPES, TRANSITION_V8_HINT, lintHeuristics, lintProject, lintSchema, voicesFromSchema } from "../src/lint.ts";
 
 const bundle = JSON.parse(readFileSync(new URL("../../docs/schema/project.schema.json", import.meta.url), "utf8"));
 const schema = bundle.project;
@@ -58,14 +58,97 @@ test("reports every bad field in one pass", () => {
   assert.ok(errors.some((e) => e.includes("greater than 1.6")), JSON.stringify(errors));
 });
 
-test("accepts a custom from-scratch transition", () => {
+test("v8: accepts an authored (typeless) transition", () => {
   const transition = {
-    type: "custom",
     duration: 0.5,
     html: '<div class="shutter"></div>',
     css: ".shutter{position:absolute;inset:0;background:#111;transform:translateX(calc((1 - var(--rk-pin)) * -100%))}",
   };
   assert.deepEqual(lintSchema(schema, base({ transition })), []);
+});
+
+test("v8: per-scene authored transitions pass; the v7 'type' field fails with the guide hint", () => {
+  const authored = {
+    id: "tr2", title: "tr",
+    scenes: [{
+      id: "a", narration: "hello",
+      transition: {
+        duration: 0.6,
+        js: "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { ov.style.opacity = String(1 - pin); };",
+      },
+    }],
+  };
+  assert.deepEqual(lintHeuristics(authored as any).errors, [], "per-scene authored code is the v8 way");
+
+  const old = {
+    id: "tr3", title: "tr",
+    scenes: [{ id: "a", narration: "hello", transition: { type: "whip", dir: "auto" } }],
+  };
+  assert.ok(
+    lintHeuristics(old as any).errors.some((e) => e.includes("v8 removed prebuilt transition types")),
+    "the v7 built-in must fail loudly with the guidance",
+  );
+
+  const bogus = {
+    id: "tr4", title: "tr",
+    scenes: [{ id: "a", narration: "hello", transition: { type: "teleport" } }],
+  };
+  assert.ok(
+    lintHeuristics(bogus as any).errors.some((e) => e.includes("v8 removed prebuilt transition types")),
+    "unknown scene transition type must fail fast",
+  );
+});
+
+test("v8: a transition with no code at all is an error, not a silent no-op", () => {
+  const bad = { id: "tr5", title: "tr", scenes: [{ id: "a", narration: "hello", transition: { duration: 0.5 } }] };
+  const { errors } = lintHeuristics(bad as any);
+  assert.ok(errors.some((e) => e.includes("html, css or js")), JSON.stringify(errors));
+});
+
+test("v8: every removed v7 type fails with the same hint", () => {
+  for (const type of REMOVED_TRANSITION_TYPES) {
+    const errors = lintHeuristics(base({ transition: { type, duration: 0.5 } }) as any).errors;
+    assert.ok(errors.some((e) => e.includes("v8 removed prebuilt transition types")), type);
+  }
+});
+
+test("v8: no transitions anywhere suggests authored code (never blocks)", () => {
+  const { errors, suggestions } = lintHeuristics(base() as any);
+  assert.deepEqual(errors, []);
+  assert.ok(suggestions.some((s) => s.includes("hard cut")), "should mention the hard cut default");
+  assert.ok(suggestions.some((s) => s.includes("renderkit_transition_guide")), "should point at the guide");
+});
+
+test("v8: text-only scenes get the draw-it suggestion; drawn scenes do not", () => {
+  const texty = {
+    id: "tx1", title: "tx",
+    scenes: [{ id: "a", narration: "hello world", html: "<h1>BIG TEXT</h1>" }],
+  };
+  assert.ok(
+    lintHeuristics(texty as any).suggestions.some((s) => s.includes("DRAW the subject")),
+    "a text-only scene must be nudged toward rk.vec/rk.human",
+  );
+
+  const drawn = {
+    id: "tx2", title: "tx",
+    scenes: [{ id: "a", narration: "hello world", html: "<h1>BIG TEXT</h1>", js: "rk.human.draw(rk.vec.svg('#s'), rig.joints({}, rk.t), {skin:'#f8e7d8'});" }],
+  };
+  assert.ok(
+    !lintHeuristics(drawn as any).suggestions.some((s) => s.includes("DRAW the subject")),
+    "a drawn scene must not be nagged",
+  );
+});
+
+test("v8: rk.vec, rk.human and rk.emotion are real members", () => {
+  const project = {
+    id: "rkv", title: "rkv",
+    scenes: [{
+      id: "a", duration: 2,
+      js: "const s = rk.vec.svg('#x'); rk.human.draw(s, j, {}); const hue = rk.emotion.hue;",
+    }],
+  };
+  const { suggestions } = lintHeuristics(project as any);
+  assert.ok(!suggestions.some((s) => s.includes("does not exist")), "vec/human/emotion must be known");
 });
 
 test("flags odd dimensions and unsupported fps", () => {
@@ -194,37 +277,7 @@ test("v7: a beatSwap scene is not flagged as static", () => {
   assert.ok(!nag, "data-rk-swap panels change per sentence; no static nag");
 });
 
-test("v7: scene-level custom transitions are rejected, built-ins pass", () => {
-  const bad = {
-    id: "tr1", title: "tr",
-    scenes: [{ id: "a", narration: "hello", transition: { type: "custom", html: "<div></div>" } }],
-  };
-  const { errors } = lintHeuristics(bad as any);
-  assert.ok(errors.some((e) => e.includes("project-level only")), JSON.stringify(errors));
 
-  const good = {
-    id: "tr2", title: "tr",
-    scenes: [{ id: "a", narration: "hello", transition: { type: "whip", dir: "auto" } }],
-  };
-  assert.deepEqual(lintHeuristics(good as any).errors, []);
-
-  const bogus = {
-    id: "tr3", title: "tr",
-    scenes: [{ id: "a", narration: "hello", transition: { type: "teleport" } }],
-  };
-  assert.ok(
-    lintHeuristics(bogus as any).errors.some((e) => e.includes("unknown type 'teleport'")),
-    "unknown scene transition type must fail fast",
-  );
-});
-
-test("v7: every built-in transition type validates against the schema", () => {
-  for (const type of TRANSITION_TYPES) {
-    if (type === "custom") continue;
-    const errors = lintSchema(schema, base({ transition: { type, duration: 0.5, dir: "auto" } }));
-    assert.deepEqual(errors, [], type);
-  }
-});
 
 test("v7: auto sound design replaces the no-sfx nag with an info line", () => {
   const quiet = { id: "q1", title: "q", scenes: [{ id: "a", narration: "hello" }] };

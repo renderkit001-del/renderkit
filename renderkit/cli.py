@@ -279,7 +279,7 @@ def _cmd_gallery_init(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="renderkit",
-        description="RenderKit: HTML/CSS/JS scenes -> 60fps video with beat-synced visuals, audio reactivity, RKFX motion, voice, captions and unlimited AI SFX.",
+        description="RenderKit v8: HTML/CSS/JS scenes -> 60fps video with code-drawn visuals (rk.vec/rk.human), a 28-emotion mood layer, AI background music, agent-authored transitions, beat sync, voice, captions and unlimited AI SFX.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--log-level", default="INFO")

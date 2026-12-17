@@ -34,6 +34,7 @@ from .timeline import (
 )
 from .transitions import transitions_summary
 from .voice import resolve_scene_audio
+from . import emotion as emotion_layer
 
 
 def _progress_default(data: dict[str, Any]) -> None:
@@ -132,13 +133,76 @@ def prepare(
     caption_info = build_project_cues(project, timings, voice_files, bundle)
     progress({"stage": "prepare", "phase": "captions", "cues": len(caption_info["cues"])})
 
-    music_file = None
-    if project.music and project.music.source:
-        music_file = _resolve_music(project.music.source, bundle / "audio")
-        if music_file:
-            LOG.info("music: %s", music_file)
+    # v8: score every script sentence with the 28-emotion model (keyless,
+    # fail-soft). The moods feed rk.emotion in every stage, the CSS mood
+    # vars and - via the arc - the AI background music below.
+    emotions_data: dict[str, Any] = {"available": False}
+    emo_t0 = time.time()
+    try:
+        emotions_data = emotion_layer.project_emotions(
+            project,
+            caption_info["cues"],
+            [
+                {"start_frame": t.start_frame, "frames": t.frames}
+                for t in timings
+            ],
+            project.captions.html,
+        )
+    except Exception as e:  # noqa: BLE001 - the emotion layer never blocks
+        LOG.warning("emotion layer failed (%s); continuing without it", e)
+        emotions_data = {"available": False, "error": str(e), "scenes": {}}
+    emotion_layer.write_emotions(bundle, emotions_data)
+    scored_count = len(emotions_data.get("arc") or [])
+    LOG.info(
+        "emotion layer: available=%s sentences=%d in %.1fs",
+        emotions_data.get("available"), scored_count, time.time() - emo_t0,
+    )
+    progress({"stage": "prepare", "phase": "emotion", "available": bool(emotions_data.get("available")), "sentences": scored_count})
 
     total = total_frames(timings) / project.fps
+
+    music_file = None
+    bgm_info: dict[str, Any] | None = None
+    if project.music and project.music.source:
+        if project.music.is_ai:
+            # v8: AI background music - the midi-model composes a track
+            # conditioned on the script's emotion arc (or music.mood/params),
+            # deterministically from the seed. Fail-soft: a broken model
+            # never breaks the render, music is just skipped.
+            from .bgm import compose_bgm
+
+            bgm_path = bundle / "audio" / "music.wav"
+            bgm_t0 = time.time()
+            bgm_info = compose_bgm(project, emotions_data, total, bgm_path)
+            if bgm_info:
+                music_file = bgm_path
+                LOG.info("AI BGM ready in %.1fs: %s", time.time() - bgm_t0, bgm_path)
+            progress({"stage": "prepare", "phase": "bgm", "ok": bool(bgm_info)})
+        else:
+            music_file = _resolve_music(project.music.source, bundle / "audio")
+            if music_file:
+                LOG.info("music: %s", music_file)
+
+    # v8: release the AI models now - chunk rendering never needs them and
+    # resident ONNX sessions would only steal memory from Chromium.
+    try:
+        emotion_layer.release_models()
+        if bgm_info is not None:
+            import gc
+
+            from . import bgm as bgm_layer
+
+            try:
+                from bgm import pipeline as _bgm_pipeline
+
+                _bgm_pipeline._model = None
+            except Exception:  # noqa: BLE001
+                pass
+            bgm_layer = None
+            gc.collect()
+    except Exception as e:  # noqa: BLE001 - never block the render
+        LOG.debug("model release skipped: %s", e)
+
     meta = {
         "id": project.id,
         "title": project.title,
@@ -164,6 +228,9 @@ def prepare(
         "chunks": len(chunks),
         "chunk_plan": [{"index": c.index, "scenes": c.scene_ids, "frames": c.frames, "duration": round(c.duration, 2)} for c in chunks],
         "music": bool(music_file),
+        "music_source": ("ai" if (project.music and project.music.is_ai) else (project.music.source if project.music else "")),
+        "bgm": bgm_info,
+        "emotion": emotion_layer.emotion_summary(emotions_data),
         "sfx_count": len(sfx_files),
         "sfx_auto": auto_sfx_count,
         "transitions": transitions_summary(project),
@@ -245,7 +312,13 @@ def join(
 
     audio = bundle / "audio" / "narration.wav"
     music = None
-    music_files = list((bundle / "audio").glob("music.*"))
+    # Only real audio formats: the audio dir also carries non-music siblings
+    # (the AI BGM's composition.mid inspection copy) that ffmpeg cannot read.
+    audio_exts = {".wav", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".aiff", ".opus"}
+    music_files = sorted(
+        (p for p in (bundle / "audio").glob("music.*") if p.suffix.lower() in audio_exts),
+        key=lambda p: p.suffix.lower() != ".wav",  # prefer wav when present
+    )
     if music_files:
         music = music_files[0]
     video = out_dir / "video.mp4"

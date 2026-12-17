@@ -161,11 +161,10 @@ CLOCK_JS = r"""
     },
   };
   const _ez = (name, t) => (EASE[name] || EASE.linear)(Math.max(0, Math.min(1, t || 0)));
-  const _sgn = (dir) => ({
-    sx: dir === 'left' ? -1 : dir === 'right' ? 1 : 0,
-    sy: dir === 'up' ? -1 : dir === 'down' ? 1 : 0,
-  });
-
+  // Full-style reset helper: writes the complete style set so nothing from
+  // one phase (or one authored transition) leaks into the next. Longhands
+  // only for the overlay background - see the v7 note about shorthand
+  // resets destroying geometry.
   function trStyles(el, ov, o) {
     o = o || {};
     el.style.opacity = o.opacity === undefined ? '1' : String(o.opacity);
@@ -175,9 +174,6 @@ CLOCK_JS = r"""
     el.style.filter = o.filter || 'none';
     if (ov) {
       ov.style.opacity = o.ovOpacity === undefined ? '0' : String(o.ovOpacity);
-      // Longhands only, never the background shorthand: assigning the
-      // shorthand and then clearing background-size would reset the layer
-      // geometry parsed out of it (doors/jam panels would stretch).
       ov.style.backgroundImage = o.ovImg || 'none';
       ov.style.backgroundColor = o.ovColor || 'transparent';
       ov.style.backgroundSize = o.ovBgSize || '';
@@ -187,326 +183,56 @@ CLOCK_JS = r"""
     }
   }
 
-  const _pc = (pts) => pts.map((p) => p[0] + '% ' + p[1] + '%').join(',');
-  // Staircase polygon: n horizontal rows (axis 'h') or vertical columns ('v'),
-  // anchored at the left/top (or mirrored). edges[i] = 0..100 coverage of row i.
-  function stairPoly(edges, axis, mirror) {
-    const n = edges.length, seg = 100 / n, pts = [];
-    const fx = (e) => Math.max(0, Math.min(100, mirror ? 100 - e : e));
-    pts.push(axis === 'h' ? [mirror ? 100 : 0, 0] : [0, mirror ? 100 : 0]);
-    for (let i = 0; i < n; i++) {
-      const a = i * seg, b = (i + 1) * seg, e = fx(edges[i]);
-      if (axis === 'h') { pts.push([e, a], [e, b]); } else { pts.push([a, e], [b, e]); }
-    }
-    pts.push(axis === 'h' ? [mirror ? 100 : 0, 100] : [100, mirror ? 100 : 0]);
-    return 'polygon(' + _pc(pts) + ')';
-  }
-  function staggerEdges(progress, rows, stagger, zig) {
-    const out = [];
-    for (let i = 0; i < rows; i++) {
-      let pi = progress * (1 + stagger) - i * stagger / rows;
-      if (zig && (i % 2)) pi -= stagger * 0.5;
-      out.push((1 - Math.max(0, Math.min(1, pi))) * 100);
-    }
-    return out;
-  }
-  // Wavy-edge wipe polygon (ripple): covered region anchored at the leading
-  // side, opposite edge = base + travelling sine that flattens at completion.
-  function wavePoly(progress, axis, mirror) {
-    const pts = [];
-    const amp = (1 - progress) * 9;
-    const push = (u, v) => pts.push(axis === 'h' ? [u, v] : [v, u]);
-    push(mirror ? 100 : 0, 0);
-    for (let i = 0; i <= 20; i++) {
-      const u = i * 5;
-      let b = (1 - progress) * 100 + Math.sin((u / 100) * Math.PI * 6 + progress * 6.28) * amp;
-      b = Math.max(-9, Math.min(109, b));
-      push(mirror ? 100 - b : b, u);
-    }
-    push(mirror ? 100 : 0, 100);
-    return 'polygon(' + _pc(pts) + ')';
-  }
-  const GRAIN_BG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")";
-
-  function trApply(cfg, el, ov, entering, p) {
-    const type = cfg.type;
-    const e = entering ? _ez(cfg.ease || 'linear', p) : 1;   // entrance progress
-    const x = entering ? 0 : _ez(cfg.easeOut || 'linear', p); // exit progress
-    const q = entering ? e : x;                              // active-phase progress
-    const iq = 1 - q;                                        // intensity left
-    // Once the entrance is complete the scene must sit at an EXACT identity
-    // (transform/clip/filter 'none'): a leftover 'scale(1)' or 'perspective()
-    // rotateY(0deg)' would keep the scene on an extra compositing layer for
-    // the whole scene and shadow any 3D context inside it.
-    if (entering && e >= 1) { trStyles(el, ov, {}); return; }
-    const amt = cfg.amount === undefined ? 0.5 : cfg.amount;
-    const soft = cfg.soft === undefined ? 0.5 : cfg.soft;
-    const c1 = cfg.color || '#000000';
-    const c2 = cfg.color2 || '';
-    const d = cfg.dir || 'left';
-    const sg = _sgn(d);
-    const sx = sg.sx || 0, sy = sg.sy || 0;
-    let o = {};
-    switch (type) {
-      case 'dip':
-        o = { ovOpacity: entering ? 1 - e : x, ovColor: c1 };
-        break;
-      case 'fade':
-        o = { opacity: entering ? e : 1 - x };
-        break;
-      case 'slide':
-        o = { transform: 'translateX(' + (entering ? -sx * 100 * (1 - e) : sx * 100 * x) + '%)' };
-        break;
-      case 'push':
-        o = entering
-          ? { transform: 'translateX(' + -sx * 100 * (1 - e) + '%) scale(' + (1 + 0.05 * iq) + ')' }
-          : { transform: 'translateX(' + sx * 100 * x + '%) scale(' + (1 - 0.05 * x) + ')' };
-        break;
-      case 'whip': {
-        const tx = entering ? -sx * 120 * (1 - e) : sx * 120 * x;
-        o = { transform: 'translateX(' + tx + '%)', filter: 'blur(' + (14 * iq) + 'px)' };
-        break;
-      }
-      case 'lift':
-        o = { transform: 'translateY(' + (entering ? -sy * 100 * (1 - e) : sy * 100 * x) + '%)' };
-        break;
-      case 'roll':
-        o = { transform: (entering
-          ? 'translateX(' + -sx * 100 * (1 - e) + '%) rotate(' + sx * 10 * (1 - e) + 'deg)'
-          : 'translateX(' + sx * 100 * x + '%) rotate(' + sx * 10 * x + 'deg)') };
-        break;
-      case 'swing':
-        o = { transform: (entering
-          ? 'translateX(' + -sx * 45 * (1 - e) + '%) rotate(' + sx * 14 * (1 - e) + 'deg)'
-          : 'translateX(' + sx * 45 * x + '%) rotate(' + sx * 14 * x + 'deg)') };
-        break;
-      case 'shake': {
-        const jx = Math.sin(p * 80) * 7 * amt * iq;
-        const jy = Math.cos(p * 66) * 5 * amt * iq;
-        o = { transform: 'translate(' + jx + 'px,' + jy + 'px) scale(' + (1 + 0.06 * iq) + ')' };
-        break;
-      }
-      case 'tilt': {
-        const rot = (sx ? 'rotateY(' : 'rotateX(') + ((sx || sy) * (entering ? 32 * (1 - e) : 32 * x)) * (sx ? 1 : 1) + 'deg)';
-        o = { transform: 'perspective(900px) ' + rot };
-        break;
-      }
-      case 'flip':
-        o = entering
-          ? { transform: 'perspective(1100px) rotateY(' + -sx * 90 * (1 - e) + 'deg)', opacity: Math.min(1, 0.15 + 0.85 * e) }
-          : { transform: 'perspective(1100px) rotateY(' + sx * 90 * x + 'deg)', opacity: 1 - x };
-        break;
-      case 'spin':
-        o = entering
-          ? { transform: 'rotate(' + sx * 180 * (1 - e) + 'deg) scale(' + (0.7 + 0.3 * e) + ')', opacity: Math.min(1, 0.2 + 0.8 * e) }
-          : { transform: 'rotate(' + sx * 180 * x + 'deg) scale(' + (1 - 0.3 * x) + ')', opacity: 1 - x };
-        break;
-      case 'zoom': {
-        const k = d === 'out' ? -0.25 : 0.25;
-        o = { transform: 'scale(' + (entering ? 1 + k * (1 - e) : 1 + k * x) + ')', opacity: entering ? 1 : Math.min(1, 1 - 0.15 * x) };
-        break;
-      }
-      case 'dolly':
-        o = { transform: 'scale(' + (entering ? 1 + 0.5 * (1 - e) : 1 + 0.5 * x) + ')', filter: 'blur(' + (8 * iq) + 'px)' };
-        break;
-      case 'drop':
-        o = { transform: 'translateY(' + (entering ? -110 * (1 - e) : 110 * x) * (sy >= 0 ? 1 : -1) + '%)' };
-        break;
-      case 'rise':
-        o = { transform: 'translateY(' + (entering ? 110 * (1 - e) : -110 * x) * (sy >= 0 ? 1 : -1) + '%)' };
-        break;
-      case 'wipe': {
-        const clip = d === 'left'
-          ? (entering ? 'inset(0 0 0 ' + (100 * (1 - e)) + '%)' : 'inset(0 ' + (100 * x) + '% 0 0)')
-          : (entering ? 'inset(0 ' + (100 * (1 - e)) + '% 0 0)' : 'inset(0 0 0 ' + (100 * x) + '%)');
-        o = d === 'left' || d === 'right'
-          ? { clip }
-          : { clip: d === 'up'
-            ? (entering ? 'inset(0 0 ' + (100 * (1 - e)) + '% 0)' : 'inset(' + (100 * x) + '% 0 0 0)')
-            : (entering ? 'inset(' + (100 * (1 - e)) + '% 0 0 0)' : 'inset(0 0 ' + (100 * x) + '% 0)') };
-        break;
-      }
-      case 'wipe-soft': {
-        const F = Math.max(2, soft * 16);
-        const ang = d === 'left' ? 90 : d === 'right' ? 270 : d === 'up' ? 180 : 0;
-        const lead = 100 * (entering ? e : x);
-        const lo = Math.max(0, lead - F), hi = Math.min(100, lead + F);
-        o = { ovOpacity: 1, ovImg: 'linear-gradient(' + ang + 'deg, transparent ' + lo + '%, ' + c1 + ' ' + hi + '%)' };
-        break;
-      }
-      case 'jam': {
-        const k = (entering ? 1 - e : 1 - x) * 100;
-        o = {
-          ovOpacity: 1,
-          ovImg: 'linear-gradient(' + c1 + ',' + c1 + '), linear-gradient(' + c1 + ',' + c1 + ')',
-          ovBgPos: '0 0, 100% 100%',
-          ovBgSize: k + '% 50%, ' + k + '% 50%',
-          ovBgRepeat: 'no-repeat, no-repeat',
-        };
-        break;
-      }
-      case 'doors': {
-        const k = (entering ? 1 - e : 1 - x) * 100;
-        o = {
-          ovOpacity: 1,
-          ovImg: 'linear-gradient(' + c1 + ',' + c1 + '), linear-gradient(' + c1 + ',' + c1 + ')',
-          ovBgPos: '0 0, 100% 0',
-          ovBgSize: k + '% 100%, ' + k + '% 100%',
-          ovBgRepeat: 'no-repeat, no-repeat',
-        };
-        break;
-      }
-      case 'blinds': {
-        const rows = 10;
-        const axis = d === 'up' || d === 'down' ? 'v' : 'h';
-        const mirror = d === 'right' || d === 'down';
-        o = { ovOpacity: 1, ovColor: c1, ovClip: stairPoly(staggerEdges(entering ? e : 1 - x, rows, 0.5, false), axis, mirror) };
-        break;
-      }
-      case 'venetian': {
-        const rows = 10;
-        o = { ovOpacity: 1, ovColor: c1, ovClip: stairPoly(staggerEdges(entering ? e : 1 - x, rows, 0.5, false), 'v', false) };
-        break;
-      }
-      case 'slice': {
-        const rows = 12;
-        const axis = d === 'up' || d === 'down' ? 'v' : 'h';
-        const mirror = d === 'right' || d === 'down';
-        o = { ovOpacity: 1, ovColor: c1, ovClip: stairPoly(staggerEdges(entering ? e : 1 - x, rows, 1.1, true), axis, mirror) };
-        break;
-      }
-      case 'iris': {
-        const r = (entering ? e : 1 - x) * 75;
-        o = { ovOpacity: 1, ovImg: 'radial-gradient(circle at 50% 50%, transparent ' + r + '%, ' + c1 + ' ' + r + '%)' };
-        break;
-      }
-      case 'diamond': {
-        const dd = (entering ? 1 - e : 1 - x) * 75;
-        o = { ovOpacity: 1, ovColor: c1, ovClip: 'polygon(' + _pc([[50, 50 - dd], [50 + dd, 50], [50, 50 + dd], [50 - dd, 50]]) + ')' };
-        break;
-      }
-      case 'luma': {
-        const r = (entering ? e : 1 - x) * 120;
-        o = {
-          ovOpacity: 1,
-          ovImg: 'radial-gradient(circle at 25% 25%, transparent ' + r + '%, ' + c1 + ' ' + Math.min(160, r + 8) + '%)',
-          filter: 'brightness(' + (1 + 0.3 * iq) + ')',
-        };
-        break;
-      }
-      case 'ripple': {
-        const axis = d === 'up' || d === 'down' ? 'v' : 'h';
-        const mirror = d === 'right' || d === 'down';
-        o = { ovOpacity: 1, ovColor: c1, ovClip: wavePoly(entering ? e : 1 - x, axis, mirror) };
-        break;
-      }
-      case 'flash':
-        o = { ovOpacity: entering ? Math.pow(1 - e, 2) * (0.4 + 0.6 * amt) : Math.sin(Math.min(1, x) * Math.PI) * (0.4 + 0.6 * amt), ovColor: c2 || '#ffffff' };
-        break;
-      case 'strobe': {
-        const blink = Math.floor(Math.max(0, Math.min(1, q)) * 7) % 2 ? 1 : 0;
-        o = { ovOpacity: blink * (0.3 + 0.7 * amt) * (1 - q * 0.5), ovColor: c1 };
-        break;
-      }
-      case 'burn':
-        o = {
-          ovOpacity: entering ? 1 - e : x,
-          ovImg: 'radial-gradient(circle at 50% 62%, ' + (c2 || '#ff7a1a') + ' 0%, ' + c1 + ' 72%)',
-          filter: 'sepia(' + (0.5 * iq) + ') brightness(' + (1 + 0.35 * iq) + ') saturate(' + (1 + iq) + ')',
-        };
-        break;
-      case 'leak': {
-        const pos = entering ? -100 + e * 200 : 100 + x * 60;
-        o = { ovOpacity: 0.9, ovImg: 'linear-gradient(105deg, transparent 38%, ' + (c2 || '#ffb347') + ' 46%, ' + c1 + ' 52%, transparent 68%)', ovBgSize: '300% 100%', ovBgPos: pos + '% 50%', ovBgRepeat: 'no-repeat' };
-        break;
-      }
-      case 'glitch': {
-        const st = Math.floor(Math.max(0, Math.min(1, q)) * 10) / 10;
-        const jx = Math.sin(st * 97.13) * 14 * amt;
-        const jy = Math.cos(st * 57.7) * 9 * amt;
-        o = {
-          transform: 'translate(' + jx * iq + 'px,' + jy * iq + 'px)',
-          filter: 'hue-rotate(' + (25 * iq) + 'deg) contrast(' + (1 + 0.5 * iq) + ') saturate(1.3)',
-          ovOpacity: 0.5 * iq,
-          ovImg: 'repeating-linear-gradient(0deg, rgba(0,255,240,.22) 0 2px, transparent 2px 5px, rgba(255,0,120,.18) 5px 7px, transparent 7px 11px)',
-        };
-        break;
-      }
-      case 'rgb':
-        o = {
-          transform: 'translateX(' + (Math.sin(q * 40) * 3 * iq) + 'px)',
-          filter: 'hue-rotate(' + (20 * iq) + 'deg) saturate(' + (1 + iq) + ')',
-          ovOpacity: iq,
-          ovImg: 'linear-gradient(90deg, rgba(255,0,60,.5), transparent 12%), linear-gradient(270deg, rgba(0,255,220,.5), transparent 12%)',
-        };
-        break;
-      case 'pixel':
-        o = { filter: 'blur(' + (10 * iq) + 'px) contrast(' + (1 + 1.1 * iq) + ') saturate(1.25)' };
-        break;
-      case 'grain':
-        o = { filter: 'contrast(' + (1 + 0.2 * iq) + ')', ovOpacity: 0.85 * iq, ovImg: GRAIN_BG, ovBgSize: '300px 300px', ovBgRepeat: 'repeat' };
-        break;
-      case 'morph':
-        o = { transform: 'scale(' + (1 + 0.07 * iq) + ')', filter: 'blur(' + (9 * iq) + 'px)' };
-        break;
-      case 'cube':
-        o = { transform: (entering
-          ? 'perspective(1100px) rotateY(' + -sx * 90 * (1 - e) + 'deg) translateZ(0px)'
-          : 'perspective(1100px) rotateY(' + sx * 90 * x + 'deg)') };
-        break;
-      case 'door':
-        o = {
-          origin: (sx < 0 ? 'left' : 'right') + ' center',
-          transform: 'perspective(1000px) rotateY(' + ((sx < 0 ? -1 : 1) * 75 * (entering ? 1 - e : x)) + 'deg)',
-        };
-        break;
-      case 'page':
-        o = {
-          origin: (sx < 0 ? 'left' : 'right') + ' center',
-          transform: 'perspective(1000px) rotateY(' + ((sx < 0 ? -1 : 1) * 100 * (entering ? 1 - e : x)) + 'deg)',
-          filter: 'brightness(' + (1 - 0.35 * iq) + ')',
-        };
-        break;
-      case 'card':
-        o = {
-          origin: 'center ' + (d === 'down' ? 'top' : 'bottom'),
-          transform: 'perspective(1000px) rotateX(' + (d === 'down' ? 1 : -1) * 75 * (entering ? 1 - e : x) + 'deg)',
-        };
-        break;
-      default:
-        o = {};
-    }
-    trStyles(el, ov, o);
-  }
-
-  window.__rkTransition = (cfgIn, cfgOut, pin, pout) => {
+  // ---- v8: transitions are code the agent authors ----------------------
+  // cfg: {duration, html, css, js?, data} resolved by the engine in Python.
+  // The engine imposes zero looks: it publishes exact phase progress
+  // (--rk-pin/--rk-pout + the ctx argument) and calls the agent's
+  // __rkTransitionCustom hook every boundary frame. Without a hook the
+  // agent's own overlay HTML/CSS simply fades through (a safety net, not a
+  // style). When no boundary is active the stage is reset to a strict
+  // identity so nothing from a transition leaks into the scene.
+  let trActive = false;
+  const trCtx = (cfg, pinNow, poutNow, entering) => ({
+    pin: pinNow, pout: poutNow, entering: entering,
+    scene: RK.scene, duration: cfg ? cfg.duration : 0,
+    data: (cfg && cfg.data) || {},
+    // live emotion mood at this moment (rk.emotion below)
+    emotion: { label: emotion.label, hue: emotion.hue,
+               energy: emotion.energy, valence: emotion.valence },
+    ease: _ez, EASE: EASE, sentence: sentence, t: RK.t,
+  });
+  window.__rkTransition = (cfgIn, cfgOut, pinNow, poutNow) => {
     const el = document.getElementById('rk-scene');
     const overlayEl = document.getElementById('rk-transition');
     if (!el) return;
-    const entering = !(pout > 0);
+    const entering = !(poutNow > 0);
     const cfg = entering ? cfgIn : cfgOut;
-    if (cfg && cfg.type === 'custom') {
-      // Fully agent-authored transition: the engine only publishes progress.
-      // CSS custom properties (readable by any rule) plus an optional JS hook
-      // give the agent complete freedom; the engine imposes no preset look.
-      try {
-        document.documentElement.style.setProperty('--rk-pin', String(pin));
-        document.documentElement.style.setProperty('--rk-pout', String(pout));
-      } catch (e) {}
-      if (typeof window.__rkTransitionCustom === 'function') {
-        // Keep the overlay container visible; the agent's own HTML/CSS/JS
-        // decides what is seen (set before the call so a hook value wins).
-        if (overlayEl) overlayEl.style.opacity = '1';
-        try { window.__rkTransitionCustom(pin, pout, el, overlayEl); } catch (e) { console.error(e); }
-        return;
+    try {
+      document.documentElement.style.setProperty('--rk-pin', String(pinNow));
+      document.documentElement.style.setProperty('--rk-pout', String(poutNow));
+    } catch (e) {}
+    const active = !!cfg && (pinNow < 1 - 1e-9 || poutNow > 1e-9);
+    if (!active) {
+      if (trActive) {
+        trActive = false;
+        if (typeof window.__rkTransitionCustom === 'function') {
+          try { window.__rkTransitionCustom(1, 0, el, overlayEl, trCtx(cfg, 1, 0, true)); } catch (e) { console.error(e); }
+        }
+        trStyles(el, overlayEl, {});
+        if (overlayEl) overlayEl.style.opacity = '0';
+        window.__rkSetFade(0);
       }
-      // No hook: reveal the agent's overlay like a dip so the HTML/CSS alone
-      // still reads as an entrance/exit.
-      window.__rkSetFade(Math.max(1 - pin, pout));
       return;
     }
-    if (!cfg) { trStyles(el, overlayEl, {}); return; }
-    trApply(cfg, el, overlayEl, entering, entering ? pin : pout);
+    trActive = true;
+    if (typeof window.__rkTransitionCustom === 'function') {
+      if (overlayEl) overlayEl.style.opacity = '1';
+      try { window.__rkTransitionCustom(pinNow, poutNow, el, overlayEl, trCtx(cfg, pinNow, poutNow, entering)); } catch (e) { console.error(e); }
+      return;
+    }
+    // No hook: fade the agent's overlay in/out so authored HTML/CSS alone
+    // still reads as an entrance/exit (safety net, not a style).
+    window.__rkSetFade(Math.max(1 - pinNow, poutNow));
   };
 
   // ---- v6: beat sync (scene-local caption cues) + audio reactivity ------
@@ -665,6 +391,57 @@ CLOCK_JS = r"""
     sentence.progress = si >= 0 && sEnd > sStart
       ? Math.max(0, Math.min(1, (t - sStart) / (sEnd - sStart)))
       : 0;
+  }
+
+  // ---- v8: the emotion layer (28-emotion go_emotions model) ------------
+  // prepare scores every script sentence with SamLowe/roberta-base-go_
+  // emotions (ONNX, keyless) and ships the per-sentence moods in INIT.
+  // emotions. moods[i] matches sentence i of THIS scene; the visual can
+  // follow the mood with zero agent code (CSS vars) or read rk.emotion
+  // for full control. When the model is unavailable (available=false)
+  // everything falls back to the neutral mood - no render ever blocks.
+  const EMO = INIT.emotions || null;
+  const EMO_MOODS = (EMO && EMO.moods) || [];
+  const EMO_NEUTRAL = { label: 'neutral', hue: 200, energy: 0.4, valence: 0, scores: null };
+  function emoRow(i) {
+    if (i < 0) return null;
+    if (!EMO_MOODS.length) return EMO_NEUTRAL;
+    return EMO_MOODS[Math.min(i, EMO_MOODS.length - 1)] || EMO_NEUTRAL;
+  }
+  const emotion = {
+    available: !!(EMO && EMO.available), index: -1, label: 'neutral',
+    hue: 200, energy: 0.4, valence: 0,
+    arc: (EMO && EMO.arc) || [], model: (EMO && EMO.model) || '',
+    scores: null,
+    score: (label) => {
+      const row = emoRow(emotion.index);
+      return row && row.scores ? (row.scores[label] || 0) : 0;
+    },
+    top: (k) => {
+      const row = emoRow(emotion.index);
+      if (!row || !row.scores) return [];
+      return Object.keys(row.scores)
+        .map((l) => ({ label: l, score: row.scores[l] }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, k || 3);
+    },
+  };
+  RK.emotion = emotion;
+
+  function syncEmotion() {
+    const want = sentence.index >= 0 || !SENT.length ? Math.max(0, sentence.index) : -1;
+    const row = emoRow(want);
+    if (row && (row.label !== emotion.label || want !== emotion.index)) {
+      emotion.index = want;
+      emotion.label = row.label;
+      emotion.hue = row.hue !== undefined ? row.hue : 200;
+      emotion.energy = row.energy !== undefined ? row.energy : 0.4;
+      emotion.valence = row.valence !== undefined ? row.valence : 0;
+      emotion.scores = row.scores || null;
+      if (typeof window.__rkEmotionHook === 'function') {
+        try { window.__rkEmotionHook(emotion.index, emotion); } catch (e) { console.error(e); }
+      }
+    }
   }
 
   // ---- v7: beatSwap - one visual per sentence, zero agent timing code ----
@@ -835,6 +612,12 @@ CLOCK_JS = r"""
     setVar('--rk-sentences', String(sentence.count));
     setVar('--rk-sp', sentence.progress.toFixed(4));
     setVar('--rk-shue', String(sentence.hue));
+    // v8: emotion follows the sentence (hue/energy/valence CSS vars)
+    syncEmotion();
+    setVar('--rk-emo', String(emotion.index));
+    setVar('--rk-emo-hue', String(emotion.hue));
+    setVar('--rk-emo-energy', emotion.energy.toFixed(4));
+    setVar('--rk-emo-valence', emotion.valence.toFixed(4));
     // audio reactivity (global time)
     if (audioData) {
       const row = audioRow(tc);
@@ -860,6 +643,7 @@ CLOCK_JS = r"""
     t: 0, frame: 0, fps: RK.fps, duration: RK.duration,
     scene: RK.scene, data: RK.data, project: RK.project, images: RK.images,
     sentence: sentence,
+    emotion: emotion,
     beatSwap: window.rkBeatSwap,
   };
   window.addEventListener('error', (e) => {
@@ -1165,7 +949,313 @@ RKFX_JS = r"""
     { index: -1, count: 0, text: '', progress: 0, first: false, last: false, hue: 0, start: 0, end: 0, wordCount: 0 };
   rk.audio = (window.__RK && window.__RK.audio) || { count: 0, rate: 0, level: () => 0, bands: () => [] };
   rk.beatSwap = (window.rkBeatSwap) || ((target, opts) => {});
+  rk.emotion = (window.__RK && window.__RK.emotion) ||
+    { available: false, index: -1, label: 'neutral', hue: 200, energy: 0.4, valence: 0, arc: [], model: '', scores: null, score: () => 0, top: () => [] };
   window.rkfx = rk;
+})();
+"""
+
+# RKV v8: the visual construction kit. Two pure-JS tools injected into every
+# scene alongside RKFX: rk.vec (SVG paths, shapes, gradients, organic noise
+# warps - the drawing primitives) and rk.human (a parametric posable figure
+# built on the v6 rig2d bones). Nothing here draws anything by itself and no
+# look is imposed: they are construction tools like rk.rig2d, the agent
+# composes every pixel. See docs/VISUALS.md + renderkit_visual_cookbook.
+RKV_JS = r"""
+(() => {
+  const rk = window.rk;
+  if (!rk) return;
+  const V = {};
+
+  // ------------------------------------------------------------------ svg
+  // vec.svg(mount, {w, h, defs}) -> {root, g(name?), el(tag, attrs, ...children)}
+  // mount: CSS selector, Element or null (orphan root the agent appends).
+  V.svg = (mount, o) => {
+    o = o || {};
+    const SW = (window.__RK && window.__RK.project && window.__RK.project.width) || 1920;
+    const SH = (window.__RK && window.__RK.project && window.__RK.project.height) || 1080;
+    const w = o.w || SW;
+    const h = o.h || SH;
+    const root = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    V.attrs(root, {
+      viewBox: '0 0 ' + w + ' ' + h,
+      width: o.w || '100%', height: o.h || '100%',
+      preserveAspectRatio: o.fit || 'xMidYMid slice',
+    });
+    if (o.id) root.id = o.id;
+    if (o.style) root.style.cssText = o.style;
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    root.appendChild(defs);
+    const api = {
+      root: root, defs: defs, w: w, h: h,
+      g: (name) => {
+        const e = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        if (name) e.setAttribute('class', String(name));
+        root.appendChild(e);
+        return e;
+      },
+      el: (tag, attrs) => {
+        const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        if (attrs) V.attrs(e, attrs);
+        return e;
+      },
+    };
+    if (mount) {
+      const host = typeof mount === 'string' ? document.querySelector(mount) : mount;
+      if (host) host.appendChild(root);
+    }
+    return api;
+  };
+
+  // vec.attrs(el, {attr: value | array | null(to remove)})
+  V.attrs = (el, obj) => {
+    for (const k in obj) {
+      const v = obj[k];
+      if (v === null || v === undefined) { el.removeAttribute(k); continue; }
+      el.setAttribute(k, Array.isArray(v) ? v.join(' ') : String(v));
+    }
+    return el;
+  };
+
+  // ---------------------------------------------------------------- paths
+  // ops: ['M',x,y] ['L',x,y] ['C',c1x,c1y,c2x,c2y,x,y] ['Q',cx,cy,x,y]
+  //      ['A',rx,ry,rot,largeArc,sweep,x,y] ['Z']  (absolute commands)
+  V.path = (ops) => {
+    let d = '';
+    for (const op of ops) {
+      const c = op[0];
+      if (c === 'Z') { d += 'Z'; continue; }
+      d += c + op.slice(1).map((n) => (Math.round(n * 100) / 100)).join(' ') + ' ';
+    }
+    return (d || 'M0 0').trim();
+  };
+  V.roundRect = (x, y, w, h, r) => {
+    r = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    return 'M' + (x + r) + ' ' + y +
+      'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r +
+      'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r +
+      'h' + -(w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) +
+      'v' + -(h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + 'Z';
+  };
+  V.poly = (pts, close) => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + (close ? 'Z' : '');
+  V.ellipse = (cx, cy, rx, ry, rot) => {
+    ry = ry === undefined ? rx : ry;
+    return V.path([
+      ['M', cx - rx, cy],
+      ['A', rx, ry, 0, 1, 0, cx + rx, cy],
+      ['A', rx, ry, 0, 1, 0, cx - rx, cy],
+      ['Z'],
+    ]);
+  };
+  // star / burst: n points between two radii
+  V.star = (cx, cy, r1, r2, n, rot) => {
+    n = n || 5; rot = rot || -Math.PI / 2;
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const r = i % 2 ? r2 : r1;
+      const a = rot + (i * Math.PI) / n;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return V.poly(pts, true);
+  };
+  // capsule: a thick line between two points (THE limb primitive)
+  V.capsule = (x1, y1, x2, y2, r) => {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) return 'M' + (x1 - r) + ' ' + y1 + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
+    const ux = (-dy / len) * r, uy = (dx / len) * r;
+    return V.path([
+      ['M', x1 + ux, y1 + uy],
+      ['L', x2 + ux, y2 + uy],
+      ['A', r, r, 0, 0, 1, x2 - ux, y2 - uy],
+      ['L', x1 - ux, y1 - uy],
+      ['A', r, r, 0, 0, 1, x1 + ux, y1 + uy],
+      ['Z'],
+    ]);
+  };
+  // organic blob: fbm-warped circle (deterministic: same seed = same blob)
+  V.blob = (cx, cy, r, o) => {
+    o = o || {};
+    const n = o.points || 14, wob = o.wobble === undefined ? 0.22 : o.wobble;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const rr = r * (1 + wob * rk.fbm(Math.cos(a) * 2 + (o.seed || 0), Math.sin(a) * 2 - (o.seed || 0), 3, (o.seed || 0) + 7));
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    // smooth close through the points
+    let d = 'M' + (pts[0][0] + pts[n - 1][0]) / 2 + ' ' + (pts[0][1] + pts[n - 1][1]) / 2;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      d += 'Q' + p[0] + ' ' + p[1] + ' ' + (p[0] + q[0]) / 2 + ' ' + (p[1] + q[1]) / 2;
+    }
+    return d + 'Z';
+  };
+  // wavy line (water, flags, squiggles)
+  V.wavePath = (x1, y1, x2, y2, amp, periods, closeTo) => {
+    const n = Math.max(8, 24);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const px = x1 + (x2 - x1) * u;
+      const py = y1 + (y2 - y1) * u;
+      const off = Math.sin(u * Math.PI * 2 * (periods || 2)) * (amp || 10);
+      pts.push([px + off * (-(y2 - y1)) / 200, py + off * ((x2 - x1)) / 200 + 0]);
+    }
+    return V.poly(pts, !!closeTo);
+  };
+
+  // ------------------------------------------------------------ gradients
+  // vec.grad(svg, 'id', [[0,'#123'],[1,'#456']], 'userSpaceOnUse'?) -> url(#id)
+  V.grad = (svgApi, id, stops, o) => {
+    o = o || {};
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+    V.attrs(g, { id: id, x1: o.x1 === undefined ? '0%' : o.x1, y1: o.y1 === undefined ? '0%' : o.y1, x2: o.x2 === undefined ? '100%' : o.x2, y2: o.y2 === undefined ? '100%' : o.y2, gradientUnits: o.units || 'objectBoundingBox' });
+    for (const s of stops) {
+      const st = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      V.attrs(st, { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2] });
+      g.appendChild(st);
+    }
+    svgApi.defs.appendChild(g);
+    return 'url(#' + id + ')';
+  };
+  V.gradRadial = (svgApi, id, stops, o) => {
+    o = o || {};
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
+    V.attrs(g, { id: id, cx: o.cx === undefined ? '50%' : o.cx, cy: o.cy === undefined ? '50%' : o.cy, r: o.r === undefined ? '65%' : o.r, gradientUnits: o.units || 'objectBoundingBox' });
+    for (const s of stops) {
+      const st = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      V.attrs(st, { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2] });
+      g.appendChild(st);
+    }
+    svgApi.defs.appendChild(g);
+    return 'url(#' + id + ')';
+  };
+  // drop a built path into a group in one call
+  V.add = (parent, d, o) => {
+    o = o || {};
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    V.attrs(el, { d: d, fill: o.fill === undefined ? 'none' : o.fill, stroke: o.stroke || 'none', 'stroke-width': o.lw === undefined ? 0 : o.lw, 'stroke-linecap': o.cap || 'round', 'stroke-linejoin': o.join || 'round', opacity: o.op === undefined ? 1 : o.op });
+    if (o.dash) el.setAttribute('stroke-dasharray', o.dash);
+    if (o.tf) el.setAttribute('transform', o.tf);
+    parent.appendChild(el);
+    return el;
+  };
+
+  // ---------------------------------------------------------------- human
+  // A parametric biped rig ON the v6 bone system - construction tooling, not
+  // a preset look. The agent sets proportions, pose, and paints limbs with
+  // their own style; nothing is drawn unless human.draw is called with the
+  // agent's style object.
+  const H = {};
+  // bone lengths as fractions of total height (anatomically sane defaults;
+  // every value is overridable)
+  H.RIG_SPEC = {
+    head: 0.13, neck: 0.05, chest: 0.16, spine: 0.12,
+    upperArm: 0.16, forearm: 0.15, hand: 0.05,
+    thigh: 0.24, shin: 0.22, foot: 0.06,
+  };
+  H.rig = (o) => {
+    o = o || {};
+    const height = o.height || 540;
+    const spec = Object.assign({}, H.RIG_SPEC, o.proportions || {});
+    const s = (k) => height * spec[k];
+    // Bone tree. REST ANGLES ARE IN THE STAGE'S Y-DOWN SPACE (0 = +x/right,
+    // 90 = +y/down, positive = clockwise) because that is what rig2d and
+    // SVG agree on. The figure faces +x:
+    //   spine  -90 = straight up | armL 130 / armR 50 = hanging A-pose
+    //   legL 100 / legR 80 = standing, slight stance
+    //   feet -80 relative to the shin = toes toward +x
+    // Pose values ADD to these and parents compose; knee flexion is a
+    // POSITIVE shin pose (heel kicks back), a curl is a NEGATIVE forearm
+    // pose (hand comes up in front).
+    const bones = [
+      { id: 'pelvis', parent: -1, len: 0, rest: 0 },
+      { id: 'spine', parent: 'pelvis', len: s('spine'), rest: -90 },
+      { id: 'chest', parent: 'spine', len: s('chest'), rest: 0 },
+      { id: 'neck', parent: 'chest', len: s('neck'), rest: 0 },
+      { id: 'head', parent: 'neck', len: s('head'), rest: 0 },
+      { id: 'armL', parent: 'chest', len: s('upperArm'), rest: 130 },
+      { id: 'armR', parent: 'chest', len: s('upperArm'), rest: 50 },
+      { id: 'foreL', parent: 'armL', len: s('forearm'), rest: 0 },
+      { id: 'foreR', parent: 'armR', len: s('forearm'), rest: 0 },
+      { id: 'handL', parent: 'foreL', len: s('hand'), rest: 0 },
+      { id: 'handR', parent: 'foreR', len: s('hand'), rest: 0 },
+      { id: 'legL', parent: 'pelvis', len: s('thigh'), rest: 100 },
+      { id: 'legR', parent: 'pelvis', len: s('thigh'), rest: 80 },
+      { id: 'shinL', parent: 'legL', len: s('shin'), rest: 0 },
+      { id: 'shinR', parent: 'legR', len: s('shin'), rest: 0 },
+      { id: 'footL', parent: 'shinL', len: s('foot'), rest: -80 },
+      { id: 'footR', parent: 'shinR', len: s('foot'), rest: -80 },
+    ];
+    return {
+      bones: bones, height: height,
+      // pose: {boneId: deg | [[t, deg], ...]} ; o.x/o.y offset the root
+      joints: (pose, t, o) => {
+        const j = rk.rig2d(bones, pose || {}, t === undefined ? rk.t : t);
+        const ox = (o && o.x) || 0, oy = (o && o.y) || 0;
+        for (const r of j) { r.x += ox; r.tx += ox; r.y += oy; r.ty += oy; }
+        return j;
+      },
+      byId: (joints) => {
+        const m = {};
+        for (const j of joints) m[j.id] = j;
+        return m;
+      },
+    };
+  };
+  // Paint a figure from solved joints. style is 100% the agent's:
+  // {skin, line, lw, limb:'capsule'|'line', head:'fill'|'arc', hair, face:
+  //  {eyes:bool, mouth:bool}, foot, hand, layer(z-index)}
+  H.draw = (svgApi, joints, style, parent) => {
+    const st = style || {};
+    st.h = st.h || 540;  // figure height for relative radii
+    // parent (optional): a persistent group the caller clears per frame -
+    // without it every call would append a NEW group to the svg root and
+    // old poses would stack up.
+    const root = parent || svgApi.g('rk-human');
+    const m = H.byIdSafe(joints);
+    const limbR = st.limbR !== undefined ? st.limbR : Math.max(5, st.h * 0.028);
+    const seg = (a, b, r) => V.add(root, V.capsule(a.x, a.y, b.x, b.y, r || limbR), { fill: st.skin || '#9db2c8', op: st.op === undefined ? 1 : st.op });
+    // right side first: reads as the far side; st.front re-paints it on top
+    // for crossing poses (arm over the torso etc.)
+    seg(m.legR, m.shinR); seg(m.shinR, m.footR);
+    seg(m.armR, m.foreR); seg(m.foreR, m.handR);
+    seg(m.legL, m.shinL); seg(m.shinL, m.footL);
+    seg(m.pelvis, m.spine); seg(m.spine, m.chest);
+    seg(m.armL, m.foreL); seg(m.foreL, m.handL);
+    // head
+    const hd = m.head, nk = m.neck;
+    if (st.head === 'none') {
+      // agent draws their own
+    } else {
+      const hr = (st.headR || 0.058) * st.h;
+      const hx = (hd.x + hd.tx) / 2, hy = (hd.y + hd.ty) / 2;
+      V.add(root, V.path([['M', hx - hr, hy], ['A', hr, hr, 0, 0, 1, hx + hr, hy], ['A', hr, hr, 0, 0, 1, hx - hr, hy], ['Z']]), { fill: st.skin || '#9db2c8', stroke: st.line || 'none', lw: st.lw || 0 });
+      if (st.hair) {
+        V.add(root, V.path([['M', hx - hr * 1.05, hy - hr * 0.1], ['A', hr * 1.05, hr * 1.05, 0, 0, 1, hx + hr * 1.05, hy - hr * 0.1], ['A', hr * 1.05, hr * 0.6, 0, 0, 1, hx - hr * 1.05, hy - hr * 0.1], ['Z']]), { fill: st.hair });
+      }
+      if (st.face) {
+        const er = hr * 0.09;
+        V.add(root, V.path([['M', hx - hr * 0.42 - er, hy - hr * 0.12], ['A', er, er, 0, 0, 1, hx - hr * 0.42 + er, hy - hr * 0.12], ['A', er, er, 0, 0, 1, hx - hr * 0.42 - er, hy - hr * 0.12], ['Z']]), { fill: st.faceColor || '#1c2733' });
+        V.add(root, V.path([['M', hx + hr * 0.18 - er, hy - hr * 0.12], ['A', er, er, 0, 0, 1, hx + hr * 0.18 + er, hy - hr * 0.12], ['A', er, er, 0, 0, 1, hx + hr * 0.18 - er, hy - hr * 0.12], ['Z']]), { fill: st.faceColor || '#1c2733' });
+        V.add(root, V.path([['M', hx - hr * 0.3, hy + hr * 0.35], ['Q', hx, hy + hr * 0.62, hx + hr * 0.3, hy + hr * 0.35]]), { stroke: st.line || '#1c2733', lw: Math.max(2, hr * 0.08), cap: 'round' });
+      }
+    }
+    if (st.front) {
+      seg(m.armR, m.foreR); seg(m.foreR, m.handR);
+      seg(m.legR, m.shinR); seg(m.shinR, m.footR);
+    }
+    return root;
+  };
+  H.byIdSafe = (joints) => {
+    const m = {};
+    for (const j of joints) m[j.id] = j;
+    return m;
+  };
+
+  // ------------------------------------------------------------- export
+  Object.assign(rk, { vec: V, human: H });
 })();
 """
 
@@ -1254,17 +1344,16 @@ def build_stage(
     (stage_dir / "scene.js").write_text(scene_js, encoding="utf-8")
     (stage_dir / "caption.js").write_text(project.captions.js, encoding="utf-8")
     (stage_dir / "boot.js").write_text(BOOT_JS, encoding="utf-8")
-    tr = project.transition
-    # A custom transition paints itself: the overlay container must stay
-    # transparent so the agent's own html/css is the only thing added on top.
-    # The dip colour only matters for the built-in primitives.
-    transition_color = (tr.color if tr and tr.type != "custom" else "transparent")
+    # v8: every transition is authored code. The stage carries the transition
+    # of THIS scene (scene.transition) when set, else the project's - so each
+    # boundary can differ. The overlay container stays transparent: the
+    # agent's own html/css/js decides everything that is seen.
+    tr = getattr(scene, "transition", None) or project.transition
+    transition_color = "transparent"
     transition_html = ""
     transition_css = ""
     transition_js = ""
-    if tr and tr.type == "custom":
-        # The transition is authored from scratch by the agent: overlay HTML,
-        # CSS (free to use --rk-pin/--rk-pout) and an optional JS hook.
+    if tr:
         transition_html = apply_tokens(tr.html, project, scene, manifest, asset_manifest)
         transition_css = apply_tokens(tr.css, project, scene, manifest, asset_manifest)
         transition_js = apply_tokens(tr.js, project, scene, manifest, asset_manifest)
@@ -1335,6 +1424,7 @@ def _init_script(
     cues: list[dict[str, Any]] | None = None,
     tr_in: dict[str, Any] | None = None,
     tr_out: dict[str, Any] | None = None,
+    emotions: dict[str, Any] | None = None,
 ) -> str:
     payload = {
         "fps": project.fps,
@@ -1345,12 +1435,19 @@ def _init_script(
         "project": {"id": project.id, "title": project.title, "data": project.data},
         "images": images,
         "cues": cues or [],
-        # v7: the scene's resolved entrance/exit transition configs. tr may
-        # also be "custom" (project-level), which the JS custom path handles.
+        # v8: the scene's resolved entrance/exit transition configs
+        # ({duration, html, css, js, data}) - authored code, zero presets.
         "tr": tr_in,
         "tro": tr_out,
+        # v8: this scene's per-sentence emotion moods (28-emotion go_emotions
+        # model). None/empty = neutral fallback; never blocks a render.
+        "emotions": emotions or {"available": False},
     }
-    return CLOCK_JS.replace("window.__RK_INIT || {}", json.dumps(payload)) + "\n" + RKFX_JS
+    return (
+        CLOCK_JS.replace("window.__RK_INIT || {}", json.dumps(payload))
+        + "\n" + RKFX_JS
+        + "\n" + RKV_JS
+    )
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -1407,26 +1504,25 @@ def transition_params_resolved(
 
 
 def transition_params(project: Project, n_frames: int, frame: int, fps: int) -> tuple[str, float, float]:
-    """(type, progress_in, progress_out) for a frame - v6-compatible helper.
+    """(kind, progress_in, progress_out) for a frame.
 
-    With no per-scene transitions this is exactly the v6 behaviour: one
-    transition config, the same duration in and out.
+    kind is "authored" when the project carries a transition (its code runs
+    in the stage) or "none" for the default hard cut.
     """
     tr = project.transition
     if not tr:
         return "none", 1.0, 0.0
-    cfg = normalize_transition(tr, project.id, 0)
+    cfg = normalize_transition(tr)
     pin, pout = transition_params_resolved(cfg, cfg, n_frames, frame, fps)
-    return tr.type, pin, pout
+    return "authored", pin, pout
 
 
 def transition_alpha(project: Project, n_frames: int, frame: int, fps: int) -> float:
-    """Overlay opacity for dip/fade (kept for callers/tests)."""
-    tr = project.transition
-    if not tr or tr.type not in ("dip", "fade"):
+    """Fallback overlay opacity (hookless authored transitions)."""
+    if not project.transition:
         return 0.0
     kind, pin, pout = transition_params(project, n_frames, frame, fps)
-    if kind == "dip":
+    if kind == "authored":
         return max(1.0 - pin, pout)
     return 0.0
 
@@ -1453,8 +1549,9 @@ def _needs_css_settle(project: Project, scene: Scene) -> bool:
             project.captions.js or "",
         ]
     )
-    if project.transition and project.transition.type == "custom":
-        blob += " " + (project.transition.css or "") + " " + (project.transition.html or "")
+    for tr in (getattr(scene, "transition", None), project.transition):
+        if tr:
+            blob += " " + (tr.css or "") + " " + (tr.html or "")
     return "animation" in blob or "@keyframes" in blob
 
 
@@ -1481,6 +1578,14 @@ def render_chunk(
     manifest = read_manifest(bundle)
     asset_manifest = read_asset_manifest(bundle)
     fps = project.fps
+    # v8: per-scene emotion records (28-emotion model, computed in prepare)
+    emotions_all: dict[str, Any] = {"available": False}
+    emo_path = bundle / "emotions.json"
+    if emo_path.exists():
+        try:
+            emotions_all = json.loads(emo_path.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001 - emotion layer is optional
+            LOG.warning("emotions.json unreadable (%s); running without emotion layer", e)
     fmt = project.render.screenshot_format
     quality = jpeg_quality or project.render.jpeg_quality
     # v7: resolve the per-scene entrance/exit transitions once (same pure
@@ -1537,6 +1642,7 @@ def render_chunk(
                         project, scene, timing, images,
                         scene_cues_map.get(scene.id),
                         tr_cfg["in"], tr_cfg["out"],
+                        (emotions_all.get("scenes") or {}).get(scene.id) or {"available": False},
                     )
                 )
                 LOG.debug("page created for scene %s", scene.id)

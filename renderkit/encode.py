@@ -152,8 +152,12 @@ def mux_audio(
     dur = f"{duration:.3f}"
     if music and Path(music).exists():
         fade_out_start = max(0.0, duration - fade_out)
+        # [0] is the concatenated VIDEO and carries no audio stream at all
+        # (segments are encoded -an), so the graph must bind the narration
+        # ([1]) and the music ([2]) - [0:a] never existed and killed every
+        # music mux since v5 the moment a project actually set music.
         vf = (
-            f"[0:a]anull[a0];"
+            f"[1:a]anull[a0];"
             f"[2:a]volume={music_volume},afade=t=in:st=0:d={fade_in},"
             f"afade=t=out:st={fade_out_start:.3f}:d={fade_out}[am];"
             f"[a0][am]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]"

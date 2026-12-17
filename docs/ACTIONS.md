@@ -112,3 +112,13 @@ Model weights (Kokoro + Whisper) and Chromium are cached separately with stable 
 `renderkit_batch_render` dispatches up to 100 projects. Each dispatch gets a unique render id, so its concurrency group is unique and a new commit never cancels a running render. `renderkit_queue_status` reports recent runs; `renderkit_cancel_render` cancels one explicitly.
 
 The gallery publish is serialised with `media/.gallery.lock` (2-minute TTL), so 10 or 100 concurrent join jobs update the manifest/pages without 409 races. A 100-video batch is a queueing problem: 20 concurrent jobs, 16 chunks per long video; expect a long queue rather than a failure.
+
+## No auto-cancel guarantee (v8)
+
+No workflow in this repository cancels on a new commit: every
+`concurrency:` group runs with `cancel-in-progress: false`. CI passes queue,
+render jobs each get their own `render-<id>` group, and a re-submitted
+render id only supersedes a *pending duplicate* - a running render is never
+cancelled by a new one. Batch renders (100 videos) and re-renders are safe
+by construction; the only things that stop a run are its own `timeout` or
+an explicit `renderkit_cancel_render`.

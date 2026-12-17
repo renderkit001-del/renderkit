@@ -54,8 +54,8 @@
     }
   ],
   "transition": {
-    "duration": 0.5,
-    "color": "#05070c"
+    "duration": 0.45,
+    "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? pin : pout;\n    const st = Math.floor(q * 8) / 8;\n    const j = Math.sin(st * 91.7) * 26 * (1 - q);\n    el.style.transform = 'translateX(' + j + 'px)';\n    el.style.filter = 'hue-rotate(' + (40 * (1 - q)) + 'deg) contrast(' + (1 + .6 * (1 - q)) + ')';\n    ov.style.opacity = String((1 - q) * .8);\n    ov.style.background = 'repeating-linear-gradient(0deg, rgba(0,255,240,.25) 0 2px, transparent 2px 6px, rgba(255,0,120,.2) 6px 9px, transparent 9px 14px)';\n  };\n})();"
   },
   "sfx": [
     {

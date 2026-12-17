@@ -24,26 +24,34 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
     server = FastMCP(
         "renderkit",
         instructions=(
-            "RenderKit v7 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
-            "Kokoro voice, Whisper word captions, unlimited AI SFX, an auto sound design "
-            "and a 40-transition cinematic library. Every scene is the agent's own "
-            "HTML/CSS/JS; there are no templates, no presets and no AI image generation. "
-            "Creative layers are built in and should be used in every video: "
-            "(1) sentence sync - captions cues never cross a sentence boundary; "
-            "rk.sentence + --rk-sentence/--rk-sp/--rk-shue expose the sentence being "
-            "spoken and rk.beatSwap('#panels', {from:'random'}) shows one visual PER "
-            "SENTENCE with zero timing code, so the picture always matches the script; "
-            "(2) beat sync - rk.beat and --rk-cue/--rk-beat/--rk-word know the exact cue "
-            "and word being spoken; (3) audio reactivity - rk.audio.level(t)/bands(t) and "
-            "the --rk-a-* CSS vars drive visuals from the mixed track; (4) RKFX - "
-            "rk.easing, rk.track (keyframes), rk.spring, rk.noise, rk.mat4/v3 (3D math) "
-            "and rk.rig2d/rig3d (bone rigs) are injected into every scene; (5) "
-            "transitions - 40 cinematic built-ins with per-scene overrides, or type 'auto' "
-            "for deterministic per-boundary variety; (6) auto sound design - "
-            "sound: {auto: true} places whooshes at scene boundaries, an opening impact "
-            "and a closing riser. Call renderkit_creative_catalog for the full list with "
-            "copy-paste snippets and renderkit_storytelling_guide (7 story archetypes) "
-            "before writing the script. Author a Project, validate it, then render."
+            "RenderKit v8 turns a project spec into a 60fps video with HTML/CSS/JS scenes, "
+            "Kokoro voice, Whisper word captions, unlimited AI SFX, an auto sound design, "
+            "a 28-emotion mood layer and AI-composed background music. Every scene is the "
+            "agent's own HTML/CSS/JS; there are no templates, no presets, no AI image "
+            "generation and NO prebuilt transitions - every boundary look is code you "
+            "author. Creative layers built in, use them in every video: "
+            "(1) DRAW the subject - rk.vec (SVG construction kit) and rk.human (posable "
+            "figure) make any script noun visible: a boy, a room, a gym, a phone. Text-"
+            "only scenes are a bug, not a style. renderkit_visual_cookbook ships complete "
+            "drawing recipes; "
+            "(2) sentence sync - cues never cross a sentence boundary; rk.sentence + the "
+            "--rk-sentence/--rk-sp/--rk-shue vars expose the sentence being spoken and "
+            "rk.beatSwap('#panels', {from:'random'}) shows one visual PER SENTENCE with "
+            "zero timing code; "
+            "(3) emotion - the 28-emotion go_emotions model scores every sentence during "
+            "prepare; rk.emotion + --rk-emo-hue/--rk-emo-energy/--rk-emo-valence make the "
+            "palette and pacing follow the script's feelings; "
+            "(4) transitions as code - transition {duration, html, css, js, data} with "
+            "window.__rkTransitionCustom(pin, pout, el, overlay, ctx) per boundary frame; "
+            "renderkit_transition_guide ships worked examples to mutate; "
+            "(5) AI BGM - music: {source: 'ai'} composes a deterministic mood-matched "
+            "track from the script's emotion arc (midi-model, keyless); "
+            "(6) beat sync - rk.beat and the --rk-cue/--rk-beat/--rk-word vars know the "
+            "exact cue and word; (7) audio reactivity - rk.audio.level(t)/bands(t); "
+            "(8) RKFX - easing, keyframe tracks, springs, noise, 3D math, bone rigs "
+            "injected into every scene. Call renderkit_creative_catalog for the full "
+            "surface and renderkit_storytelling_guide (7 archetypes) before writing the "
+            "script. Author a Project, validate it, then render."
         ),
         stateless_http=stateless,
         host=host,
@@ -196,8 +204,9 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
         import re
         blob = str(scene.js or "") + str(scene.css or "") + str(scene.html or "")
         return bool(re.search(
-            r"rk\.beat|rk\.sentence|rk\.beatSwap|__rkBeatHook|__rkSentenceHook|data-rk-swap|"
-            r"--rk-cue|--rk-beat|--rk-word|--rk-sentence|--rk-a-",
+            r"rk\.beat|rk\.sentence|rk\.beatSwap|rk\.emotion|__rkBeatHook|__rkSentenceHook|"
+            r"__rkEmotionHook|data-rk-swap|"
+            r"--rk-cue|--rk-beat|--rk-word|--rk-sentence|--rk-emo|--rk-a-",
             blob,
         ))
 
@@ -285,16 +294,42 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
                     f"scene {scene.id}: several sibling blocks read perfectly as one-visual-per-"
                     "sentence panels; add data-rk-swap to their container (zero JS)"
                 )
+        # v8: transitions are authored code - guide, never block
         if not p.transition and not any(s.transition for s in p.scenes):
             suggestions.append(
-                "add transitions: type 'auto' gives every boundary a different cinematic "
-                "transition, or pick from the 40 built-ins per scene"
+                "no transitions: every boundary will be a hard cut. Author them as code "
+                "(transition {duration, html, css, js}) - per scene, so each boundary can "
+                "differ; renderkit_transition_guide() ships worked examples to mutate"
             )
-        elif p.transition and p.transition.type == "custom":
+        authored = [s for s in p.scenes if s.transition]
+        if p.transition and len(p.transition.js or "") < 20:
             suggestions.append(
-                "custom transition is project-level; per-scene variety needs the 40 "
-                "built-ins or type 'auto' on each scene.transition"
+                "project.transition has no js hook: the overlay will simply fade in/out. "
+                "Define window.__rkTransitionCustom(pin, pout, el, overlay, ctx) for real motion"
             )
+        if len(authored) and len(authored) < min(3, len(p.scenes) - 1):
+            suggestions.append(
+                f"only {len(authored)} scene(s) carry their own transition; give every "
+                "boundary a distinct authored look (scene.transition per scene)"
+            )
+        # v8: text-only scenes are the bug the user sees - nudge toward drawing
+        def _visual_richness(scene) -> tuple[int, int]:
+            blob = str(scene.html or "") + str(scene.js or "") + str(scene.css or "")
+            draw_signals = len(re.findall(
+                r"rk\.vec|rk\.human|<svg|<canvas|<img|data-rk-swap|rk\.rig2d|rk\.rig3d", blob))
+            text_signals = len(re.findall(
+                r"<h1|<h2|<h3|<blockquote|font-size\s*:\s*(?:[5-9]\d|[1-9]\d{2,})(?:\.\d+)?px", blob))
+            return draw_signals, text_signals
+
+        for scene in p.scenes:
+            draw, texty = _visual_richness(scene)
+            if scene.narration and texty >= 1 and draw == 0:
+                suggestions.append(
+                    f"scene {scene.id}: text-heavy with nothing drawn - a video that only "
+                    "shows text loses the viewer. DRAW the subject: rk.vec + rk.human "
+                    "(renderkit_visual_cookbook has complete recipes for figures, rooms, "
+                    "gyms, streets, objects)"
+                )
         if not p.sfx and not (p.sound and p.sound.auto):
             suggestions.append(
                 "add AI sfx events, or sound: {auto: true} for the engine's own whoosh/"
@@ -306,10 +341,61 @@ def _build_server(host: str, port: int, path: str, stateless: bool = True):
 
     @server.tool()
     def renderkit_creative_catalog() -> str:
-        """The full v7 creative surface with copy-paste snippets: sentence sync (rk.sentence, rk.beatSwap), beat sync, audio reactivity, RKFX (easing/keyframes/springs/noise), 3D math, bone rigs, the 40-transition library with auto variety, auto sound design, SFX, captions, graphics. Call this before designing a video."""
+        """The full v8 creative surface with copy-paste snippets: drawing kit (rk.vec/rk.human), sentence sync, the 28-emotion layer, transitions as code, AI BGM, beat sync, audio reactivity, RKFX, bone rigs, auto sound design, SFX, captions, graphics. Call this before designing a video."""
         from .creative import creative_catalog
 
         return json.dumps(creative_catalog(), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_visual_cookbook(topic: str = "") -> str:
+        """Code-drawn visual recipes: people (standing/walking/lifting/typing figures, expressive faces), environments (home room, gym, street, nature, space), objects (dumbbell, phone, laptop, bed, house), motion cycles and composition rules. THE fix for text-only videos: call this and DRAW the script's nouns with rk.vec + rk.human."""
+        from .creative import visual_cookbook
+
+        return json.dumps(visual_cookbook(topic), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_transition_guide() -> str:
+        """The v8 authored-transition contract (window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx), --rk-pin/--rk-pout, per-scene code, agent-owned timing) plus complete worked transitions - luma sweep, shape cascade, glitch slice, 3D card turn, film burn, pure-CSS wipe - to compose and mutate. There are NO prebuilt transition types in v8."""
+        from .creative import transition_guide
+
+        return json.dumps(transition_guide(), ensure_ascii=False)
+
+    @server.tool()
+    def renderkit_emotion_analyze(text: str) -> str:
+        """Score any text with the 28-emotion go_emotions model (SamLowe/roberta-base ONNX int8, keyless, local CPU): returns all 28 sigmoid scores, the thresholded top-k, the dominant label and its mood (hue/energy/valence/BGM hints). Every render scores the script automatically; use this to probe lines while writing."""
+        from . import emotion as emotion_layer
+
+        try:
+            scorer = emotion_layer._Scorer.get()
+            if scorer is None:
+                return json.dumps(
+                    {
+                        "ok": False,
+                        "error": "emotion model unavailable on this machine",
+                        "detail": emotion_layer._Scorer.error(),
+                        "note": "emotion analysis runs automatically inside every render (the Actions runner downloads the keyless model); standalone scoring needs the model download to succeed here",
+                    },
+                    ensure_ascii=False,
+                )
+            scored = scorer.raw_scores([text or " "])
+            from emotion.labels import mood as mood_of
+
+            scores = scored[0]
+            ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+            dominant = ranked[0][0]
+            return json.dumps(
+                {
+                    "ok": True,
+                    "text": text,
+                    "dominant": dominant,
+                    "top": [{"label": l, "score": s} for l, s in ranked[:5]],
+                    "scores": scores,
+                    "mood": mood_of(dominant),
+                },
+                ensure_ascii=False,
+            )
+        except Exception as e:  # noqa: BLE001
+            return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
 
     @server.tool()
     def renderkit_storytelling_guide(

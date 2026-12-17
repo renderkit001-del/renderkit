@@ -58,24 +58,24 @@ def test_sfx_can_start_past_one_hour():
 # -- custom, from-scratch transitions ----------------------------------------
 
 
-def test_custom_transition_accepts_html_css_js():
+def test_authored_transition_accepts_html_css_js():
     from renderkit.spec import Project
 
     tr = {
-        "type": "custom",
         "duration": 0.5,
         "html": '<div class="shutter"></div>',
         "css": ".shutter{position:absolute;inset:0;background:#111}",
         "js": "window.__rkTransitionCustom = (pin, pout, scene, overlay) => {}",
     }
     p = Project.model_validate(_base({"transition": tr}))
-    assert p.transition is not None and p.transition.type == "custom"
+    assert p.transition is not None
+    assert p.transition.duration == 0.5 and p.transition.html.startswith("<div")
 
 
 def test_custom_transition_css_only_via_progress_vars():
     from renderkit.spec import Project
 
-    tr = {"type": "custom", "css": ".wipe{transform:translateX(calc((1 - var(--rk-pin)) * -100%))}"}
+    tr = {"css": ".wipe{transform:translateX(calc((1 - var(--rk-pin)) * -100%))}"}
     p = Project.model_validate(_base({"transition": tr}))
     assert p.transition is not None
 
@@ -84,7 +84,7 @@ def test_custom_transition_requires_from_scratch_code():
     from renderkit.spec import Project
 
     with pytest.raises(Exception):
-        Project.model_validate(_base({"transition": {"type": "custom"}}))
+        Project.model_validate(_base({"transition": {"duration": 0.5}}))  # no html/css/js
 
 
 def test_custom_transition_assets_are_injected_into_the_stage(tmp_path: Path):
@@ -92,7 +92,6 @@ def test_custom_transition_assets_are_injected_into_the_stage(tmp_path: Path):
     from renderkit.spec import Project
 
     tr = {
-        "type": "custom",
         "duration": 0.5,
         "html": '<div class="shutter">{{title}}</div>',
         "css": ".shutter{position:absolute;inset:0;background:radial-gradient(circle,#123,#000)}",
@@ -111,7 +110,9 @@ def test_custom_transition_assets_are_injected_into_the_stage(tmp_path: Path):
     assert 'id="rk-transition" class="rk-transition" style="background:transparent">' in html
     # the runtime publishes progress to CSS and to the agent's hook
     assert "--rk-pin" in CLOCK_JS and "--rk-pout" in CLOCK_JS
-    assert "custom" in CLOCK_JS and "__rkTransitionCustom" in CLOCK_JS
+    # v8: the hook name lives in the runtime; the "custom" TYPE is gone
+    assert "__rkTransitionCustom" in CLOCK_JS
+    assert "case 'dip':" not in CLOCK_JS, "no prebuilt looks may return"
 
 
 def test_custom_transition_does_not_hide_the_scene(tmp_path: Path):
@@ -127,7 +128,6 @@ def test_custom_transition_does_not_hide_the_scene(tmp_path: Path):
     from renderkit.spec import Project
 
     tr = {
-        "type": "custom",
         "duration": 0.4,
         "html": "<div class='curtain'></div>",
         "css": ".curtain{position:absolute;inset:0;background:#22c55e;opacity:var(--rk-c,0)}",
@@ -185,12 +185,38 @@ def test_custom_transition_does_not_hide_the_scene(tmp_path: Path):
     )
 
 
-def test_builtin_transition_types_do_not_inject_overlay_assets(tmp_path: Path):
+def test_per_scene_transition_overrides_the_project_one_on_the_stage(tmp_path: Path):
+    """v8: the stage carries THIS scene's authored transition, not the project's."""
     from renderkit.browser import build_stage
     from renderkit.spec import Project
 
-    p = Project.model_validate(_base({"transition": {"type": "dip", "duration": 0.4, "color": "#05070c"}}))
+    base = _base({
+        "id": "per-scene-stage",
+        "transition": {"duration": 0.4, "css": ".project{opacity:1}"},
+        "scenes": [
+            {"id": "s1", "duration": 1.0},
+            {"id": "s2", "duration": 1.0,
+             "transition": {"duration": 0.6, "html": "<div class='own'></div>",
+                            "js": "window.__rkTransitionCustom = (p, o, el, ov, ctx) => {};"}},
+        ],
+    })
+    p = Project.model_validate(base)
+    assert len(p.scenes) == 2
+    stage1 = build_stage(p, p.scenes[0], {"duration": 1.0, "frames": 60, "start_frame": 0}, {}, tmp_path)
+    stage2 = build_stage(p, p.scenes[1], {"duration": 1.0, "frames": 60, "start_frame": 60}, {}, tmp_path)
+    html1 = stage1.read_text(encoding="utf-8")
+    html2 = stage2.read_text(encoding="utf-8")
+    assert ".project{opacity:1}" in html1, "scene 1 inherits the project transition"
+    assert "own" in html2 and ".project{opacity:1}" not in html2, "scene 2 carries its own transition"
+    assert "ctx" in (stage2.parent / "transition.js").read_text(encoding="utf-8")
+
+
+def test_no_transition_injects_nothing_and_hides_the_overlay(tmp_path: Path):
+    from renderkit.browser import build_stage
+    from renderkit.spec import Project
+
+    p = Project.model_validate(_base())
     stage = build_stage(p, p.scenes[0], {"duration": 2.0, "frames": 120, "start_frame": 0}, {}, tmp_path)
     html = stage.read_text(encoding="utf-8")
-    assert 'id="rk-transition" class="rk-transition" style="background:#05070c"></div>' in html
+    assert 'style="background:transparent">' in html, "the overlay stays transparent by design"
     assert (stage.parent / "transition.js").read_text(encoding="utf-8") == ""

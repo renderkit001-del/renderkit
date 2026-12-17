@@ -13,6 +13,13 @@ mcp>=1.2,<2
 pynacl>=1.5
 pytest>=8.0
 
+# v8 AI models - both host repos publish keyless (no API key, no HF token):
+#   coreselfmastery/emotion -> SamLowe/roberta-base-go_emotions ONNX int8 (28 emotions)
+#   coreselfmastery/bgm     -> SkyTNT/midi-model tv2o-medium ONNX (deterministic BGM)
+# Both download their weights on first use into ~/.cache/renderkit.
+emotion @ git+https://github.com/coreselfmastery/emotion.git
+bgm @ git+https://github.com/coreselfmastery/bgm.git
+
 # AI SFX: Stable Audio 3 Small SFX runs on CPU through audio.cpp. The ~1.68GB
 # GGUF model (ungated, no HF token) and the ~80MB portable runtime download
 # automatically into ~/.cache/renderkit; there is no procedural fallback and

@@ -17,11 +17,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# CI may cancel: a superseded test run has no value. Render jobs use a
-# different, unique concurrency group (see render.yml) and are never cancelled.
+# v8: NO auto-cancel anywhere. A new commit never kills a running CI
+# pass - superseded runs simply queue. The user ships batches and
+# re-renders; a cancelled run is lost work and lost proof.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -41,9 +42,13 @@ jobs:
 
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/renderkit
-          key: renderkit-models-v2-${{ runner.os }}-v1
+          path: |
+            ~/.cache/renderkit
+            ~/.cache/emotion-model
+            ~/.cache/bgm-model
+          key: renderkit-models-v8-${{ runner.os }}-v1
           restore-keys: |
+            renderkit-models-v8-
             renderkit-Linux-
       - uses: actions/cache@v4
         with:
@@ -52,8 +57,8 @@ jobs:
           restore-keys: |
             renderkit-Linux-
 
-      - name: Install FFmpeg
-        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
+      - name: Install FFmpeg + FluidSynth
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install
         run: pip install -e ".[dev]"

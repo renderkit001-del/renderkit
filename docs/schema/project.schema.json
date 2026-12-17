@@ -167,7 +167,7 @@
       },
       "Music": {
         "additionalProperties": false,
-        "description": "Optional background music mixed under narration (url or local path).",
+        "description": "Background music mixed under narration: a url, a local file - or AI.\n\n``source: \"ai\"`` (v8) composes the track with the midi-model music\nmodel (keyless, deterministic): the emotion model scores the script,\nthe mood arc picks tempo/key/instruments/drum kit, the model composes\nand the engine loops + fades the result to the exact video length.\n``mood`` overrides the arc with one of the 28 emotion labels, ``seed``\npins the composition (default: derived from the project id so the same\nproject always renders the same track) and ``params`` gives the agent\nfull manual control of the model conditioning (tempo, key, time_sig,\ninstruments, drum_kit, temp, top_p, top_k, max_events).",
         "properties": {
           "source": {
             "default": "",
@@ -195,6 +195,33 @@
             "minimum": 0.0,
             "title": "Fade Out",
             "type": "number"
+          },
+          "mood": {
+            "default": "",
+            "description": "source=ai: one of the 28 emotion labels; empty = follow the script's own emotion arc",
+            "title": "Mood",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "source=ai: deterministic composition seed (default: project id hash)",
+            "title": "Seed"
+          },
+          "params": {
+            "additionalProperties": true,
+            "description": "source=ai: direct model conditioning overrides - tempo, key, time_sig, instruments, drum_kit, temp, top_p, top_k, max_events",
+            "title": "Params",
+            "type": "object"
           }
         },
         "title": "Music",
@@ -548,151 +575,39 @@
       },
       "Transition": {
         "additionalProperties": false,
-        "description": "A scene transition. v7 ships 40 cinematic built-ins plus ``custom``.\n\n``type`` picks the built-in (see docs/TRANSITIONS.md for the full list\nwith parameters): motion cuts (``slide`` ``push`` ``whip`` ``lift``\n``roll`` ``swing`` ``shake`` ``tilt`` ``flip`` ``spin`` ``zoom`` ``dolly``\n``drop`` ``rise``), wipes and masks (``wipe`` ``wipe-soft`` ``jam``\n``doors`` ``blinds`` ``venetian`` ``iris`` ``diamond`` ``luma`` ``ripple``\n``slice``), light and fx (``flash`` ``strobe`` ``burn`` ``leak``\n``glitch`` ``rgb`` ``pixel`` ``grain`` ``morph``) and 3D turns\n(``cube`` ``door`` ``page`` ``card``) - plus the v5 primitives ``dip`` and\n``fade``.\n\n``auto`` is the zero-effort variety mode: the engine deterministically\npicks a different cinematic transition for every scene boundary, seeded\nfrom the project id. ``pool`` narrows the draw to the listed types.\n\n``custom`` removes the last preset: the transition itself is authored\nfrom scratch. ``html`` is injected into the full-screen transition\noverlay, ``css`` styles it, and ``js`` may define\n``window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)`` which the\nengine calls every frame with the entrance/exit progress. Even without\nJS, the overlay's CSS can read the ``--rk-pin`` and ``--rk-pout`` custom\nproperties the engine updates every frame, so a transition can be built\nwith CSS alone. No preset look is imposed. ``custom`` is project-level\nonly: per-scene transitions must use the built-ins or ``auto`` (a stage\npage can host only one ``__rkTransitionCustom`` hook).\n\n``dir`` is the direction the motion moves toward on exit (left/right/\nup/down; in/out for axis-free types; ``auto`` = deterministic pick).\n``ease``/``easeOut`` name RKFX easing curves for the entrance/exit.\n``soft`` feathers wipe edges (0-1), ``amount`` scales light/glitch/shake\nintensity (0-1), ``color2`` is the secondary colour for two-tone\ntransitions and ``leak``/``burn`` tints.",
+        "description": "A scene transition authored as code (v8: zero prebuilt looks).\n\nv8 deleted the 40 built-in types: a preset library is a creative\nceiling. The transition IS the agent's code now:\n\n- ``duration`` - the agent controls the timing (seconds; the engine\n  clamps it to half the scene on each side for safety)\n- ``html`` - overlay content, injected full-screen above the scene\n- ``css`` - overlay styles; may read the ``--rk-pin``/``--rk-pout``\n  progress variables the engine updates every frame\n- ``js`` - the motion: define ``window.__rkTransitionCustom(pin, pout,\n  sceneEl, overlayEl, ctx)``; the engine calls it on every frame of\n  the boundary with exact phase progress and a rich ctx (rk helpers,\n  the scene's emotion, the agent's own ``data``, a deterministic rng)\n\nUse it per scene (``scene.transition`` - every boundary can differ) or\nproject-wide (``project.transition``). No transition set = a hard cut,\nby design. Passing a removed v7 ``type`` (slide, glitch, auto, custom,\n...) fails with a message pointing at the authored path.",
         "properties": {
-          "type": {
-            "default": "dip",
-            "description": "dip/fade/slide/zoom/wipe or any of the 40 v7 cinematic built-ins, 'auto' for deterministic per-boundary variety, or 'custom' (project-level only)",
-            "enum": [
-              "dip",
-              "fade",
-              "slide",
-              "zoom",
-              "wipe",
-              "push",
-              "whip",
-              "lift",
-              "roll",
-              "swing",
-              "shake",
-              "tilt",
-              "flip",
-              "spin",
-              "dolly",
-              "drop",
-              "rise",
-              "wipe-soft",
-              "jam",
-              "doors",
-              "blinds",
-              "venetian",
-              "iris",
-              "diamond",
-              "luma",
-              "ripple",
-              "slice",
-              "flash",
-              "strobe",
-              "burn",
-              "leak",
-              "glitch",
-              "rgb",
-              "pixel",
-              "grain",
-              "morph",
-              "cube",
-              "door",
-              "page",
-              "card",
-              "auto",
-              "custom"
-            ],
-            "title": "Type",
-            "type": "string"
-          },
           "duration": {
-            "default": 0.6,
+            "default": 0.55,
+            "description": "Seconds of entrance/exit motion; the agent controls the timing",
             "maximum": 2.0,
-            "minimum": 0.1,
+            "minimum": 0.08,
             "title": "Duration",
             "type": "number"
           },
-          "color": {
-            "default": "#000000",
-            "description": "Primary colour (dip base, wipe bar, door panels)",
-            "title": "Color",
-            "type": "string"
-          },
-          "color2": {
-            "default": "",
-            "description": "Secondary/tint colour for leak, burn and two-tone looks",
-            "title": "Color2",
-            "type": "string"
-          },
-          "dir": {
-            "default": "auto",
-            "description": "Motion direction on exit: left/right/up/down, in/out, or auto (deterministic)",
-            "title": "Dir",
-            "type": "string"
-          },
-          "ease": {
-            "default": "",
-            "description": "RKFX ease name for the entrance (default per type)",
-            "title": "Ease",
-            "type": "string"
-          },
-          "easeOut": {
-            "default": "",
-            "description": "RKFX ease name for the exit (default per type)",
-            "title": "Easeout",
-            "type": "string"
-          },
-          "soft": {
-            "anyOf": [
-              {
-                "maximum": 1.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Edge feather 0-1 (wipe-soft, luma)",
-            "title": "Soft"
-          },
-          "amount": {
-            "anyOf": [
-              {
-                "maximum": 1.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Intensity 0-1 (glitch, shake, flash, burn)",
-            "title": "Amount"
-          },
-          "pool": {
-            "description": "type=auto: restrict the automatic draw to these built-ins",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 40,
-            "title": "Pool",
-            "type": "array"
-          },
           "html": {
             "default": "",
-            "description": "custom type: overlay HTML authored from scratch",
+            "description": "Overlay HTML authored from scratch (injected above the scene)",
             "title": "Html",
             "type": "string"
           },
           "css": {
             "default": "",
-            "description": "custom type: overlay CSS (can use --rk-pin/--rk-pout)",
+            "description": "Overlay CSS (can use --rk-pin/--rk-pout progress vars)",
             "title": "Css",
             "type": "string"
           },
           "js": {
             "default": "",
-            "description": "custom type: optional JS defining window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)",
+            "description": "Motion hook: define window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx) - the engine calls it every boundary frame",
             "title": "Js",
             "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "description": "Free-form params the hook reads via ctx.data (colours, shapes, stagger counts, ...)",
+            "title": "Data",
+            "type": "object"
           }
         },
         "title": "Transition",

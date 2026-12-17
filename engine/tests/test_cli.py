@@ -15,7 +15,7 @@ def test_cli_version_and_help():
     with contextlib.redirect_stdout(buf), pytest.raises(SystemExit) as exc:
         cli.main(["--version"])
     assert exc.value.code == 0
-    assert "6.0.0" in buf.getvalue()
+    assert "8.0.0" in buf.getvalue()
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf), pytest.raises(SystemExit):
         cli.main(["--help"])

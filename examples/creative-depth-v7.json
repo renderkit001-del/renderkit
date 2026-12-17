@@ -2,21 +2,40 @@
   "id": "creative-depth-v7",
   "title": "Creative Depth: Every Layer Unlocked",
   "description": "The v7 showcase: sentence-locked visuals that swap with every spoken sentence (zero timing code), the 40-transition cinematic library with auto per-boundary variety, the engine's own auto sound design, per-sentence hue recolouring, audio-reactive bars and the seven story archetypes.",
-  "tags": ["v7", "sentence-sync", "beat-swap", "auto-transitions", "auto-sfx", "showcase"],
+  "tags": [
+    "v7",
+    "sentence-sync",
+    "beat-swap",
+    "auto-transitions",
+    "auto-sfx",
+    "showcase"
+  ],
   "width": 1920,
   "height": 1080,
   "fps": 60,
-  "voice": { "provider": "kokoro", "voice": "af_heart" },
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart"
+  },
   "captions": {
     "html": "<div class=\"cap\"><span class=\"cap-in\">{{words}}</span></div>",
     "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:78%;padding:.34em .9em;border-radius:.3em;background:rgba(6,12,22,.72);backdrop-filter:blur(8px);font:700 clamp(20px,2.6vw,52px)/1.3 system-ui,sans-serif;color:#eaf4ff;letter-spacing:.005em}.cap .rk-w{white-space:pre;transition:none}.cap .rk-w.rk-active{color:hsl(var(--rk-shue) 90% 70%);text-shadow:0 0 24px hsl(var(--rk-shue) 90% 70% / .55)}"
   },
-  "transition": { "type": "auto", "duration": 0.55 },
-  "sound": { "auto": true, "volume": 0.62 },
+  "transition": {
+    "duration": 0.55,
+    "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+  },
+  "sound": {
+    "auto": true,
+    "volume": 0.62
+  },
   "scenes": [
     {
       "id": "hook",
-      "transition": { "type": "flash", "duration": 0.35, "amount": 0.7 },
+      "transition": {
+        "duration": 0.35,
+        "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+      },
       "narration": "RenderKit v7 locks the picture to the script. Every sentence swaps the visual the moment it starts speaking.",
       "lead_in": 0.2,
       "tail": 0.35,
@@ -26,7 +45,10 @@
     },
     {
       "id": "beat-swap",
-      "transition": { "type": "whip", "duration": 0.4, "dir": "left" },
+      "transition": {
+        "duration": 0.4,
+        "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+      },
       "narration": "This is the sentence layer in action. One panel per sentence, with zero timing code. The engine knows the boundary, so the visual never lags behind the words.",
       "lead_in": 0.15,
       "tail": 0.35,
@@ -36,7 +58,10 @@
     },
     {
       "id": "transitions",
-      "transition": { "type": "glitch", "duration": 0.45, "amount": 0.6 },
+      "transition": {
+        "duration": 0.45,
+        "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+      },
       "narration": "Sixty frames per second, and every boundary earns its own cinematic transition. Whip pans, glitch shatters, door splits, cube turns. Type auto, and the engine picks a different look each time.",
       "lead_in": 0.15,
       "tail": 0.35,
@@ -46,7 +71,10 @@
     },
     {
       "id": "sound-design",
-      "transition": { "type": "doors", "duration": 0.55, "color": "#041830" },
+      "transition": {
+        "duration": 0.55,
+        "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+      },
       "narration": "The sound design now builds itself. A whoosh lands under every scene boundary. An impact opens the video, and a riser closes it.",
       "lead_in": 0.15,
       "tail": 0.35,
@@ -56,7 +84,10 @@
     },
     {
       "id": "story",
-      "transition": { "type": "cube", "duration": 0.55, "dir": "left" },
+      "transition": {
+        "duration": 0.55,
+        "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? ctx.ease('outCubic', pin) : ctx.ease('inQuad', pout);\n    el.style.transformOrigin = 'left center';\n    el.style.transform = 'perspective(1200px) rotateY(' + (ctx.entering ? (1 - q) * -88 : q * -88) + 'deg)';\n    el.style.filter = 'brightness(' + (1 - .45 * Math.sin(q * Math.PI)) + ')';\n    ov.style.opacity = String(Math.sin(q * Math.PI) * .35);\n    ov.style.background = '#000';\n  };\n})();"
+      },
       "narration": "Seven story archetypes power the storytelling. Scroll-stopper, listicle, myth-bust, transformation, tutorial, data-story, and mini-doc. One branding, a hundred videos, no repeated structure.",
       "lead_in": 0.15,
       "tail": 0.35,

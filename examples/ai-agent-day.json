@@ -52,8 +52,11 @@
     }
   ],
   "transition": {
-    "duration": 0.5,
-    "color": "#05070c"
+    "duration": 0.8,
+    "data": {
+      "tint": "#ff7a1a"
+    },
+    "js": "(() => {\n  window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n    const q = ctx.entering ? pin : pout;\n    const r = ctx.entering ? (1 - q) * 120 : q * 120;\n    const tint = (ctx.data && ctx.data.tint) || '#ff7a1a';\n    ov.style.opacity = '1';\n    ov.style.background = 'radial-gradient(circle at 50% 60%, transparent ' + Math.max(0, 70 - r) + '%, '\n      + tint + ' ' + Math.min(100, 92 - r) + '%, #0c0602 100%)';\n    el.style.filter = 'sepia(' + (.65 * (1 - q)) + ') contrast(' + (1 + .5 * (1 - q)) + ')';\n  };\n})();"
   },
   "sfx": [
     {

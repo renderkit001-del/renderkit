@@ -1,6 +1,6 @@
 {
-  "version": "7",
-  "principle": "Every frame is the agent's own HTML/CSS/JS rendered by a deterministic virtual clock at exact 60fps. No templates, no presets, no AI image generation. All motion must be a function of rk.t / rk.frame.",
+  "version": "8",
+  "principle": "Every frame is the agent's own HTML/CSS/JS rendered by a deterministic virtual clock at exact 60fps. No templates, no presets, no AI image generation. All motion must be a function of rk.t / rk.frame. v8: DRAW the subject - a script about a boy at home vs the gym must show a boy, a room, a gym; text cards are the last resort, not the default.",
   "sentence_sync": {
     "what": "v7: captions cues never cross a sentence boundary, and the runtime exposes sentences as first-class events. rk.sentence knows which sentence is being spoken (index, text, progress, hue); --rk-sentence/--rk-sp/--rk-shue CSS vars follow it, and __rkSentenceHook fires the moment the script changes topic. The visual for sentence i stays until sentence i+1 starts speaking - the picture can never lag behind the script.",
     "js": "rk.sentence // {index, count, text, progress, first, last, hue, start, end, wordCount}; window.__rkSentenceHook = (i, s) => {...} fires once per new sentence",
@@ -45,16 +45,27 @@
     "performance.now() and Date.now() are virtualized - safe"
   ],
   "transitions": {
-    "v7_builtins": "40 cinematic built-ins, all with duration/dir/ease/color and a per-type default: motion (slide, push, whip, lift, roll, swing, shake, tilt, flip, spin, zoom, dolly, drop, rise), wipes/masks (wipe, wipe-soft, jam, doors, blinds, venetian, iris, diamond, luma, ripple, slice), light/fx (flash, strobe, burn, leak, glitch, rgb, pixel, grain, morph) and 3D (cube, door, page, card) - plus dip/fade from v5.",
-    "per_scene": "scene.transition overrides project.transition for that scene's entrance (and the previous scene's exit): a video can whoosh into the demo, glitch into the proof, page-turn into the CTA.",
-    "auto_variety": "type 'auto' picks a different cinematic transition for every boundary, deterministically seeded from the project id (pool: [...] narrows the draw). Zero effort, endless variety, same video always renders the same.",
-    "custom": "type 'custom' with html/css/js stays fully agent-authored: --rk-pin/--rk-pout progress and window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl) every frame. Custom is project-level only; scene.transition accepts built-ins or 'auto'."
+    "v8_authored": "Zero prebuilt looks: the transition IS code the agent writes. transition: {duration, html, css, js, data} - js defines window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx), called every boundary frame with exact phase progress. ctx carries {entering, scene, duration, data, emotion, ease, EASE, sentence, t}. CSS reads --rk-pin/--rk-pout for zero-JS motion.",
+    "per_scene": "scene.transition overrides project.transition for that boundary (both directions) - every scene break can carry a different authored look. No transition set = a hard cut, by design.",
+    "guide": "renderkit_transition_guide() ships the full contract plus complete worked transitions (luma sweep, shape cascade, glitch slices, 3D turn, film burn) to compose and mutate - the engine ships no looks."
+  },
+  "vec_human": {
+    "what": "v8 draws the world instead of typing over it. rk.vec is an SVG construction kit: paths, rounded rects, capsules (THE limb primitive), stars, organic noise-warped blobs, wavy lines, linear/radial gradients - pure builders, zero preset art. rk.human is a parametric posable biped on the v6 rig2d bones: 17 joints (spine, neck, head, arms with elbows, hands, legs with knees, feet), proportions and pose fully agent-controlled, painted with the agent's own style object.",
+    "vec_snippet": "const s = rk.vec.svg('#stage');const g = s.g('room');rk.vec.add(g, rk.vec.roundRect(200, 300, 520, 320, 18), {fill: '#1e293b'});rk.vec.add(g, rk.vec.capsule(240, 360, 700, 360, 8), {fill: 'url(#bar)'});const sun = rk.vec.gradRadial(s, 'sun', [[0, '#fde68a'], [1, '#f59e0b']]);rk.vec.add(s.g('sky'), rk.vec.blob(960, 220, 130, {seed: 7, wobble: .12}), {fill: sun});",
+    "human_snippet": "const rig = rk.human.rig({height: 520});const joints = rig.joints({armR: [[0, -20], [1, 55]], foreR: 90}, rk.t, {x: 300, y: 760});const s = rk.vec.svg('#stage');rk.human.draw(s, joints, {skin: '#f8e7d8', h: 520, face: true, hair: '#27303f'});",
+    "cookbook": "renderkit_visual_cookbook() returns complete recipes: the boy figure, home room vs gym environments, objects (dumbbell, laptop, bed, bench, window, trees...), motion cycles (walking, lifting reps, typing, breathing) and the full boy-home-vs-gym worked example."
+  },
+  "emotion": {
+    "what": "v8: the 28-emotion go_emotions model (SamLowe/roberta-base, ONNX int8, keyless) scores every script sentence during prepare. rk.emotion is live in every stage: {available, index, label, hue, energy, valence, arc, score(label), top(k)} - index follows the sentence. The mood can drive the palette with zero code.",
+    "css_vars": "--rk-emo (sentence-mood index), --rk-emo-hue, --rk-emo-energy, --rk-emo-valence. Example: .stage{background: hsl(var(--rk-emo-hue) calc(28% + var(--rk-emo-energy) * 45%) 12%)} - the whole scene's temperature follows the script's feelings.",
+    "hooks": "window.__rkEmotionHook = (i, emo) => {...} fires the moment the mood changes; rk.emotion.score('fear') / rk.emotion.top(3) read the full 28-label scores of the current sentence.",
+    "labels": "admiration amusement anger annoyance approval caring confusion curiosity desire disappointment disapproval disgust embarrassment excitement fear gratitude grief joy love nervousness optimism pride realization relief remorse sadness surprise neutral"
   },
   "sound": {
     "voice": "Kokoro TTS, 54 voices, local, no API key",
     "sfx": "Unlimited AI SFX events (Stable Audio 3 Small, local model): sfx: [{name, prompt, start, duration, volume}] - stack and overlap freely; cached by prompt/duration/steps/seed",
     "auto_sound_design": "sound: {auto: true, volume: 0.6} - the engine adds a whoosh into every scene boundary, an opening impact and a closing riser, drawn deterministically from curated variant libraries. Manual sfx events always win within 0.25s.",
-    "music": "music: {source: url-or-path, volume, fade_in, fade_out}",
+    "music_ai": "v8: music: {source: 'ai', volume, mood?, seed?, params?} - the midi-model composes a full BGM track conditioned on the script's emotion arc (or one pinned mood), deterministically from the seed, looped + faded to the exact video length. Or keep source: url-or-path for a custom track.",
     "whisper": "faster-whisper word timestamps drive captions and beat sync"
   },
   "captions": {
@@ -72,10 +83,12 @@
     ]
   },
   "tips": [
+    "DRAW the subject: a boy, a room, a gym, a phone, a tree - rk.vec + rk.human make any noun visible; text explains, art sells",
     "One visual per sentence: rk.beatSwap('#panels', {from:'random'}) does it with zero timing code",
-    "Recolour per sentence with --rk-shue: hsl(var(--rk-shue) 70% 18%)",
+    "Recolour per sentence with --rk-shue and per MOOD with --rk-emo-hue - the palette follows script and feeling",
+    "Author a different transition per boundary (scene.transition) - the guide ships worked code to mutate",
     "Pair every scene boundary with a whoosh (sound: {auto: true} does it for you)",
-    "Let transitions vary: type 'auto' or per-scene overrides keep 100 videos under one branding fresh",
+    "Let music.source='ai' compose the BGM from the script's own emotion arc - zero effort, mood-matched",
     "Bass-reactive glows make narration feel alive even on static layouts",
     "For 3D without WebGL, use rk.rig3d + rk.mat4.project and draw with absolutely positioned divs"
   ]

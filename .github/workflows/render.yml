@@ -70,9 +70,13 @@ jobs:
 
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/renderkit
-          key: renderkit-models-v2-${{ runner.os }}-v1
+          path: |
+            ~/.cache/renderkit
+            ~/.cache/emotion-model
+            ~/.cache/bgm-model
+          key: renderkit-models-v8-${{ runner.os }}-v1
           restore-keys: |
+            renderkit-models-v8-
             renderkit-Linux-
       - uses: actions/cache@v4
         with:
@@ -81,8 +85,8 @@ jobs:
           restore-keys: |
             renderkit-Linux-
 
-      - name: Install FFmpeg
-        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
+      - name: Install FFmpeg + FluidSynth
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
         run: pip install -e .
@@ -166,8 +170,8 @@ jobs:
           restore-keys: |
             renderkit-Linux-
 
-      - name: Install FFmpeg
-        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
+      - name: Install FFmpeg + FluidSynth
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
         run: pip install -e .
@@ -206,8 +210,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - name: Install FFmpeg
-        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
+      - name: Install FFmpeg + FluidSynth
+        run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
         run: pip install -e .

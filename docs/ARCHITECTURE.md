@@ -50,7 +50,7 @@ Real time is the enemy of reproducible video. RenderKit removes it:
 - Each frame is captured at exactly `frame / fps` through one combined evaluate and written straight into FFmpeg's stdin; nothing depends on screenshot latency.
 - Encoding uses fixed parameters, so two renders of the same project produce byte-identical MP4s (verified by the smoke test).
 
-Scene animations should therefore be functions of time. Works with plain CSS keyframes, GSAP, Three.js, canvas/WebGL rAF loops, D3, anime.js, or any framework that animates through rAF/timers. The v6/v7 creative layers (RKFX, beat sync, sentence sync, beatSwap, the audio envelope, the transition library) are pure functions of time by the same rule.
+Scene animations should therefore be functions of time. Works with plain CSS keyframes, GSAP, Three.js, canvas/WebGL rAF loops, D3, anime.js, or any framework that animates through rAF/timers. The v6-v8 creative layers (RKFX, beat sync, sentence sync, beatSwap, the audio envelope, the emotion layer, the rk.vec/rk.human drawing kit, agent-authored transitions) are pure functions of time by the same rule.
 
 ## Timeline math
 
@@ -122,4 +122,4 @@ A `GraphicProject` reuses the same stage builder and image pipeline but renders 
 
 ## Transitions
 
-`Project.transition` adds a full-screen colour overlay for `dip` (and generic motion for `fade`/`slide`/`zoom`/`wipe`). The renderer computes entrance/exit progress (`pin`/`pout`) from the scene-local frame and applies it before capture; the exit ramp reaches full coverage exactly on the scene's final frame so the dip out of one scene meets the dip into the next with no pop. Type `custom` hands the transition to the agent entirely: the overlay container is rendered transparent (no dip colour), the engine only publishes `--rk-pin`/`--rk-pout` CSS custom properties, keeps the container visible and calls `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl)` when defined. All of it is deterministic.
+v8: **every transition is agent-authored code** (the v7 40-type library is deleted). The renderer computes entrance/exit progress (`pin`/`pout`) from the scene-local frame - the exit ramp reaches full coverage exactly on the scene's final frame - publishes `--rk-pin`/`--rk-pout` on `:root` and calls `window.__rkTransitionCustom(pin, pout, sceneEl, overlayEl, ctx)` (per-scene via `scene.transition`, else `project.transition`; each stage carries that scene's own transition assets). Without a hook the authored overlay html/css fades through as a safety net. When the boundary ends the engine resets the scene element and overlay to a strict identity so nothing leaks. All of it is deterministic.
