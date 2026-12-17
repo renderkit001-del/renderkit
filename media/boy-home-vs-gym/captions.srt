@@ -27,7 +27,7 @@ The fridge hums in the next room.
 Every distraction sits one arm's length
 
 8
-00:00:11,150 --> 00:00:11,970
+00:00:11,150 --> 00:00:11,950
 away, waiting.
 
 9
@@ -39,7 +39,7 @@ At the gym there is nothing to
 scroll.
 
 11
-00:00:15,473 --> 00:00:17,593
+00:00:15,513 --> 00:00:17,593
 Just iron, chalk, and forty five minutes
 
 12
@@ -51,11 +51,11 @@ that actually count.
 The room does the discipline for him.
 
 14
-00:00:21,850 --> 00:00:22,550
+00:00:21,850 --> 00:00:22,530
 Same boy.
 
 15
-00:00:22,590 --> 00:00:23,230
+00:00:22,570 --> 00:00:23,230
 Different room.
 
 16
@@ -63,7 +63,7 @@ Different room.
 Different person.
 
 17
-00:00:24,370 --> 00:00:25,470
+00:00:24,350 --> 00:00:25,470
 Stop trusting motivation.
 
 18
