@@ -238,7 +238,8 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
-                if e.status == 409 and attempt < 59:
+                if e.status in (409, 422) and attempt < 59:
+                    # 409 = ref moved; 422 = file appeared between get and put
                     continue
                 raise
 
@@ -269,7 +270,8 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
-                if e.status == 409 and attempt < 59:
+                if e.status in (409, 422) and attempt < 59:
+                    # 409 = ref moved; 422 = file appeared between get and put
                     continue
                 raise
 
@@ -339,7 +341,7 @@ def publish_entry_to_github(
                     put(lock_path, json.dumps({"owner": meta["id"], "ts": now_iso()}).encode(), "gallery: lock")
                     return
                 except g.GitHubError as e:
-                    if e.status == 409:
+                    if e.status in (409, 422):
                         _time.sleep(1)
                         continue
                     raise
@@ -358,7 +360,7 @@ def publish_entry_to_github(
                         g._request("PUT", f"/repos/{repo}/contents/{lock_path}", token=token, json_body=body)
                         return
                     except g.GitHubError as e:
-                        if e.status == 409:
+                        if e.status in (409, 422):
                             _time.sleep(1)
                             continue
                         raise
