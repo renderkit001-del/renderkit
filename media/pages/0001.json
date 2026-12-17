@@ -2,6 +2,146 @@
   "page": 1,
   "videos": [
     {
+      "id": "night-runner-v9",
+      "title": "The Night Runner",
+      "description": "A runner's 3am arc: doubt, the wall, first light, the finish. Multi-BGM v9: nervousness, fear, then pride - one AI-composed track per act. Runner, city and dawn drawn with rk.vec + rk.human.",
+      "tags": [
+        "v9",
+        "multi-bgm",
+        "emotion",
+        "runner",
+        "storytelling"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 32.52,
+      "duration_label": "0:33",
+      "created_at": "2026-12-17T15:16:12Z",
+      "scene_count": 5,
+      "voice": "am_michael",
+      "model": "code",
+      "render_ms": 269842,
+      "bytes": 5020228,
+      "sha256": "e2300a099bfeb1c96d6d39bccaa11427ea1ba5cf175aec29a20088128c96b708",
+      "poster": "media/night-runner-v9/poster.jpg",
+      "video_url": "media/night-runner-v9/video.mp4",
+      "captions_url": "media/night-runner-v9/captions.vtt",
+      "srt_url": "media/night-runner-v9/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-night-runner-v9/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrijf3hous5npp5uaardw32la",
+        "machine_name": "renderkit-20261217-152042",
+        "url": "https://8080-agrijf3hous5npp5uaardw32la.instabox.tech",
+        "video_url": "https://8080-agrijf3hous5npp5uaardw32la.instabox.tech/video.mp4",
+        "expires_at": "2026-12-17T16:20:59Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "emotion": {
+        "available": true,
+        "model": "go_emotions-roberta-base-onnx-int8-v1",
+        "sentences_scored": 15,
+        "dominant_mix": [
+          {
+            "label": "neutral",
+            "count": 14
+          },
+          {
+            "label": "anger",
+            "count": 1
+          }
+        ],
+        "arc": [
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "anger",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral",
+          "neutral"
+        ]
+      },
+      "bgm": {
+        "tracks": [
+          {
+            "id": "doubt",
+            "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+            "renderer": "fluidsynth-cli",
+            "seed": 815495574,
+            "tempo": 128,
+            "key": "Em",
+            "instruments": [
+              "Electric Piano 1",
+              "Pad 1 (new age)"
+            ],
+            "drum_kit": "TR-808",
+            "mood": "nervousness",
+            "mood_source": "track.mood",
+            "start": 0.0,
+            "end": 13.95,
+            "crossfade": 2.0,
+            "source": "ai",
+            "decoded_s": 15.95
+          },
+          {
+            "id": "the-wall",
+            "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+            "renderer": "fluidsynth-cli",
+            "seed": 371570428,
+            "tempo": 116,
+            "key": "Cm",
+            "instruments": [
+              "String Ensemble 2",
+              "Timpani"
+            ],
+            "drum_kit": "TR-808",
+            "mood": "fear",
+            "mood_source": "track.mood",
+            "start": 13.95,
+            "end": 20.183,
+            "crossfade": 2.5,
+            "source": "ai",
+            "decoded_s": 8.733
+          },
+          {
+            "id": "dawn",
+            "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+            "renderer": "fluidsynth-cli",
+            "seed": 57973180,
+            "tempo": 104,
+            "key": "D",
+            "instruments": [
+              "Brass Section",
+              "Timpani",
+              "Acoustic Grand"
+            ],
+            "drum_kit": "none",
+            "mood": "pride",
+            "mood_source": "track.mood",
+            "start": 20.183,
+            "end": 32.517,
+            "crossfade": 0.0,
+            "source": "ai",
+            "decoded_s": 12.333
+          }
+        ],
+        "mixed": true,
+        "wav": "bundle/audio/music.wav"
+      },
+      "hover": "media/night-runner-v9/hover.mp4"
+    },
+    {
       "id": "one-link-one-video",
       "title": "One Link, One Video",
       "description": "The RenderKit story: send JSON to one URL, get a finished 60fps film back. Drawn with rk.vec and rk.human, sentence-synced panels, a 28-emotion mood layer, audio-reactive glow, AI-composed BGM and a different authored transition on every boundary.",
