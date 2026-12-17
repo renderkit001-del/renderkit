@@ -1,0 +1,218 @@
+{
+  "id": "one-link-one-video",
+  "title": "One Link, One Video",
+  "description": "The RenderKit story: send JSON to one URL, get a finished 60fps film back. Drawn with rk.vec and rk.human, sentence-synced panels, a 28-emotion mood layer, audio-reactive glow, AI-composed BGM and a different authored transition on every boundary.",
+  "tags": [
+    "v8",
+    "showcase",
+    "mcp",
+    "pipeline",
+    "emotion",
+    "ai-bgm"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 3738,
+  "duration": 62.3,
+  "scene_count": 6,
+  "scenes": [
+    {
+      "id": "link",
+      "duration": 8.683,
+      "frames": 521,
+      "voice": "kokoro"
+    },
+    {
+      "id": "desk",
+      "duration": 11.417,
+      "frames": 685,
+      "voice": "kokoro"
+    },
+    {
+      "id": "layers",
+      "duration": 13.533,
+      "frames": 812,
+      "voice": "kokoro"
+    },
+    {
+      "id": "mood",
+      "duration": 9.35,
+      "frames": 561,
+      "voice": "kokoro"
+    },
+    {
+      "id": "farm",
+      "duration": 10.817,
+      "frames": 649,
+      "voice": "kokoro"
+    },
+    {
+      "id": "out",
+      "duration": 8.5,
+      "frames": 510,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 28,
+  "caption_modes": {
+    "link": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "desk": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "layers": {
+      "mode": "whisper",
+      "cues": 6
+    },
+    "mood": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "farm": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "out": {
+      "mode": "whisper",
+      "cues": 3
+    }
+  },
+  "placeholders": 0,
+  "chunks": 6,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "link"
+      ],
+      "frames": 521,
+      "duration": 8.68
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "desk"
+      ],
+      "frames": 685,
+      "duration": 11.42
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "layers"
+      ],
+      "frames": 812,
+      "duration": 13.53
+    },
+    {
+      "index": 3,
+      "scenes": [
+        "mood"
+      ],
+      "frames": 561,
+      "duration": 9.35
+    },
+    {
+      "index": 4,
+      "scenes": [
+        "farm"
+      ],
+      "frames": 649,
+      "duration": 10.82
+    },
+    {
+      "index": 5,
+      "scenes": [
+        "out"
+      ],
+      "frames": 510,
+      "duration": 8.5
+    }
+  ],
+  "music": true,
+  "music_source": "ai",
+  "bgm": {
+    "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+    "renderer": "fluidsynth-cli",
+    "seed": 293207128,
+    "tempo": 96,
+    "key": "C",
+    "instruments": [
+      "Pad 1 (new age)",
+      "Electric Piano 1"
+    ],
+    "drum_kit": "none",
+    "mood_source": "emotion arc",
+    "composed_events": 199,
+    "composed_duration_s": 177.294,
+    "seconds": 62.3,
+    "wav": "bundle/audio/music.wav"
+  },
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 19,
+    "dominant_mix": [
+      {
+        "label": "neutral",
+        "count": 19
+      }
+    ],
+    "arc": [
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral"
+    ]
+  },
+  "sfx_count": 10,
+  "sfx_auto": 6,
+  "transitions": {
+    "mode": "per-scene",
+    "authored_boundaries": 6,
+    "scene_count": 6,
+    "authored_hooks": true,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T14:15:19Z",
+  "started_at": "2026-12-17T14:15:19Z",
+  "prepare_ms": 387092,
+  "bytes": 8923362,
+  "render_ms": 257235,
+  "total_ms": 257235,
+  "sha256": "7b89b5f89ec8c79054988da954abda900d2376900d337610bc5d3a07b4c9436f",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T14:19:36Z",
+  "join_ms": 2756,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
