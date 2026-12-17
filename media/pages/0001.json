@@ -2,6 +2,48 @@
   "page": 1,
   "videos": [
     {
+      "id": "one-link-one-video",
+      "title": "One Link, One Video",
+      "description": "The RenderKit story: send JSON to one URL, get a finished 60fps film back. Drawn with rk.vec and rk.human, sentence-synced panels, a 28-emotion mood layer, audio-reactive glow, AI-composed BGM and a different authored transition on every boundary.",
+      "tags": [
+        "v8",
+        "showcase",
+        "mcp",
+        "pipeline",
+        "emotion",
+        "ai-bgm"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 62.3,
+      "duration_label": "1:02",
+      "created_at": "2026-12-17T14:15:19Z",
+      "scene_count": 6,
+      "voice": "am_michael",
+      "model": "code",
+      "render_ms": 257235,
+      "bytes": 8923362,
+      "sha256": "7b89b5f89ec8c79054988da954abda900d2376900d337610bc5d3a07b4c9436f",
+      "poster": "media/one-link-one-video/poster.jpg",
+      "video_url": "media/one-link-one-video/video.mp4",
+      "captions_url": "media/one-link-one-video/captions.vtt",
+      "srt_url": "media/one-link-one-video/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-one-link-one-video/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agriix3yk3b74xmrvvbzyf4zle",
+        "machine_name": "renderkit-20261217-141936",
+        "url": "https://8080-agriix3yk3b74xmrvvbzyf4zle.instabox.tech",
+        "video_url": "https://8080-agriix3yk3b74xmrvvbzyf4zle.instabox.tech/video.mp4",
+        "expires_at": "2026-12-17T15:20:03Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/one-link-one-video/hover.mp4"
+    },
+    {
       "id": "batch-probe-2",
       "title": "Batch probe 2",
       "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
