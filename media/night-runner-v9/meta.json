@@ -1,0 +1,235 @@
+{
+  "id": "night-runner-v9",
+  "title": "The Night Runner",
+  "description": "A runner's 3am arc: doubt, the wall, first light, the finish. Multi-BGM v9: nervousness, fear, then pride - one AI-composed track per act. Runner, city and dawn drawn with rk.vec + rk.human.",
+  "tags": [
+    "v9",
+    "multi-bgm",
+    "emotion",
+    "runner",
+    "storytelling"
+  ],
+  "orientation": "horizontal",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "frames": 1951,
+  "duration": 32.517,
+  "scene_count": 5,
+  "scenes": [
+    {
+      "id": "cold-open",
+      "duration": 7.433,
+      "frames": 446,
+      "voice": "kokoro"
+    },
+    {
+      "id": "heavy-legs",
+      "duration": 6.517,
+      "frames": 391,
+      "voice": "kokoro"
+    },
+    {
+      "id": "burning-lungs",
+      "duration": 6.233,
+      "frames": 374,
+      "voice": "kokoro"
+    },
+    {
+      "id": "first-light",
+      "duration": 6.267,
+      "frames": 376,
+      "voice": "kokoro"
+    },
+    {
+      "id": "finish",
+      "duration": 6.067,
+      "frames": 364,
+      "voice": "kokoro"
+    }
+  ],
+  "voice": "am_michael",
+  "voice_provider": "kokoro",
+  "model": "code",
+  "image_provider_counts": {},
+  "audio_reactive": true,
+  "whisper_model": "base.en",
+  "caption_cues": 20,
+  "caption_modes": {
+    "cold-open": {
+      "mode": "whisper",
+      "cues": 5
+    },
+    "heavy-legs": {
+      "mode": "whisper",
+      "cues": 3
+    },
+    "burning-lungs": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "first-light": {
+      "mode": "whisper",
+      "cues": 4
+    },
+    "finish": {
+      "mode": "whisper",
+      "cues": 4
+    }
+  },
+  "placeholders": 0,
+  "chunks": 3,
+  "chunk_plan": [
+    {
+      "index": 0,
+      "scenes": [
+        "cold-open",
+        "heavy-legs"
+      ],
+      "frames": 837,
+      "duration": 13.95
+    },
+    {
+      "index": 1,
+      "scenes": [
+        "burning-lungs",
+        "first-light"
+      ],
+      "frames": 750,
+      "duration": 12.5
+    },
+    {
+      "index": 2,
+      "scenes": [
+        "finish"
+      ],
+      "frames": 364,
+      "duration": 6.07
+    }
+  ],
+  "music": true,
+  "music_source": "ai-tracks",
+  "bgm": {
+    "tracks": [
+      {
+        "id": "doubt",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 815495574,
+        "tempo": 128,
+        "key": "Em",
+        "instruments": [
+          "Electric Piano 1",
+          "Pad 1 (new age)"
+        ],
+        "drum_kit": "TR-808",
+        "mood": "nervousness",
+        "mood_source": "track.mood",
+        "start": 0.0,
+        "end": 13.95,
+        "crossfade": 2.0,
+        "source": "ai",
+        "decoded_s": 15.95
+      },
+      {
+        "id": "the-wall",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 371570428,
+        "tempo": 116,
+        "key": "Cm",
+        "instruments": [
+          "String Ensemble 2",
+          "Timpani"
+        ],
+        "drum_kit": "TR-808",
+        "mood": "fear",
+        "mood_source": "track.mood",
+        "start": 13.95,
+        "end": 20.183,
+        "crossfade": 2.5,
+        "source": "ai",
+        "decoded_s": 8.733
+      },
+      {
+        "id": "dawn",
+        "model": "skytnt-midi-model-tv2o-medium-onnx-v1",
+        "renderer": "fluidsynth-cli",
+        "seed": 57973180,
+        "tempo": 104,
+        "key": "D",
+        "instruments": [
+          "Brass Section",
+          "Timpani",
+          "Acoustic Grand"
+        ],
+        "drum_kit": "none",
+        "mood": "pride",
+        "mood_source": "track.mood",
+        "start": 20.183,
+        "end": 32.517,
+        "crossfade": 0.0,
+        "source": "ai",
+        "decoded_s": 12.333
+      }
+    ],
+    "mixed": true,
+    "wav": "bundle/audio/music.wav"
+  },
+  "emotion": {
+    "available": true,
+    "model": "go_emotions-roberta-base-onnx-int8-v1",
+    "sentences_scored": 15,
+    "dominant_mix": [
+      {
+        "label": "neutral",
+        "count": 14
+      },
+      {
+        "label": "anger",
+        "count": 1
+      }
+    ],
+    "arc": [
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "anger",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral",
+      "neutral"
+    ]
+  },
+  "sfx_count": 6,
+  "sfx_auto": 6,
+  "transitions": {
+    "mode": "per-scene",
+    "authored_boundaries": 5,
+    "scene_count": 5,
+    "authored_hooks": true,
+    "library_size": 0
+  },
+  "created_at": "2026-12-17T15:16:12Z",
+  "started_at": "2026-12-17T15:16:12Z",
+  "prepare_ms": 229517,
+  "bytes": 5020228,
+  "render_ms": 269842,
+  "total_ms": 269842,
+  "sha256": "e2300a099bfeb1c96d6d39bccaa11427ea1ba5cf175aec29a20088128c96b708",
+  "vcodec": "h264",
+  "acodec": "aac",
+  "release_tag": "",
+  "rendered_at": "2026-12-17T15:20:41Z",
+  "join_ms": 3848,
+  "fits_pages": true,
+  "has_captions": true,
+  "video_url_mode": "pages"
+}
