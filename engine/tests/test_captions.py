@@ -239,3 +239,25 @@ def test_silent_scene_captions_keep_word_spacing():
 
     cues = linear_fallback_cues("Every single day you choose.", 0.0, 3.0, Captions())
     assert [c["text"] for c in cues] == ["Every single day you choose."]
+
+
+def test_example_caption_css_matches_html_template():
+    """A captions.css that styles .rk-line must have the wrapper in captions.html.
+
+    Found in the wild (v9 audit): boy-home-vs-gym + motion-showcase styled
+    `.rk-line` while their html template was bare `{{words}}`, which expands
+    to loose word spans - the pill/font styles never applied and the burned
+    captions rendered as tiny unstyled text.
+    """
+    from pathlib import Path
+    from renderkit.spec import load_project
+    exs = sorted(Path("examples").glob("*.json"))
+    assert exs, "examples missing"
+    for p in exs:
+        proj = load_project(p)
+        cap = proj.captions
+        if ".rk-line" in (cap.css or ""):
+            assert "rk-line" in (cap.html or ""), (
+                f"{p.name}: captions.css styles .rk-line but captions.html "
+                "does not contain the wrapper - burned captions render unstyled"
+            )
