@@ -2,6 +2,48 @@
   "page": 1,
   "videos": [
     {
+      "id": "boy-home-vs-gym",
+      "title": "Same Boy, Two Rooms - the environment does the work",
+      "description": "The v8 flagship: the script is DRAWN, not typed. A boy works at home vs the gym - both rooms built with rk.vec, the boy a posed rk.human figure typing and curling, the palette following the 28-emotion model, AI BGM composed from the arc, and a different authored transition on every boundary. No templates, no presets, no prebuilt looks.",
+      "tags": [
+        "v8",
+        "visual",
+        "figure",
+        "emotion",
+        "ai-bgm",
+        "authored-transitions"
+      ],
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration": 27.7,
+      "duration_label": "0:28",
+      "created_at": "2026-12-17T08:12:10Z",
+      "scene_count": 4,
+      "voice": "am_onyx",
+      "model": "code",
+      "render_ms": 187309,
+      "bytes": 3381127,
+      "sha256": "9ec86842095dc96b61b48a177a7287c625378e1b1a3c35f5485135dedf9f5e90",
+      "poster": "media/boy-home-vs-gym/poster.jpg",
+      "video_url": "media/boy-home-vs-gym/video.mp4",
+      "captions_url": "media/boy-home-vs-gym/captions.vtt",
+      "srt_url": "media/boy-home-vs-gym/captions.srt",
+      "download_url": "https://github.com/renderkit001-del/renderkit/releases/download/render-boy-home-vs-gym/video.mp4",
+      "instabox": {
+        "ok": true,
+        "machine_id": "m_agrigepeqwgvt4w3en4yi273li",
+        "machine_name": "renderkit-20261217-081517",
+        "url": "https://8080-agrigepeqwgvt4w3en4yi273li.instabox.tech",
+        "video_url": "https://8080-agrigepeqwgvt4w3en4yi273li.instabox.tech/video.mp4",
+        "expires_at": "2026-12-17T09:15:40Z",
+        "ttl_hours": 1.0
+      },
+      "release_tag": "",
+      "hover": "media/boy-home-vs-gym/hover.mp4"
+    },
+    {
       "id": "labs-01-space",
       "title": "EP 01 / SPACE - RenderKit Labs",
       "description": "RenderKit Labs: one brand system, a new topic every episode. Beat-synced layouts, audio-reactive motion, RKFX springs, unlimited AI SFX.",
