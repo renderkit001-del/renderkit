@@ -407,8 +407,12 @@ def publish_entry_to_github(
                 }
             except g.GitHubError as e:
                 last_error = e
-                if e.status == 409 and attempt < 19:
-                    _time.sleep(3 + attempt * 2)
+                if e.status == 409 and attempt < 60:
+                    # v9 batch: 100 renders finish in waves and every join+publish
+                    # step hits gh-pages at once; 19 attempts starved under that
+                    # storm. 60 attempts with capped jittered backoff rides it out.
+                    import random as _random
+                    _time.sleep(min(15, 3 + attempt) + _random.random() * 3)
                     continue
                 raise
         raise RuntimeError(f"could not update gallery index: {last_error}")
