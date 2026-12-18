@@ -29,6 +29,7 @@ from .timeline import (
     build_audio_track,
     compute_timeline,
     plan_chunks,
+    scene_boundaries,
     total_frames,
     write_timing_files,
 )
@@ -125,7 +126,7 @@ def prepare(
         mixed = mix_into_track(audio, project.sfx, sfx_files, sr)
         sf.write(str(bundle / "audio" / "narration.wav"), mixed, sr, subtype="PCM_16")
         LOG.info("mixed %d sfx events into the narration track", len(sfx_files))
-    write_timing_files(bundle, timings, chunks, project.fps)
+    write_timing_files(bundle, timings, chunks, project.fps, scene_boundaries(project, timings))
     # Audio-reactivity envelope from the final mixed track (narration + SFX);
     # scenes read it as rk.audio.level(t)/bands(t) and the --rk-a-* CSS vars.
     audio_reactive = write_band_envelope(bundle / "audio" / "narration.wav", bundle / "audio-bands.js")
