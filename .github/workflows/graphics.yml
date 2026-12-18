@@ -75,7 +75,7 @@ jobs:
         run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg)
 
       - name: Install engine
-        run: pip install -e .
+        run: pip install -e . -e vendor/emotion -e vendor/bgm
 
       - name: Install Chromium
         run: python -m playwright install chromium
