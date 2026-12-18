@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bgm"
+version = "1.1.0"
+description = "Keyless AI background-music host (SkyTNT midi-model tv2o-medium ONNX) - vendored"
+requires-python = ">=3.10"
+dependencies = ["onnxruntime>=1.16", "numpy>=1.24", "soundfile>=0.12"]
+
+[tool.setuptools]
+packages = ["bgm"]
