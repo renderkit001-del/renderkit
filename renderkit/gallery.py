@@ -7,6 +7,35 @@ import hashlib
 import json
 import random as _random  # v9: jittered gallery retry backoff
 
+# v9.5: deadline-bounded exponential retry backoff. The v9 linear ramp
+# (2 + attempt seconds) held a persistently failing publish hostage for
+# ~15 minutes per loop; real gh-pages contention resolves in a handful of
+# attempts, so backoff grows fast and stops at a wall-clock window.
+_RETRY_T0 = [0.0]
+
+
+def _is_too_large(e: Exception) -> bool:
+    """A permanent 422: GitHub rejects the blob itself ('too large to be
+    processed'). Lock/create races carry different messages - those stay
+    retryable."""
+    return "too large" in str(e).lower()
+
+
+def _deadline(seconds: float) -> float:
+    """(Re)start the shared retry window; returns its absolute deadline."""
+    now = _time.time()
+    if not _RETRY_T0[0] or now - _RETRY_T0[0] > 300:
+        _RETRY_T0[0] = now
+    return _RETRY_T0[0] + seconds
+
+
+def _retry_sleep(attempt: int, deadline: float) -> bool:
+    """Sleep min(5, 0.5 * 1.6**attempt) + jitter; False when out of time."""
+    if _time.time() >= deadline:
+        return False
+    _time.sleep(min(5.0, 0.5 * (1.6 ** attempt)) + _random.random() * 0.3)
+    return _time.time() < deadline
+
 from .gallery_index import ensure_manifest, insert_entry, page_path
 import os
 import shutil
@@ -229,8 +258,8 @@ def publish_entry_to_github(
     def put(path: str, data: bytes, message: str) -> None:
         body: dict[str, Any] = {"message": message, "content": base64.b64encode(data).decode(), "branch": "gh-pages"}
         for attempt in range(60):
-            if attempt:
-                _time.sleep(min(14, 2 + attempt) + _random.random() * 2)
+            if attempt and not _retry_sleep(attempt, _deadline(120)):
+                raise g.GitHubError(409, "gallery publish retry window elapsed")
             existing = get(path)
             if existing.status_code == 200:
                 body["sha"] = existing.json()["sha"]
@@ -238,6 +267,8 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
+                if e.status == 422 and _is_too_large(e):
+                    raise  # permanent: the blob is rejected, retrying cannot help
                 if e.status in (409, 422) and attempt < 59:
                     # 409 = ref moved; 422 = file appeared between get and put
                     continue
@@ -261,8 +292,8 @@ def publish_entry_to_github(
             "branch": "gh-pages",
         }
         for attempt in range(60):
-            if attempt:
-                _time.sleep(min(14, 2 + attempt) + _random.random() * 2)
+            if attempt and not _retry_sleep(attempt, _deadline(120)):
+                raise g.GitHubError(409, "gallery index retry window elapsed")
             _, sha = get_json(path)
             if sha:
                 body["sha"] = sha
@@ -270,6 +301,8 @@ def publish_entry_to_github(
                 g._request("PUT", f"/repos/{repo}/contents/{path}", token=token, json_body=body)
                 return
             except g.GitHubError as e:
+                if e.status == 422 and _is_too_large(e):
+                    raise  # permanent: the blob is rejected, retrying cannot help
                 if e.status in (409, 422) and attempt < 59:
                     # 409 = ref moved; 422 = file appeared between get and put
                     continue
@@ -417,8 +450,10 @@ def publish_entry_to_github(
                 if e.status == 409 and attempt < 59:
                     # v9 batch: 100 renders finish in waves and every join+publish
                     # step hits gh-pages at once; tight 5-retry loops starved
-                    # under that storm. 60 jittered attempts ride it out.
-                    _time.sleep(min(15, 3 + attempt) + _random.random() * 3)
+                    # under that storm. Bounded exponential backoff rides out the
+                    # storm but never burns more than the retry window (v9.5).
+                    if not _retry_sleep(attempt, _deadline(150)):
+                        raise
                     continue
                 raise
         raise RuntimeError(f"could not update gallery index: {last_error}")
