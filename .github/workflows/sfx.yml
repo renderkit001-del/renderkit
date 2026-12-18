@@ -52,7 +52,7 @@ jobs:
           restore-keys: |
             renderkit-Linux-
       - name: Install engine
-        run: pip install -e .
+        run: pip install -e . -e vendor/emotion -e vendor/bgm
       - name: Generate SFX
         run: |
           ID='${{ github.event.client_payload.sfx_id || github.event.inputs.sfx_id }}'
