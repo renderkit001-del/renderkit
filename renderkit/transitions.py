@@ -13,22 +13,28 @@ creative ceiling, not a floor. What remains is the *contract*:
   agent's own code.
 - ``data`` - free-form params the hook can read via ``ctx.data``.
 
+v9.5 SEAMLESS adds the two-scene composite: when the incoming scene's
+transition js defines ``window.__rkBoundaryCustom(p, layerA, layerB, ov,
+ctx)`` the scenes OVERLAP by ``duration`` frames and a boundary stage keeps
+BOTH alive at once - the outgoing scene's last frames and the incoming
+scene's first frames render simultaneously, and the agent's code composes
+them (push, wipe, zoom-through, parallax, glitch, doors...). No dip plates,
+no hard page cut, no empty mid-transition frames. Transitions without the
+boundary hook keep the exact v8 per-scene overlay model.
+
 Per-scene transitions are first-class: ``scene.transition`` overrides
 ``project.transition`` for that boundary, so every scene break can carry a
-different authored transition. (v5-v7 restricted the authored hook to
-project level because the stage page hosted one custom hook; v8 passes the
-scene's own transition assets into the stage, so the restriction is gone.)
-
-A project with **no** transition renders with hard cuts - exactly what the
-agent asked for, nothing imposed. The MCP ``renderkit_transition_guide``
-tool ships complete worked transition code (wipes, irises, glitches, 3D
-turns, light sweeps...) the agent composes and mutates; the engine itself
-ships zero looks.
+different authored transition. A project with **no** transition renders
+with hard cuts - exactly what the agent asked for, nothing imposed. The
+MCP ``renderkit_transition_guide`` tool ships complete worked transition
+code the agent composes and mutates; the engine itself ships zero looks.
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+from .timeline import BOUNDARY_HOOK
 
 MAX_DURATION = 2.0
 DEFAULT_DURATION = 0.55
@@ -116,10 +122,44 @@ def transitions_summary(project: Any) -> dict[str, Any]:
         (r["in"] or {}).get("js") or (r["out"] or {}).get("js")
         for r in resolved
     )
+    live = 0
+    scenes = list(getattr(project, "scenes", []) or [])
+    project_tr = getattr(project, "transition", None)
+    for i in range(1, len(scenes)):
+        tr = getattr(scenes[i], "transition", None) or project_tr
+        if tr is not None and (tr.js or "") and BOUNDARY_HOOK in tr.js:
+            live += 1
     return {
         "mode": ("per-scene" if per_scene else ("project" if getattr(project, "transition", None) else "none")),
         "authored_boundaries": sum(1 for a in authored if a),
         "scene_count": len(resolved),
         "authored_hooks": bool(has_js),
+        "live_composites": live,  # v9.5: two-scene boundary composites
         "library_size": 0,  # v8: the engine ships zero prebuilt looks
     }
+
+
+def resolve_boundary_spec(project: Any, to_index: int) -> dict[str, Any] | None:
+    """The transition cfg driving the live boundary ENTERING ``to_index``.
+
+    A boundary is live when the incoming scene's transition js declares the
+    boundary hook. The returned cfg is the FULL normalized transition
+    (duration/html/css/js/data) - the agent's code runs in the boundary
+    stage with both scenes alive.
+    """
+    scenes = list(getattr(project, "scenes", []) or [])
+    if to_index <= 0 or to_index >= len(scenes):
+        return None
+    tr = getattr(scenes[to_index], "transition", None)
+    if tr is None:
+        tr = getattr(project, "transition", None)
+    if tr is None:
+        return None
+    if not (tr.js or "") or BOUNDARY_HOOK not in tr.js:
+        return None
+    return normalize_transition(tr)
+
+
+def boundary_stage_id(from_id: str, to_id: str) -> str:
+    """Deterministic stage directory name for a live boundary."""
+    return f"__bnd_{from_id}__{to_id}"
