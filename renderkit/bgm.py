@@ -444,6 +444,19 @@ def compose_bgm_tracks(
     if not items:
         return None
     mix = mix_bgm_tracks(items, total_s)
+    # v9.5: normalise the music mix to a consistent programme level. The
+    # two renderers (fluidsynth, the builtin synth) land at very different
+    # raw peaks; a fixed target peak means the mix sounds the same from CI
+    # and local renders instead of whispering (0.05) or blasting (1.0).
+    import numpy as _np
+
+    peak = float(_np.max(_np.abs(mix))) if mix.size else 0.0
+    target = 0.38
+    if 0.02 < peak < target:
+        mix = (mix * (target / peak)).astype("float32")
+        LOG.info("multi-BGM: normalised mix peak %.3f -> %.3f", peak, target)
+    elif peak <= 0.02:
+        LOG.warning("multi-BGM mix is near-silent (peak %.3f)", peak)
     out_wav = audio_dir / "music.wav"
     sf.write(str(out_wav), mix, MIX_RATE, subtype="PCM_16")
     LOG.info("multi-BGM: %d tracks mixed into %s (%.1fs)", len(items), out_wav, total_s)
