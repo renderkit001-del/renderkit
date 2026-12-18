@@ -571,7 +571,7 @@
       },
       "SceneMotion": {
         "additionalProperties": false,
-        "description": "v8.1: the declarative motion plan - cinematic motion without a line\nof per-frame JS, for ANY agent.\n\nEvery value is a parameter, never a look: the camera, choreography,\nkinetic typography, particles and parallax below are executed by the\nengine's motion runtime each frame (deterministic, exact 60fps).\nScenes that animate via their own ``js`` skip the life floor automatically;\n``life`` decides what happens when nothing is authored at all.\n\nlife:  auto (default) = engine floor (slow camera drift + ambient dust)\n                 only when the scene has no motion anywhere - once the\n                 agent authors anything (plan or rk.motion calls) the\n                 floor is gone and the agent owns every pixel.\n    off/subtle/normal/rich = force the floor state explicitly.\ncamera:    {dolly, zoom, rotate, drift, shake, ease, seed} - dolly accepts\n           [x, y], {x, y}, a keyframe track [[t, [x, y]], ...] or\n           {from, to, dur, ease}; zoom/rotate take value or track too.\n           drift: {amp, speed, zoom} organic wander; shake: {amp, speed, rot}.\nelements:  [{select, enter: {from: {x, y, scale, rot, skew, opacity,\n           blur}, dur, delay, stagger, order: linear|center|edges|random,\n           ease|spring: {frequency, damping}}, exit: {to, at, dur, ease},\n           idle: {bob|sway|wobble|breathe: {amp, speed}},\n           react: {on: word|cue, prop: scale|y|rot|opacity, amp, frequency,\n           damping}, origin, z}]\ntext:      [{select, units: word|char, effect: rise|slide|flip|blur|scale|\n           mask, from: {overrides}, dur, stagger, start, ease,\n           idle: {wave: {amp, speed, phase}}}]\nparticles: [{kind: dust|embers|snow|confetti|bokeh|sparks, count, hue,\n           size, alpha, vel, drift, shape, blend, z, mount, seed}]\nparallax:  [{select, depth} - 0 pinned to the frame, 1 rides the camera,\n           negative inverts]",
+        "description": "v8.1: the declarative motion plan - cinematic motion without a line\nof per-frame JS, for ANY agent.\n\nEvery value is a parameter, never a look: the camera, choreography,\nkinetic typography, particles and parallax below are executed by the\nengine's motion runtime each frame (deterministic, exact 60fps).\nScenes that animate via their own ``js`` skip the life floor automatically;\n``life`` decides what happens when nothing is authored at all.\n\nlife:  auto (default) = engine floor (slow camera drift + ambient dust)\n                 only when the scene has no motion anywhere - once the\n                 agent authors anything (plan or rk.motion calls) the\n                 floor is gone and the agent owns every pixel.\n    off/subtle/normal/rich = force the floor state explicitly.\ndepth: auto (default, v9.5) = the engine's AMBIENT DEPTH floor - a\n                 mood-reactive key-light bloom, parallax bokeh orbs,\n                 top-light, edge vignette and film grain layered under\n                 and over the scene so no frame reads flat. It follows\n                 the 28-emotion layer (light follows the narration's\n                 feelings) and the audio envelope (bloom pulses with\n                 the voice). subtle/rich dial it down/up; off removes\n                 it entirely - the agent always owns the frame.\ncamera:    {dolly, zoom, rotate, drift, shake, ease, seed} - dolly accepts\n           [x, y], {x, y}, a keyframe track [[t, [x, y]], ...] or\n           {from, to, dur, ease}; zoom/rotate take value or track too.\n           drift: {amp, speed, zoom} organic wander; shake: {amp, speed, rot}.\nelements:  [{select, enter: {from: {x, y, scale, rot, skew, opacity,\n           blur}, dur, delay, stagger, order: linear|center|edges|random,\n           ease|spring: {frequency, damping}}, exit: {to, at, dur, ease},\n           idle: {bob|sway|wobble|breathe: {amp, speed}},\n           react: {on: word|cue, prop: scale|y|rot|opacity, amp, frequency,\n           damping}, origin, z}]\ntext:      [{select, units: word|char, effect: rise|slide|flip|blur|scale|\n           mask, from: {overrides}, dur, stagger, start, ease,\n           idle: {wave: {amp, speed, phase}}}]\nparticles: [{kind: dust|embers|snow|confetti|bokeh|sparks, count, hue,\n           size, alpha, vel, drift, shape, blend, z, mount, seed}]\nparallax:  [{select, depth} - 0 pinned to the frame, 1 rides the camera,\n           negative inverts]",
         "properties": {
           "life": {
             "default": "auto",
@@ -583,6 +583,18 @@
               "rich"
             ],
             "title": "Life",
+            "type": "string"
+          },
+          "depth": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "off",
+              "subtle",
+              "normal",
+              "rich"
+            ],
+            "title": "Depth",
             "type": "string"
           },
           "camera": {
