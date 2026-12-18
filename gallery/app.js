@@ -52,6 +52,10 @@ async function loadVideos() {
     legacyVideos = Array.isArray(data.videos) ? data.videos : [];
     videos = legacyVideos;
   }
+  // v9.5: the orientation chips (All | 16:9 | 9:16) render on FIRST load.
+  // They used to appear only after a tab click, so the "vertical" filter
+  // looked dead on a fresh page.
+  renderChips();
   updateStats();
   renderTags();
   renderCurrent();
