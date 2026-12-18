@@ -240,9 +240,21 @@ def test_cookbook_and_guide_are_served():
     assert "lifting_reps" in cook["people"] and "gym" in cook["environments"]
     guide = transition_guide()
     assert "hook" in guide["contract"]
-    assert len(guide["worked_examples"]) >= 5
-    for name, code in guide["worked_examples"].items():
-        assert "__rkTransitionCustom" in code or "--rk-pin" in code, name
+    # v9.5: the boundary composite contract + grouped worked examples
+    assert "boundary_hook" in guide["contract"]
+    assert "__rkBoundaryCustom" in guide["contract"]["boundary_hook"]
+    groups = guide["worked_examples"]
+    assert isinstance(groups, list) and len(groups) >= 2
+    flat = {}
+    for g in groups:
+        if isinstance(g["examples"], dict):
+            flat.update(g["examples"])
+        else:
+            for ex in g["examples"]:
+                flat[ex["name"]] = ex["js"]
+    assert len(flat) >= 5
+    assert any("__rkBoundaryCustom" in js for js in flat.values())
+    assert any("__rkTransitionCustom" in js or "--rk-pin" in js for js in flat.values())
 
 
 def test_cookbook_recipes_parse_as_js():
@@ -288,19 +300,30 @@ def test_transition_guide_examples_parse_as_js():
     if not node:
         pytest.skip("node not available for syntax checks")
     guide = transition_guide()
-    for name, code in guide["worked_examples"].items():
-        # the examples document the spec wrapper as comments around the real
-        # js/html/css - the whole block must parse verbatim
-        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
-            f.write(code)
-            path = f.name
-        try:
-            proc = subprocess.run([node, "--check", path], capture_output=True, text=True, timeout=20)
-            assert proc.returncode == 0, f"{name} does not parse:\n{proc.stderr}\n---\n{code[:400]}"
-        finally:
-            import os
+    # v9.5: worked_examples is a list of groups (boundary composites with
+    # plain js, then the v8 overlay examples with commented spec wrappers)
+    groups = guide["worked_examples"]
+    if isinstance(groups, dict):
+        groups = [{"kind": "legacy", "examples": groups}]
+    for group in groups:
+        for name, code in (
+            (e["name"], e["js"]) if isinstance(e, dict) else (e[0] if isinstance(e, tuple) else "example", e)
+            for e in group["examples"]
+        ):
+            if isinstance(code, dict):
+                code = code["js"]
+            # the v8 examples document the spec wrapper as comments around
+            # the real js/html/css - the whole block must parse verbatim
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                f.write(code)
+                path = f.name
+            try:
+                proc = subprocess.run([node, "--check", path], capture_output=True, text=True, timeout=20)
+                assert proc.returncode == 0, f"{name} does not parse:\n{proc.stderr}\n---\n{code[:400]}"
+            finally:
+                import os
 
-            os.unlink(path)
+                os.unlink(path)
 
 
 # --------------------------------------------------------------------------
