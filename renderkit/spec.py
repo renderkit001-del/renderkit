@@ -514,6 +514,14 @@ class SceneMotion(StrictModel):
                      agent authors anything (plan or rk.motion calls) the
                      floor is gone and the agent owns every pixel.
         off/subtle/normal/rich = force the floor state explicitly.
+    depth: auto (default, v9.5) = the engine's AMBIENT DEPTH floor - a
+                     mood-reactive key-light bloom, parallax bokeh orbs,
+                     top-light, edge vignette and film grain layered under
+                     and over the scene so no frame reads flat. It follows
+                     the 28-emotion layer (light follows the narration's
+                     feelings) and the audio envelope (bloom pulses with
+                     the voice). subtle/rich dial it down/up; off removes
+                     it entirely - the agent always owns the frame.
     camera:    {dolly, zoom, rotate, drift, shake, ease, seed} - dolly accepts
                [x, y], {x, y}, a keyframe track [[t, [x, y]], ...] or
                {from, to, dur, ease}; zoom/rotate take value or track too.
@@ -534,6 +542,7 @@ class SceneMotion(StrictModel):
     """
 
     life: Literal["auto", "off", "subtle", "normal", "rich"] = "auto"
+    depth: Literal["auto", "off", "subtle", "normal", "rich"] = "auto"
     camera: dict[str, Any] | None = None
     elements: list[dict[str, Any]] = Field(default_factory=list)
     text: list[dict[str, Any]] = Field(default_factory=list)
