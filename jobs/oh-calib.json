@@ -1,0 +1,22 @@
+{
+  "id": "oh-calib",
+  "title": "Calibration",
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart",
+    "speed": 1.05
+  },
+  "captions": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "c1",
+      "narration": "Here is the number that changes how you work. Sixty frames per second. Thirty six thousand frames in a ten minute film, rendered on machines you never touched while you were writing the next chapter. That is the real speed, and it is not the typing. It is the parallelism. You describe, you dispatch, you move on, and the queue absorbs the waiting on your behalf. Eight seconds of video used to mean minutes of rendering. Now the same eight seconds cost a coffee break you never had to take. But speed is not really the point. Speed is permission. When rendering is cheap, you stop protecting ideas. You try the strange cut. You rewrite the narration. You delete a scene because the pacing is wrong.",
+      "html": "<div style='position:absolute;inset:0;background:#05070c;color:#fff;font:700 90px system-ui;display:flex;align-items:center;justify-content:center'>CALIB</div>"
+    }
+  ]
+}

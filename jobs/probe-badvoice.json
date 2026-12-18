@@ -1,0 +1,17 @@
+{
+  "id": "probe-badvoice",
+  "title": "Bad Voice Probe",
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "xx_nope"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "narration": "This voice does not exist."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "sea-two-moods-v9",
+  "title": "Two Moods of the Sea",
+  "description": "A calm morning sail turns into a screaming storm and back to gold. Multi-BGM v9: love, then fear, then relief - the music changes when the weather does. Waves, boat, lightning and captain drawn with rk.vec + rk.human.",
+  "tags": [
+    "v9",
+    "multi-bgm",
+    "emotion",
+    "sea",
+    "storm"
+  ],
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart"
+  },
+  "captions": {
+    "enabled": true
+  },
+  "sound": {
+    "auto": true
+  },
+  "bgm_tracks": [
+    {
+      "id": "morning",
+      "source": "ai",
+      "scenes": [
+        "calm-dawn",
+        "sailing"
+      ],
+      "mood": "love",
+      "crossfade": 2
+    },
+    {
+      "id": "storm",
+      "source": "ai",
+      "scenes": [
+        "black-clouds",
+        "the-fight"
+      ],
+      "mood": "fear",
+      "crossfade": 2.5
+    },
+    {
+      "id": "after",
+      "source": "ai",
+      "scenes": [
+        "exhale"
+      ],
+      "mood": "relief"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "calm-dawn",
+      "narration": "This morning the ocean is holding me. The water is gentle like a sleeping animal. A warm wind combs through the sail. My small wooden boat and I drift through gold light. I never want to touch land again.",
+      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n#stage{background:linear-gradient(hsl(28 80% 62%), hsl(200 60% 40%)) !important}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst waves = s.g('waves'), boat = s.g('boat');\nfunction drawBoat(x, y, rot, sail) {\n  boat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');\n  rk.vec.add(boat, rk.vec.path([['M', -100, 0], ['L', 100, 0], ['L', 64, 40], ['L', -64, 40], ['Z']]), {fill: '#7a4a21'});\n  rk.vec.add(boat, rk.vec.capsule(0, -100, 0, 0, 5), {fill: '#4a2f16'});\n  rk.vec.add(boat, rk.vec.poly([[0, -100], [0, -6], [sail, -6]], true), {fill: '#fff4e0', op: .95});\n}\n\nconst sun = s.g('sun');\nrk.vec.add(sun, rk.vec.ellipse(960, 640, 210, 210), {fill: '#ffd9a0', op: .3});\nrk.vec.add(sun, rk.vec.ellipse(960, 640, 120, 120), {fill: '#fff3d6'});\nfunction tick() {\n  waves.innerHTML = '';\n  for (let i = 0; i < 5; i++) {\n    const y = 700 + i * 90;\n    rk.vec.add(waves, rk.vec.wavePath(-80, y + Math.sin(rk.t * .9 + i) * 8, 2000, y, 16 + i * 7, 2 + i, false),\n      {fill: 'hsl(' + (202 + i * 6) + ' ' + (52 + i * 6) + '% ' + (30 - i * 3) + '%)', op: .95});\n  }\n  drawBoat(640 + Math.sin(rk.t * .35) * 26, 742 + Math.sin(rk.t * .8) * 10, Math.sin(rk.t * .8) * 3, -78);\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.9,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = 'linear-gradient(180deg, transparent ' + (e * 90) + '%, hsl(200 60% 30%) ' + (e * 110) + '%)'; };"
+      }
+    },
+    {
+      "id": "sailing",
+      "narration": "I love this silence more than music. The world is soft out here. Gulls stitch the sky together with their calls. Nothing can touch us today. Nothing at all.",
+      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n#stage{background:linear-gradient(hsl(200 65% 58%), hsl(205 60% 34%)) !important}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst waves = s.g('waves'), boat = s.g('boat');\nfunction drawBoat(x, y, rot, sail) {\n  boat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');\n  rk.vec.add(boat, rk.vec.path([['M', -100, 0], ['L', 100, 0], ['L', 64, 40], ['L', -64, 40], ['Z']]), {fill: '#7a4a21'});\n  rk.vec.add(boat, rk.vec.capsule(0, -100, 0, 0, 5), {fill: '#4a2f16'});\n  rk.vec.add(boat, rk.vec.poly([[0, -100], [0, -6], [sail, -6]], true), {fill: '#fff4e0', op: .95});\n}\n\nconst birds = s.g('birds');\nfunction tick() {\n  birds.innerHTML = '';\n  for (let b = 0; b < 5; b++) {\n    const bx = (rk.t * 60 + b * 380) % 2300 - 190;\n    const by = 170 + Math.sin(rk.t * 1.1 + b * 1.7) * 34 + b * 26;\n    const flap = Math.sin(rk.t * 6 + b) * 12;\n    rk.vec.add(birds, rk.vec.path([['M', bx - 26, by + flap], ['Q', bx, by - 10, bx + 0, by], ['Q', bx, by - 10, bx + 26, by + flap]]),\n      {stroke: '#12232f', lw: 5, fill: 'none', cap: 'round'});\n  }\n  waves.innerHTML = '';\n  for (let i = 0; i < 4; i++) {\n    const y = 720 + i * 110;\n    rk.vec.add(waves, rk.vec.wavePath(-60, y + Math.sin(rk.t * .7 + i * 1.3) * 10, 2040, y, 14 + i * 8, 2 + i, false),\n      {fill: 'hsl(' + (204 + i * 5) + ' 55% ' + (32 - i * 4) + '%)'});\n  }\n  boat.innerHTML = '';\n  drawBoat(300 + (rk.t * 34) % 1500, 740 + Math.sin(rk.t * .75) * 9, Math.sin(rk.t * .75) * 3, 76);\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.7,
+        "js": "(() => { let bars = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!bars) { ov.innerHTML = ''; bars = []; for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:100%;height:10%;background:#0a0f14;top:' + (i * 10) + '%;'; ov.appendChild(d); bars.push(d); } } const q = ctx.entering ? pin : pout; bars.forEach((d, i) => { const e = ctx.ease('inOutQuad', Math.max(0, Math.min(1, q * 1.3 - i * .03))); d.style.transform = 'translateX(' + (ctx.entering ? (1 - e) * 100 : e * -100) + '%)'; }); ov.style.opacity = '1'; }; })()"
+      }
+    },
+    {
+      "id": "black-clouds",
+      "narration": "Then the sky turns without any warning. Black clouds eat the horizon whole. The wind starts to scream through the ropes. My hands go cold on the line. I am terrified of the deep, and the deep knows it.",
+      "html": "<div id=\"stage\"><div id=\"stormveil\"></div><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:linear-gradient(hsl(220 30% 10%), hsl(215 45% 16%)) !important}\n#stormveil{position:absolute;inset:0;pointer-events:none;opacity:calc(.1 + .85 * var(--rk-a-level, .3));\nbackground:radial-gradient(ellipse at 30% 10%, rgba(200,220,255,.7), transparent 45%)}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst waves = s.g('waves'), boat = s.g('boat');\nfunction drawBoat(x, y, rot, sail) {\n  boat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');\n  rk.vec.add(boat, rk.vec.path([['M', -100, 0], ['L', 100, 0], ['L', 64, 40], ['L', -64, 40], ['Z']]), {fill: '#7a4a21'});\n  rk.vec.add(boat, rk.vec.capsule(0, -100, 0, 0, 5), {fill: '#4a2f16'});\n  rk.vec.add(boat, rk.vec.poly([[0, -100], [0, -6], [sail, -6]], true), {fill: '#fff4e0', op: .95});\n}\n\nconst clouds = s.g('clouds');\nfunction tick() {\n  clouds.innerHTML = '';\n  for (let i = 0; i < 7; i++) {\n    const cx = ((rk.t * 46 + i * 300) % 2400) - 240;\n    rk.vec.add(clouds, rk.vec.blob(cx, 150 + rk.hash(i, 2) * 120, 130 + rk.hash(i * 3, 4) * 90, {seed: i * 9, wobble: .5, points: 9}),\n      {fill: 'hsl(222 26% ' + (9 + (i % 3) * 3) + '%)'});\n  }\n  if (rk.frame % 37 < 3) {\n    rk.vec.add(clouds, rk.vec.poly([[560, 60], [660, 300], [610, 300], [700, 520], [640, 520], [760, 700], [600, 560], [650, 400], [590, 420], [630, 260]], false),\n      {fill: 'rgba(255,255,240,.9)'});\n  }\n  waves.innerHTML = '';\n  for (let i = 0; i < 6; i++) {\n    const y = 640 + i * 92;\n    rk.vec.add(waves, rk.vec.wavePath(-80, y + Math.sin(rk.t * 2.4 + i) * 22, 2000, y, 34 + i * 10, 3 + i, false),\n      {fill: 'hsl(' + (218 + i * 4) + ' 48% ' + (15 - i * 2) + '%)'});\n  }\n  boat.innerHTML = '';\n  drawBoat(880, 760 + Math.sin(rk.t * 3.1) * 26, Math.sin(rk.t * 3.1) * 14, 0);\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.5,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('outQuint', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = e > .5 ? '#dfe8ff' : '#0b111c'; el.style.filter = e > .45 && e < .7 ? 'brightness(2.4) contrast(1.3)' : 'brightness(1)'; };"
+      }
+    },
+    {
+      "id": "the-fight",
+      "narration": "The waves hit us like fists, one after another. Water floods over the sides. I hold the wheel with shaking hands and pray out loud. We do not sink tonight. I refuse to sink tonight.",
+      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n#stage{background:linear-gradient(hsl(218 34% 8%), hsl(214 50% 13%)) !important}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst waves = s.g('waves'), boat = s.g('boat');\nfunction drawBoat(x, y, rot, sail) {\n  boat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');\n  rk.vec.add(boat, rk.vec.path([['M', -100, 0], ['L', 100, 0], ['L', 64, 40], ['L', -64, 40], ['Z']]), {fill: '#7a4a21'});\n  rk.vec.add(boat, rk.vec.capsule(0, -100, 0, 0, 5), {fill: '#4a2f16'});\n  rk.vec.add(boat, rk.vec.poly([[0, -100], [0, -6], [sail, -6]], true), {fill: '#fff4e0', op: .95});\n}\n\nconst rain = s.g('rain'), captain = s.g('captain');\nconst rig = rk.human.rig({height: 190});\nfunction tick() {\n  rain.innerHTML = '';\n  for (let i = 0; i < 60; i++) {\n    const p = (rk.t * 1.9 + rk.hash(i, 7)) % 1;\n    const x = rk.hash(i * 3, 1) * 1920, y = p * 1080;\n    rk.vec.add(rain, rk.vec.capsule(x, y, x - 10, y + 60, 1.6), {stroke: 'rgba(178,205,235,.55)', lw: 2, fill: 'none'});\n  }\n  waves.innerHTML = '';\n  for (let i = 0; i < 6; i++) {\n    const y = 600 + i * 100;\n    rk.vec.add(waves, rk.vec.wavePath(-80, y + Math.sin(rk.t * 3.1 + i * 1.4) * 30, 2000, y, 44 + i * 12, 3 + i, false),\n      {fill: 'hsl(' + (216 + i * 3) + ' 52% ' + (13 - i * 2) + '%)'});\n  }\n  const pitch = Math.sin(rk.t * 2.7) * 20;\n  const by = 760 + Math.sin(rk.t * 2.7) * 34;\n  boat.innerHTML = '';\n  drawBoat(930, by, pitch, 0);\n  captain.innerHTML = '';\n  captain.setAttribute('transform', 'translate(930 ' + by + ') rotate(' + pitch + ')');\n  const j = rig.joints({\n    armL: -38 + Math.sin(rk.t * 2.7) * 6, armR: 38 - Math.sin(rk.t * 2.7) * 6,\n    foreL: -30, foreR: -30, spine: 8, legL: 12, legR: -12,\n  }, rk.t, {x: 0, y: -60});\n  rk.human.draw(s, j, {skin: '#e8b48f', h: 190, hair: '#0d0d0d', face: true, faceColor: '#0d0d0d', limbR: 6}, captain);\n  rk.vec.add(captain, rk.vec.capsule(-16, -128, 16, -60, 14), {fill: '#e23434'});\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.55,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = '#07101c'; el.style.transform = 'translateY(' + ((1 - e) * 4) + '%)'; };"
+      }
+    },
+    {
+      "id": "exhale",
+      "narration": "And then, as suddenly as it came, it is over. The sea exhales one long grey breath. Light pours through the torn clouds onto the water. Relief is the most beautiful weather in the world. We sail home through gold.",
+      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n#stage{background:linear-gradient(hsl(30 70% 60%), hsl(200 55% 42%)) !important}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst waves = s.g('waves'), boat = s.g('boat');\nfunction drawBoat(x, y, rot, sail) {\n  boat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');\n  rk.vec.add(boat, rk.vec.path([['M', -100, 0], ['L', 100, 0], ['L', 64, 40], ['L', -64, 40], ['Z']]), {fill: '#7a4a21'});\n  rk.vec.add(boat, rk.vec.capsule(0, -100, 0, 0, 5), {fill: '#4a2f16'});\n  rk.vec.add(boat, rk.vec.poly([[0, -100], [0, -6], [sail, -6]], true), {fill: '#fff4e0', op: .95});\n}\n\nconst sun = s.g('sun');\nrk.vec.add(sun, rk.vec.ellipse(1500, 260, 160, 160), {fill: '#ffd9a0', op: .3});\nrk.vec.add(sun, rk.vec.ellipse(1500, 260, 90, 90), {fill: '#fff3d6'});\nfunction tick() {\n  waves.innerHTML = '';\n  for (let i = 0; i < 5; i++) {\n    const y = 680 + i * 95;\n    rk.vec.add(waves, rk.vec.wavePath(-60, y + Math.sin(rk.t * .6 + i) * 9, 2000, y, 12 + i * 6, 2 + i, false),\n      {fill: 'hsl(' + (198 + i * 6) + ' 58% ' + (36 - i * 4) + '%)'});\n  }\n  boat.innerHTML = '';\n  drawBoat(900 + Math.sin(rk.t * .3) * 18, 740 + Math.sin(rk.t * .7) * 8, Math.sin(rk.t * .7) * 2, -74);\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 1,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = 'radial-gradient(circle at 50% 40%, rgba(255,214,150,' + (1 - e) + ') ' + (e * 80) + '%, transparent 100%)'; };"
+      }
+    }
+  ]
+}

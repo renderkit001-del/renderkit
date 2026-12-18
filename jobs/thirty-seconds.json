@@ -1,0 +1,57 @@
+{
+  "id": "thirty-seconds",
+  "title": "Thirty Seconds of Light",
+  "description": "A 30-second proof render through the public MCP endpoint.",
+  "tags": [
+    "test",
+    "30s",
+    "60fps"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "am_michael",
+    "speed": 1
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 7,
+    "max_chars": 46
+  },
+  "transition": {
+    "duration": 0.4,
+    "color": "#05070c"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "narration": "Thirty seconds. That is all the time this took, from a single block of JSON to a finished film.",
+      "html": "<div class=\"s1\"><div class=\"glow\"></div><div class=\"rule\"></div><div class=\"big\">THIRTY<br><span>SECONDS</span></div><div class=\"sub\">ONE JSON PAYLOAD &middot; NO LOCAL INSTALL</div></div>",
+      "css": ".s1{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#0d1b2e 0%,#05070c 62%);overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#eef4ff}.glow{position:absolute;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.30),transparent 62%);animation:pulse 3.4s ease-in-out infinite}.rule{position:absolute;top:16%;left:50%;transform:translateX(-50%);width:0;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);animation:grow 1.2s .2s ease-out forwards}.big{font-size:150px;font-weight:800;line-height:.92;letter-spacing:-.03em;text-align:center;animation:rise .9s ease-out both}.big span{color:#38bdf8}.sub{margin-top:34px;font-size:26px;letter-spacing:.34em;color:#8ba3c7;animation:rise .9s .35s ease-out both}@keyframes pulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}@keyframes grow{to{width:54%}}@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}",
+      "js": ""
+    },
+    {
+      "id": "grid",
+      "narration": "Every frame is drawn by a browser, on a clock the engine controls, so the render is identical every single time.",
+      "html": "<div class=\"s2\"><div class=\"eyebrow\">DETERMINISTIC CLOCK</div><div class=\"grid\" id=\"grid\"></div><div class=\"meter\"><div class=\"fill\" id=\"fill\"></div></div><div class=\"label\" id=\"label\">t = 0.00s</div></div>",
+      "css": ".s2{position:absolute;inset:0;background:#05070c;overflow:hidden;font-family:system-ui,sans-serif;color:#eef4ff;padding:90px 110px}.eyebrow{font-size:24px;letter-spacing:.42em;color:#38bdf8}.grid{position:absolute;left:110px;top:190px;display:grid;grid-template-columns:repeat(24,1fr);gap:14px;width:1700px}.cell{height:34px;border-radius:6px;background:#122238}.meter{position:absolute;left:110px;bottom:210px;width:1700px;height:10px;border-radius:6px;background:#122238;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa)}.label{position:absolute;left:110px;bottom:150px;font-size:30px;color:#8ba3c7;font-variant-numeric:tabular-nums}",
+      "js": "const grid=document.getElementById('grid');\nconst cells=[];\nfor(let i=0;i<48;i++){const d=document.createElement('div');d.className='cell';grid.appendChild(d);cells.push(d);}\nconst fill=document.getElementById('fill');\nconst label=document.getElementById('label');\nfunction frame(){\n  const t=rk.t;\n  const p=Math.min(1,t/Math.max(0.001,rk.duration));\n  cells.forEach((c,i)=>{const wave=Math.sin(t*3.2-i*0.34)*0.5+0.5;c.style.opacity=String(0.18+0.82*wave);c.style.background=wave>0.72?'#38bdf8':'#122238';});\n  fill.style.width=(p*100).toFixed(2)+'%';\n  label.textContent='t = '+t.toFixed(2)+'s';\n  requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);"
+    },
+    {
+      "id": "numbers",
+      "narration": "Four scenes, one voice track, burned-in captions, and a gallery entry that publishes itself when the last frame lands.",
+      "html": "<div class=\"s3\"><div class=\"row\"><div class=\"num\">4</div><div class=\"cap\">SCENES</div></div><div class=\"row\"><div class=\"num\">1</div><div class=\"cap\">VOICE TRACK</div></div><div class=\"row\"><div class=\"num\">0</div><div class=\"cap\">INSTALLS</div></div></div>",
+      "css": ".s3{position:absolute;inset:0;background:linear-gradient(160deg,#07101d,#05070c 70%);overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:46px;padding:0 150px;font-family:system-ui,sans-serif;color:#eef4ff}.row{display:flex;align-items:baseline;gap:44px;opacity:0;animation:slide .8s ease-out both}.row:nth-child(1){animation-delay:.1s}.row:nth-child(2){animation-delay:.45s}.row:nth-child(3){animation-delay:.8s}.num{font-size:132px;font-weight:800;line-height:1;background:linear-gradient(180deg,#eef4ff,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}.cap{font-size:30px;letter-spacing:.36em;color:#8ba3c7}@keyframes slide{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}",
+      "js": ""
+    },
+    {
+      "id": "outro",
+      "narration": "RenderKit. Write the JSON, watch it render, publish it to the gallery. That is the whole loop.",
+      "html": "<div class=\"s4\"><div class=\"word\">RENDER<span>KIT</span></div><div class=\"tag\">HTML &middot; CSS &middot; JS &rarr; MP4</div></div>",
+      "css": ".s4{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#101d33,#05070c 68%);overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#eef4ff}.word{font-size:140px;font-weight:800;letter-spacing:-.02em;animation:zoom 1.1s ease-out both}.word span{color:#38bdf8}.tag{margin-top:28px;font-size:28px;letter-spacing:.4em;color:#8ba3c7;text-align:center;animation:zoom 1.1s .3s ease-out both}@keyframes zoom{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}",
+      "js": ""
+    }
+  ]
+}

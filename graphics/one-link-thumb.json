@@ -1,0 +1,18 @@
+{
+  "id": "one-link-thumb",
+  "kind": "youtube_thumbnail",
+  "title": "One Link, One Video — RenderKit",
+  "description": "YouTube thumbnail for the RenderKit showcase: one link in, one video out.",
+  "tags": [
+    "renderkit",
+    "showcase"
+  ],
+  "slides": [
+    {
+      "id": "cover",
+      "html": "<div class='bg'></div><div class='kicker'>RENDERKIT</div><div class='t'>ONE LINK<span>ONE VIDEO</span></div><div class='pill'>workers.dev/mcp &#8594; 60fps film</div>",
+      "css": ".bg{position:absolute;inset:0;background:radial-gradient(circle at 72% 40%, #12304a, #04070c 70%)}\n.kicker{position:absolute;left:56px;top:44px;font:800 30px/1 Arial,sans-serif;color:#7dd3fc;letter-spacing:.3em}\n.t{position:absolute;left:56px;top:150px;font:900 118px/0.92 'Arial Black',Arial,sans-serif;color:#f4f8ff;letter-spacing:-.02em}\n.t span{display:block;color:transparent;-webkit-text-stroke:4px #38bdf8;font-size:.78em;margin-top:18px}\n.pill{position:absolute;left:56px;bottom:56px;font:700 32px/1 'Courier New',monospace;color:#fbbf24}",
+      "capture_time": 0.6
+    }
+  ]
+}

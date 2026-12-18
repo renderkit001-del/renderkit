@@ -1,0 +1,11 @@
+{
+  "id": "rk-api-probe",
+  "title": "probe",
+  "scenes": [
+    {
+      "id": "a",
+      "duration": 2,
+      "js": "rk.onFrame((t)=>{el.style.opacity=t;});"
+    }
+  ]
+}

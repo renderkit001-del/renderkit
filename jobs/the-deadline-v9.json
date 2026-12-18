@@ -1,0 +1,116 @@
+{
+  "id": "the-deadline-v9",
+  "title": "The Deadline",
+  "description": "A developer's launch night: curiosity, a red build, panic, the one-line fix, the green build at 4am. Multi-BGM v9: curiosity into nervousness into joy. Terminal, error cards and the typing figure drawn with rk.vec + rk.human.",
+  "tags": [
+    "v9",
+    "multi-bgm",
+    "emotion",
+    "coding",
+    "night"
+  ],
+  "voice": {
+    "provider": "kokoro",
+    "voice": "am_michael"
+  },
+  "captions": {
+    "enabled": true
+  },
+  "sound": {
+    "auto": true
+  },
+  "bgm_tracks": [
+    {
+      "id": "curious",
+      "source": "ai",
+      "scenes": [
+        "eleven-hours"
+      ],
+      "mood": "curiosity",
+      "crossfade": 1.8
+    },
+    {
+      "id": "pressure",
+      "source": "ai",
+      "scenes": [
+        "red-build",
+        "one-hour"
+      ],
+      "mood": "nervousness",
+      "crossfade": 2.2
+    },
+    {
+      "id": "green",
+      "source": "ai",
+      "scenes": [
+        "the-line",
+        "shipped"
+      ],
+      "mood": "joy"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "eleven-hours",
+      "narration": "Eleven hours until the launch. I open the editor with fresh coffee. The terminal blinks softly, waiting for me. Just one more feature, I tell myself. That is exactly how every long night begins.",
+      "html": "<div id=\"stage\"><div id=\"term\"></div><div id=\"cursor\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:#0a0f16 !important}\n#term{position:absolute;left:12%;top:16%;width:64%;color:#9ff3c3;font:26px/1.7 ui-monospace,monospace;white-space:pre-wrap;text-shadow:0 0 14px rgba(80,255,160,.35)}\n#cursor{position:absolute;width:12px;height:30px;background:#9ff3c3}\n",
+      "js": "const lines = ['$ git checkout launch-night', '$ npm run build', 'vite v6 building...', 'modules 214 transformed', 'tests: 342 passed'];\nconst term = document.getElementById('term');\nconst cursor = document.getElementById('cursor');\nfunction tick() {\n  const chars = Math.floor(rk.t * 26);\n  let used = 0, out = '';\n  for (const l of lines) {\n    if (used >= chars) break;\n    out += l.slice(0, chars - used) + '\\n';\n    used += l.length;\n  }\n  term.textContent = out;\n  const rows = out.split('\\n');\n  cursor.style.left = 'calc(12% + ' + (rows[rows.length - 1].length * 15.6) + 'px)';\n  cursor.style.top = (192 + (rows.length - 1) * 44) + 'px';\n  cursor.style.opacity = String(rk.frame % 20 < 10 ? 1 : 0);\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.6,
+        "js": "(() => { let scan = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!scan) { ov.innerHTML = ''; scan = document.createElement('div'); scan.style.cssText = 'position:absolute;left:-10%;right:-10%;top:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(80,255,160,.35),transparent);'; ov.appendChild(scan); ov.style.opacity = '1'; } const q = ctx.entering ? pin : pout; scan.style.transform = 'translateX(' + (ctx.entering ? -110 + q * 120 : q * 110) + '%)'; }; })()"
+      }
+    },
+    {
+      "id": "red-build",
+      "narration": "Three hours later, the build is red. I am nervous now. The tests failed in places I do not remember touching. My coffee has gone cold. My heart has not.",
+      "html": "<div id=\"stage\"><div id=\"errors\"></div><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:#100b0e !important}\n#errors div{position:absolute;font:600 24px/1.4 ui-monospace,monospace;color:#ff9aa4;padding:14px 22px;border-radius:10px;\nbackground:rgba(255,60,80,.08);border:1px solid rgba(255,80,100,.35)}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst fig = s.g('fig'), clothes = s.g('clothes');\nconst desk = s.g('desk');\nrk.vec.add(desk, rk.vec.roundRect(760, 780, 400, 26, 8), {fill: '#2a2f3a'});\nrk.vec.add(desk, rk.vec.capsule(830, 806, 1090, 806, 9), {fill: '#1d2129'});\nconst rig = rk.human.rig({height: 400});\nconst root = document.getElementById('errors');\nconst errs = ['ERROR  TypeError: cannot read metrics', 'FAIL  snapshot 1080p mismatch', 'WARN  deadline in 3h 12m', 'ERROR  bundle exceeds 512kb'];\nfunction tick() {\n  root.innerHTML = '';\n  const shown = 2 + (rk.sentence.index % 2);\n  for (let i = 0; i < Math.min(shown, errs.length); i++) {\n    const d = document.createElement('div');\n    d.textContent = errs[i];\n    d.style.left = (12 + (i % 2) * 40) + '%';\n    d.style.top = (18 + i * 13) + '%';\n    d.style.opacity = String(.55 + .45 * rk.audio.level(rk.t));\n    root.appendChild(d);\n  }\n  fig.innerHTML = ''; clothes.innerHTML = '';\n  const t = rk.t * 2.6;\n  const type = Math.sin(t * Math.PI);\n  const j = rig.joints({\n    armR: -34 - type * 12, foreR: -52 - type * 8,\n    armL: -28 - type * 10, foreL: -46 - type * 6,\n    spine: 6, head: -6,\n  }, rk.t, {x: 960, y: 760});\n  rk.human.draw(s, j, {skin: '#e8b48f', h: 400, hair: '#14161c', face: true, faceColor: '#14161c', limbR: 11}, fig);\n  const m = rig.byId(j);\n  rk.vec.add(clothes, rk.vec.capsule(m.pelvis.x - 19, m.pelvis.y - 3, m.chest.tx + 17, m.chest.ty + 2, 29), {fill: '#374151'});\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.5,
+        "js": "(() => { let bars = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!bars) { ov.innerHTML = ''; bars = []; for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;height:6.25%;width:100%;top:' + (i * 6.25) + '%;background:rgba(255,70,90,' + (.2 + rk.hash(i, 3) * .5) + ');left:0;'; ov.appendChild(d); bars.push(d); } } ov.style.opacity = '1'; const q = ctx.entering ? pin : pout; bars.forEach((d, i) => { d.style.transform = 'translateX(' + (ctx.entering ? (1 - ctx.ease('outQuad', q)) * 120 : ctx.ease('inQuad', q) * -120) + '%)'; }); }; })()"
+      }
+    },
+    {
+      "id": "one-hour",
+      "narration": "One hour left, and nothing works. My mind is white noise. I want to scream into my hands. Fear has a taste, and it tastes like cold coffee at three in the morning.",
+      "html": "<div id=\"stage\"><div id=\"clock\"></div><div id=\"panic\"></div><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:#0d0709 !important}\n#clock{position:absolute;right:8%;top:10%;color:#ffb3bd;font:800 120px ui-monospace,monospace;letter-spacing:-4px;\ntext-shadow:0 0 34px rgba(255,70,90,.55);opacity:calc(.75 + .25 * var(--rk-a-level, .3))}\n#panic{position:absolute;inset:0;pointer-events:none;opacity:calc(.1 + .7 * var(--rk-a-bass, .2));\nbackground:conic-gradient(from 0deg at 50% 50%, rgba(255,60,80,.3), transparent 25%, rgba(255,60,80,.3) 50%, transparent 75%, rgba(255,60,80,.3))}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst bars = s.g('bars');\nconst clock = document.getElementById('clock');\nfunction tick() {\n  const left = Math.max(0, 3600 - rk.t * 60);\n  const m = Math.floor(left / 60), sec = Math.floor(left % 60);\n  clock.textContent = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');\n  bars.innerHTML = '';\n  for (let i = 0; i < 9; i++) {\n    const h = Math.max(40, 60 + rk.noise(i * 3.7, rk.t * 2) * 380);\n    rk.vec.add(bars, rk.vec.roundRect(180 + i * 190, 900 - h, 90, h, 6), {fill: 'hsl(352 80% ' + (28 + h / 16) + '%)', op: .8});\n  }\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.45,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = '#160408'; el.style.filter = 'hue-rotate(' + ((1 - e) * 40) + 'deg) saturate(' + (1 + (1 - e) * 1.4) + ')'; };"
+      }
+    },
+    {
+      "id": "the-line",
+      "narration": "Then I see it. One line. One missing await, hiding like a splinter. I read it again, and my whole body relaxes. Suddenly the entire night makes perfect sense.",
+      "html": "<div id=\"stage\"><div id=\"code\"></div><div id=\"spot\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n\n#stage{background:#0a0f16 !important}\n#code{position:absolute;left:10%;top:12%;width:80%;color:#cde3ff;font:26px/2 ui-monospace,monospace;white-space:pre}\n#code .fix{display:block;background:rgba(120,255,180,.12);border-left:4px solid #7dffb0;padding:4px 14px;border-radius:6px;\nbox-shadow:0 0 calc(6px + 30px * var(--rk-emo-energy, .5)) rgba(120,255,180,.5)}\n",
+      "js": "const code = document.getElementById('code');\ncode.innerHTML =\n  'async function deploy() {<br>' +\n  '&nbsp;&nbsp;const conf = await readConfig();<br>' +\n  '<span class=\"fix\">&nbsp;&nbsp;await runChecks(conf);&nbsp;&nbsp;// <- the missing await</span><br>' +\n  '&nbsp;&nbsp;return publish(conf);<br>' +\n  '}';\nconst spot = document.getElementById('spot');\nfunction tick() {\n  spot.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:.5;' +\n    'background:radial-gradient(circle at 50% 38%, transparent ' + (18 + rk.emotion.energy * 26) + '%, rgba(3,7,12,.94) 62%)';\n  requestAnimationFrame(tick);\n}\ntick();\n",
+      "transition": {
+        "duration": 0.7,
+        "js": "window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { const e = ctx.ease('outQuint', ctx.entering ? pin : pout); ov.style.opacity = '1'; ov.style.background = 'radial-gradient(circle at 50% 38%, transparent ' + (e * 72) + '%, #03130a ' + (e * 104) + '%)'; };"
+      }
+    },
+    {
+      "id": "shipped",
+      "narration": "The build turns green at four in the morning. I laugh out loud, alone in my kitchen. It is the best feeling in the world. I ship it, close the laptop, and finally sleep.",
+      "html": "<div id=\"stage\"><div id=\"mount\"></div></div>",
+      "css": "\n#stage{position:absolute;inset:0;overflow:hidden;background:#05070c;font-family:'Inter',system-ui,sans-serif}\n.veil{position:absolute;inset:0;pointer-events:none;opacity:.14;background:hsl(var(--rk-emo-hue,215) 70% 40%)}\n#stage{background:#04120a !important}\n",
+      "js": "const s = rk.vec.svg('#mount', {w: 1920, h: 1080});\nconst conf = s.g('confetti'), badge = s.g('badge');\nfunction tick() {\n  conf.innerHTML = '';\n  for (let i = 0; i < 34; i++) {\n    const p = (rk.t * .3 + rk.hash(i * 13, 5) * 2) % 1;\n    const x = rk.hash(i * 7, 2) * 1920, y = p * 900;\n    rk.vec.add(conf, rk.vec.star(x, y, 8, 3.4, 5, rk.t * 3 + i), {fill: i % 2 ? '#7dffb0' : '#ffd76a', op: 1 - p});\n  }\n  const pulse = 1 + Math.sin(rk.t * 3) * .03;\n  badge.innerHTML = '';\n  badge.setAttribute('transform', 'translate(960 340) scale(' + pulse + ')');\n  rk.vec.add(badge, rk.vec.roundRect(-330, -80, 660, 160, 80), {fill: '#0b2415', stroke: '#7dffb0', lw: 5});\n  requestAnimationFrame(tick);\n}\nconst label = document.createElement('div');\nlabel.textContent = 'BUILD PASSING';\nlabel.style.cssText = 'position:absolute;left:50%;top:340px;transform:translate(-50%,-50%);color:#7dffb0;font:800 64px ui-monospace,monospace;letter-spacing:2px;text-shadow:0 0 30px rgba(120,255,180,.6)';\ndocument.getElementById('stage').appendChild(label);\ntick();\n",
+      "transition": {
+        "duration": 0.8,
+        "js": "(() => { let panels = null; window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => { if (!panels) { ov.innerHTML = ''; panels = []; for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:14.28%;top:0;bottom:0;background:' + ctx.data.colors[i % ctx.data.colors.length] + ';left:' + (i * 100 / 14) + '%;'; ov.appendChild(d); panels.push(d); } } const q = ctx.entering ? pin : pout; panels.forEach((d, i) => { const e = ctx.ease('outQuint', Math.max(0, Math.min(1, q * 1.5 - i * .05))); d.style.transform = 'translateY(' + (ctx.entering ? (1 - e) * 100 : e * -100) + '%)'; }); ov.style.opacity = '1'; }; })()",
+        "data": {
+          "colors": [
+            "#7dffb0",
+            "#ffd76a",
+            "#5eead4"
+          ]
+        }
+      }
+    }
+  ]
+}

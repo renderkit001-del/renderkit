@@ -1,0 +1,25 @@
+{
+  "id": "batch-probe-1",
+  "title": "Batch probe 1",
+  "description": "Pipeline probe: batch dispatch of silent duration-only scenes.",
+  "tags": [
+    "probe"
+  ],
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "voice": {
+    "provider": "none"
+  },
+  "captions": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 4,
+      "html": "<div class='b'></div><div class='t'>PROBE 1</div>",
+      "css": ".b{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, #0e7490, #04070c 72%)}\n.t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 90px/1 Arial Black,Arial,sans-serif;color:#fff;letter-spacing:.06em}"
+    }
+  ]
+}

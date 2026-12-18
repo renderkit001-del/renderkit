@@ -1,0 +1,67 @@
+{
+  "id": "oh-smoke-all-features",
+  "title": "OpenHands Feature Smoke Test",
+  "description": "Validates AI image gen, karaoke captions, rk.t JS, sfx, transitions.",
+  "tags": [
+    "smoke"
+  ],
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart",
+    "speed": 1
+  },
+  "captions": {
+    "enabled": true,
+    "max_words": 4,
+    "max_chars": 30,
+    "html": "<div class=\"cap\">{{words}}</div>",
+    "css": ".cap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:.25em .7em;background:rgba(0,0,0,.7);color:#fff;font:700 30px/1.2 system-ui;border-radius:6px}.cap .rk-w{white-space:pre}.cap .rk-active{color:#5eead4}"
+  },
+  "transition": {
+    "type": "dip",
+    "duration": 0.4,
+    "color": "#04060b"
+  },
+  "sfx": [
+    {
+      "name": "smoke-whoosh",
+      "prompt": "quick cinematic whoosh transition, airy",
+      "start": 0.2,
+      "duration": 1.2,
+      "volume": 0.4
+    }
+  ],
+  "render": {
+    "max_chunk_seconds": 10,
+    "max_chunks": 2
+  },
+  "scenes": [
+    {
+      "id": "imgtest",
+      "narration": "Testing image generation and karaoke captions on the render runner.",
+      "duration": 4.5,
+      "html": "<div class=\"s\"><img class=\"bg\" src=\"{{img:mesh}}\"><div class=\"sh\"></div><div class=\"t\">AI IMAGE<br>PLUS JS</div><div class=\"c\">t=<span id=\"tt\">0</span></div></div>",
+      "css": ".s{position:absolute;inset:0;overflow:hidden;background:#04060b;font-family:system-ui,sans-serif;color:#fff}.bg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:saturate(1.1) brightness(.85)}.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,11,.2),rgba(4,6,11,.85))}.t{position:absolute;left:8%;top:32%;font-size:86px;line-height:.95;font-weight:800;letter-spacing:-.02em}.c{position:absolute;right:8%;bottom:12%;font:600 18px ui-monospace,monospace;color:#5eead4}",
+      "js": "const el=document.getElementById('tt');const bg=document.querySelector('.bg');requestAnimationFrame(function loop(){const t=(window.rk&&rk.t)||0;if(el)el.textContent=t.toFixed(2);if(bg)bg.style.transform='scale('+(1.04+Math.sin(t*1.2)*0.02)+')';requestAnimationFrame(loop)});",
+      "images": [
+        {
+          "name": "mesh",
+          "prompt": "abstract dark teal and violet gradient mesh, soft volumetric light, minimal, no text, no letters",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "narration": "Second scene confirms transitions, sfx and the timeline.",
+      "duration": 4,
+      "html": "<div class=\"s\"><div class=\"g\"></div><h1>SECOND</h1><div class=\"bar\"></div></div>",
+      "css": ".s{position:absolute;inset:0;background:#04060b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui;color:#fff}.g{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0e3b4a,#04060b 70%)}h1{position:relative;margin:0;font-size:96px;letter-spacing:-.02em}.bar{position:relative;height:4px;background:#5eead4;width:0;margin-top:24px}",
+      "js": "const b=document.querySelector('.bar');requestAnimationFrame(function loop(){const t=(window.rk&&rk.t)||0;if(b)b.style.width=Math.min(600,(t/4)*600)+'px';requestAnimationFrame(loop)});"
+    }
+  ]
+}

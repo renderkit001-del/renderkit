@@ -1,0 +1,98 @@
+{
+  "id": "v5-freedom-proof",
+  "title": "v5 Freedom Proof",
+  "description": "Zero-install proof rendered through the public MCP URL: custom code-authored transition, stacked AI SFX, karaoke captions.",
+  "tags": [
+    "v5",
+    "proof",
+    "custom-transition"
+  ],
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "voice": {
+    "provider": "kokoro",
+    "voice": "af_heart",
+    "speed": 1
+  },
+  "transition": {
+    "type": "custom",
+    "duration": 0.5,
+    "color": "#05070c",
+    "html": "<div class='sh s1'></div><div class='sh s2'></div><div class='glowline'></div>",
+    "css": ".sh{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(180deg,#0b1220,#141d33)}\n.sh.s1{left:0;transform-origin:left;transform:scaleX(var(--rk-c,0))}\n.sh.s2{right:0;transform-origin:right;transform:scaleX(var(--rk-c,0))}\n.glowline{position:absolute;left:0;right:0;top:50%;height:3px;background:#67e8f9;opacity:calc(var(--rk-c,0) * .9);box-shadow:0 0 34px #67e8f9}",
+    "js": "window.__rkTransitionCustom = (pin, pout) => { document.documentElement.style.setProperty('--rk-c', Math.max(1 - pin, pout).toFixed(4)); };"
+  },
+  "captions": {
+    "max_words": 5,
+    "html": "<div class='cap'>{{words}}</div>",
+    "css": "#rk-caption-layer{position:absolute;inset:0;pointer-events:none}\n.cap{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);max-width:84%;padding:.28em .85em;border-radius:.28em;background:rgba(4,8,16,.7);color:#eaf6ff;font:700 clamp(16px,2.6vw,46px)/1.3 system-ui,sans-serif;text-align:center}\n.cap .rk-w{white-space:pre}\n.cap .rk-active{color:#8be9fd;text-shadow:0 0 16px rgba(103,232,249,.55)}"
+  },
+  "sfx": [
+    {
+      "name": "open-slam",
+      "prompt": "metallic door slam, sharp, cinematic",
+      "start": 0,
+      "duration": 1.2,
+      "volume": 0.8
+    },
+    {
+      "name": "bed",
+      "prompt": "dark ambient synth bed, low tension",
+      "start": 1,
+      "duration": 10,
+      "volume": 0.22
+    },
+    {
+      "name": "whoosh-a",
+      "prompt": "fast cinematic whoosh left to right",
+      "start": 4.4,
+      "duration": 1,
+      "volume": 0.6
+    },
+    {
+      "name": "whoosh-b",
+      "prompt": "fast cinematic whoosh right to left",
+      "start": 8.2,
+      "duration": 1,
+      "volume": 0.6
+    },
+    {
+      "name": "spark-hit",
+      "prompt": "bright digital sparkle hit, short",
+      "start": 11.6,
+      "duration": 1.2,
+      "volume": 0.45
+    },
+    {
+      "name": "end-boom",
+      "prompt": "deep final boom with sub drop and tail",
+      "start": 12.4,
+      "duration": 2.4,
+      "volume": 0.85
+    }
+  ],
+  "scenes": [
+    {
+      "id": "proof",
+      "narration": "This video was rendered end to end from a single URL. No install, no clone, no models on the agent machine.",
+      "html": "<div class='bg'></div><h1>ZERO INSTALL<span>one URL</span></h1>",
+      "css": ".bg{position:absolute;inset:0;background:radial-gradient(900px 500px at 50% 0%,#0b1220,#05070c)}\nh1{position:absolute;inset:0;display:grid;place-items:center;font:900 92px/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em;text-align:center}\nh1 span{display:block;font:600 22px/1.4 system-ui;color:#8be9fd;letter-spacing:.5em;margin-top:16px;opacity:calc(.3 + .7 * min(1, rk.t / .8))}",
+      "js": "const h = document.querySelector('h1');\nrequestAnimationFrame(function f(){\n  const t = rk.t;\n  h.style.transform = 'scale(' + (0.97 + 0.03 * Math.min(1, t / 1.2)).toFixed(4) + ') translateY(' + (Math.sin(t * 1.8) * 5).toFixed(2) + 'px)';\n  requestAnimationFrame(f);\n});"
+    },
+    {
+      "id": "custom",
+      "narration": "The shutter you just saw is not a preset. It is a transition written from scratch, in code.",
+      "html": "<div class='bg2'></div><h2>TRANSITIONS = CODE</h2>",
+      "css": ".bg2{position:absolute;inset:0;background:linear-gradient(120deg,#05070c 55%,#0b1220)}\nh2{position:absolute;left:7%;top:42%;font:900 76px/1 system-ui,sans-serif;color:#eaf6ff;letter-spacing:-.02em;clip-path:inset(0 calc(100% * (1 - min(1, rk.t / 1.0))) 0 0)}",
+      "js": ""
+    },
+    {
+      "id": "sfx",
+      "narration": "Sound is unlimited now. Six AI effects are stacked in this short proof, and there is no event cap.",
+      "html": "<div class='bg3'></div><h2>UNLIMITED SFX<span>six stacked here, no cap anywhere</span></h2>",
+      "css": ".bg3{position:absolute;inset:0;background:#05070c}\n.rings{position:absolute;left:50%;top:50%}\nh2{position:absolute;inset:0;display:grid;place-items:center;font:900 74px/1 system-ui,sans-serif;color:#eaf6ff;text-align:center}\nh2 span{display:block;font:600 20px/1.4 system-ui;color:#8b9ab3;letter-spacing:.2em;margin-top:14px}",
+      "js": "const wrap = document.createElement('div');\nwrap.className = 'rings';\ndocument.body.appendChild(wrap);\nfor (let i = 0; i < 5; i++) {\n  const r = document.createElement('div');\n  r.style.cssText = 'position:absolute;left:0;top:0;border:2px solid rgba(103,232,249,' + (0.55 - i * 0.09).toFixed(2) + ');border-radius:50%;width:' + (80 + i * 60) + 'px;height:' + (80 + i * 60) + 'px;margin-left:' + (-(80 + i * 60) / 2) + 'px;margin-top:' + (-(80 + i * 60) / 2) + 'px';\n  wrap.appendChild(r);\n}\nrequestAnimationFrame(function f(){\n  const t = rk.t;\n  const s = 1 + 0.08 * Math.sin(t * 2.6);\n  wrap.style.transform = 'scale(' + s.toFixed(4) + ') rotate(' + (t * 9).toFixed(2) + 'deg)';\n  requestAnimationFrame(f);\n});"
+    }
+  ]
+}

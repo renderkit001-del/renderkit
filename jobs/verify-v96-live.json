@@ -1,0 +1,32 @@
+{
+  "id": "verify-v96-live",
+  "title": "v9.6 Live Verification",
+  "description": "End-to-end pipeline check: motion layer, magic move heroes and a boundary composite.",
+  "voice": {
+    "provider": "none"
+  },
+  "captions": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "a",
+      "duration": 2,
+      "html": "<div class='wrap'><h1 data-rk-hero='title'>RenderKit v9.6</h1><div class='row'>engine</div><div class='row'>worker</div><div class='row'>compositor</div></div>",
+      "css": ".wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 120% at 50% 0%,#0e1a2b,#05080f)}h1{font:800 84px/1.05 Syne,'Arial Black',sans-serif;color:#fff;letter-spacing:-.02em}.row{font:600 30px/1 Inter,system-ui,sans-serif;color:hsl(200 90% 70%);padding:10px 26px;border:1px solid rgba(120,180,255,.35);border-radius:999px;background:rgba(10,25,45,.5)}",
+      "js": "rk.motion.cam({push: 1.15, drift: [24, -10], duration: 1.6}); rk.motion.stagger('.row', {from: 'bottom', dist: 60, duration: 0.8});"
+    },
+    {
+      "id": "b",
+      "duration": 2,
+      "html": "<div class='wrap2'><h1 data-rk-hero='title'>All Live</h1><div class='ok'>deployed + verified</div></div>",
+      "css": ".wrap2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(120% 120% at 50% 100%,#131b10,#050805)}h1{font:800 84px/1.05 Syne,'Arial Black',sans-serif;color:#fff}.ok{font:600 30px/1 Inter,system-ui,sans-serif;color:hsl(140 80% 65%)}",
+      "js": "rk.motion.cam({push: 1.2, duration: 1.8}); rk.motion.text('h1', {kind: 'rise', stagger: 0.08});"
+    }
+  ],
+  "transition": {
+    "duration": 0.6,
+    "html": "<div class='bar'></div>",
+    "css": ".bar{position:absolute;left:-20%;top:0;bottom:0;width:60%;background:linear-gradient(100deg,transparent 20%,rgba(160,220,255,.95),transparent 80%);transform:translateX(calc((var(--rk-pin) + var(--rk-pout)) * 260%)) skewX(-10deg);filter:blur(1px)}"
+  }
+}
