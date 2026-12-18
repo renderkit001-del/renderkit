@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emotion"
+version = "1.1.0"
+description = "Keyless 28-emotion classifier (go_emotions, ONNX int8, pure CPU) - vendored host"
+requires-python = ">=3.10"
+dependencies = ["onnxruntime>=1.16", "numpy>=1.24"]
+
+[tool.setuptools]
+packages = ["emotion"]
