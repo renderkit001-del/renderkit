@@ -24,10 +24,12 @@ Scene JS may freely use any framework that animates through rAF or timers
 """
 from __future__ import annotations
 
+import base64
 import functools
 import html
 import http.server
 import json
+import re
 import shutil
 import socketserver
 import threading
@@ -620,6 +622,10 @@ CLOCK_JS = r"""
     // module (or with it disabled) keep rendering exactly as before.
     if (window.__rkMotionTick) {
       try { window.__rkMotionTick(t); } catch (e) { console.error(e); }
+    }
+    // v9.5: the ambient depth floor (mood-reactive light, vignette, grain)
+    if (window.__rkAmbientTick) {
+      try { window.__rkAmbientTick(t); } catch (e) { console.error(e); }
     }
     setVar('--rk-sentence', String(sentence.index));
     setVar('--rk-sentences', String(sentence.count));
@@ -1934,6 +1940,143 @@ RKM_JS = r"""
 })();
 """
 
+# RKA (v9.5): the ambient DEPTH floor - cinematic lighting for every scene.
+# The complaint this answers: flat solid backgrounds, zero lighting, zero
+# depth - "10 out of 1000". Like the motion life floor, this is a QUALITY
+# FLOOR, not a look: the engine layers real light on every stage and the
+# agent can dial it (scene.motion.depth "auto"|"subtle"|"rich"|"off").
+#
+# What it adds under and over the scene content (all deterministic, all
+# pure functions of t, all mood-reactive through the 28-emotion layer):
+#   - a drifting key-light bloom (position from fbm, hue from rk.emotion)
+#   - two parallax bokeh orbs (depth cue the eye reads instantly)
+#   - an audio-reactive pulse on the bloom (rk.audio.level)
+#   - a top-light wash + edge vignette + fine grain over the frame
+#   - "rich" adds slow light rays through the bloom point
+# Zero prebuilt LOOKS: every value derives from the live emotion + time.
+RKA_JS = r"""
+(() => {
+  const rk = window.rk;
+  const INIT = window.__RK_INIT || {};
+  if (!rk || !document.getElementById('rk-scene')) return;
+  const mode = (INIT.motion && INIT.motion.depth) || 'auto';
+  if (mode === 'off' || mode === 'none' || mode === 'bare') return;
+  if (INIT.graphic) return;  // graphics stay exactly what the agent drew
+  const scene = document.getElementById('rk-scene');
+
+  const W = window.innerWidth || 1080, H = window.innerHeight || 1920;
+  const seed = (rk.scene ? String(rk.scene).split('').reduce((a, c) => (a * 33 + c.charCodeAt(0)) & 0x7fffffff, 5381) : 1234) || 1234;
+  const fbm = (x) => (rk.fbm ? rk.fbm(x, 3, seed) : Math.sin(x) * 0.5);
+
+  // ---- the LIGHT layer: bloom + bokeh orbs + horizon. v9.5.1: it renders
+  // ABOVE the scene content with screen/overlay blends - light ADDS to the
+  // drawn art like a real light leak, and templates that paint their own
+  // opaque backgrounds can never hide it again.
+  const light = document.createElement('div');
+  light.id = 'rk-ambient';
+  light.setAttribute('style',
+    'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:895');
+  const bloom = document.createElement('div');
+  bloom.setAttribute('style', 'position:absolute;border-radius:50%;filter:blur(60px);mix-blend-mode:screen');
+  const orb1 = document.createElement('div');
+  orb1.setAttribute('style', 'position:absolute;border-radius:50%;filter:blur(90px);mix-blend-mode:screen');
+  const orb2 = document.createElement('div');
+  orb2.setAttribute('style', 'position:absolute;border-radius:50%;filter:blur(120px);mix-blend-mode:screen');
+  const rays = document.createElement('div');
+  rays.setAttribute('style', 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0');
+  const horizon = document.createElement('div');
+  horizon.setAttribute('style', 'position:absolute;inset:0;mix-blend-mode:multiply');
+  light.appendChild(bloom); light.appendChild(orb1); light.appendChild(orb2);
+  if (mode === 'rich') light.appendChild(rays);
+  light.appendChild(horizon);
+  scene.appendChild(light);
+
+  // ---- the over-layer: top light + vignette + grain (never over captions)
+  const over = document.createElement('div');
+  over.id = 'rk-ambient-over';
+  over.setAttribute('style',
+    'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:902');
+  const toplight = document.createElement('div');
+  toplight.setAttribute('style', 'position:absolute;inset:0');
+  const vig = document.createElement('div');
+  vig.setAttribute('style', 'position:absolute;inset:0');
+  const grain = document.createElement('div');
+  grain.setAttribute('style', 'position:absolute;inset:-120px;opacity:.05');
+  // deterministic film grain: fixed SVG turbulence, scrolled by t
+  const gseed = (seed % 97) + 3;
+  grain.style.backgroundImage = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>" +
+    "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='" + gseed + "'/>" +
+    "<feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>\")";
+  over.appendChild(toplight); over.appendChild(vig); over.appendChild(grain);
+  scene.appendChild(over);
+
+  const norm = mode === 'subtle' ? 0.45 : (mode === 'rich' ? 1.25 : 1.0);
+  let hueNow = 210;
+
+  window.__rkAmbientTick = (t) => {
+    // mood-reactive hue: the lighting follows what the script FEELS
+    const emo = (rk.emotion && rk.emotion.hue !== undefined) ? rk.emotion : { hue: 210, energy: 0.4, valence: 0 };
+    // signed shortest-path distance to the target hue
+    const d = (((emo.hue - hueNow) % 360) + 540) % 360 - 180;
+    hueNow = (hueNow + (d > 0 ? 0.4 : -0.4) + 360) % 360;
+    const energy = Math.max(0.15, Math.min(1, emo.energy || 0.4));
+    const val = emo.valence || 0;
+    const sat = 38 + 26 * energy;
+    const lightBase = 8 + 4 * (val + 1) * 0.5;
+    const level = (rk.audio && rk.audio.level) ? rk.audio.level() : 0;
+
+    // key light drifts on fbm - it never sits still, never repeats
+    const bx = 0.28 + 0.18 * fbm(t * 0.05 + 11);
+    const by = 0.20 + 0.14 * fbm(t * 0.04 + 71);
+    const bR = (0.42 + 0.10 * fbm(t * 0.06 + 31) + 0.05 * level) * W * norm;
+    const bL = 38 + 26 * energy + 10 * level;
+    bloom.style.left = (bx * W - bR) + 'px';
+    bloom.style.top = (by * H - bR) + 'px';
+    bloom.style.width = (bR * 2) + 'px';
+    bloom.style.height = (bR * 2) + 'px';
+    bloom.style.background = 'radial-gradient(circle,' +
+      'hsl(' + hueNow.toFixed(1) + ' ' + sat + '% ' + bL.toFixed(1) + '% / .42),' +
+      'hsl(' + hueNow.toFixed(1) + ' ' + sat + '% ' + (bL * 0.6).toFixed(1) + '% / .18) 55%,' +
+      'transparent 72%)';
+
+    // parallax bokeh orbs: two depths, two speeds
+    const o1x = 0.5 + 0.42 * fbm(t * 0.031 + 17), o1y = 0.34 + 0.3 * fbm(t * 0.026 + 3);
+    const o2x = 0.5 + 0.46 * fbm(t * 0.017 + 53), o2y = 0.66 + 0.26 * fbm(t * 0.021 + 43);
+    const oR1 = W * 0.34, oR2 = W * 0.42;
+    orb1.style.left = (o1x * W - oR1) + 'px'; orb1.style.top = (o1y * H - oR1) + 'px';
+    orb1.style.width = (oR1 * 2) + 'px'; orb1.style.height = (oR1 * 2) + 'px';
+    orb1.style.opacity = String(0.22 * norm);
+    orb1.style.background = 'radial-gradient(circle,' +
+      'hsl(' + ((hueNow + 42) % 360).toFixed(1) + ' 55% 30% / .5), transparent 70%)';
+    orb2.style.left = (o2x * W - oR2) + 'px'; orb2.style.top = (o2y * H - oR2) + 'px';
+    orb2.style.width = (oR2 * 2) + 'px'; orb2.style.height = (oR2 * 2) + 'px';
+    orb2.style.opacity = String(0.16 * norm);
+    orb2.style.background = 'radial-gradient(circle,' +
+      'hsl(' + ((hueNow + 318) % 360).toFixed(1) + ' 60% 26% / .5), transparent 70%)';
+
+    if (mode === 'rich') {
+      rays.style.opacity = String(0.5 * norm * (0.4 + 0.6 * energy));
+      rays.style.transform = 'rotate(' + (fbm(t * 0.02 + 23) * 14).toFixed(2) + 'deg)';
+      rays.style.background = 'repeating-conic-gradient(from 200deg at ' + (bx * 100).toFixed(1) + '% ' + (by * 100).toFixed(1) + '%,' +
+        'hsl(' + hueNow.toFixed(1) + ' 80% 70% / .10) 0deg 4deg, transparent 4deg 17deg)';
+    }
+
+    horizon.style.background =
+      'linear-gradient(180deg, hsl(' + hueNow.toFixed(1) + ' 30% 4% / .50) 0%,' +
+      'transparent 22%,' +
+      'hsl(' + hueNow.toFixed(1) + ' 42% 3% / .55) 86%, hsl(' + hueNow.toFixed(1) + ' 48% 2% / .8) 100%)';
+
+    toplight.style.background =
+      'linear-gradient(180deg, hsl(' + hueNow.toFixed(1) + ' 60% 60% / ' + (0.055 * norm + 0.02 * level).toFixed(3) + ') 0%, transparent 16%)';
+    vig.style.background =
+      'radial-gradient(130% 100% at 50% 46%, transparent 58%,' +
+      'hsl(' + hueNow.toFixed(1) + ' 30% 2% / ' + (0.42 * norm).toFixed(3) + ') 100%)';
+    grain.style.backgroundPosition = (Math.floor(t * 24) % 240) + 'px ' + (Math.floor(t * 24 * 0.7) % 240) + 'px';
+    grain.style.opacity = String(0.035 + 0.02 * energy);
+  };
+})();
+"""
+
 BOOT_JS = r"""
 (async () => {
   try {
@@ -1942,6 +2085,123 @@ BOOT_JS = r"""
   } catch (e) { console.warn('rk boot', e); }
   window.__rkReady = true;
 })();
+"""
+
+# ---- v9.5 SEAMLESS: the boundary stage ----------------------------------
+# Two-scene composite transitions. The dip-plate / hard-cut seam between
+# scene A and scene B is structurally gone: when the incoming scene's
+# transition authors __rkBoundaryCustom, the two scenes OVERLAP by the
+# transition duration, both scene pages stay alive and render every
+# boundary frame, and the agent's code composes the two live layers
+# (push / wipe / zoom-through / parallax / glitch / doors / anything).
+# The engine provides: the two layers, exact progress (p 0->1), easing
+# libs, both scenes' identity (id, hue) and emotion context, and a strict
+# per-frame reset so no state survives between frames. Looks stay the
+# agent's own - the boundary ships motion TOOLS, zero prebuilt styles.
+BND_JS = r"""
+(() => {
+  const EASE = {
+    linear: (t) => t,
+    inQuad: (t) => t * t, outQuad: (t) => 1 - (1 - t) * (1 - t),
+    inOutQuad: (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)),
+    inCubic: (t) => t * t * t, outCubic: (t) => 1 - Math.pow(1 - t, 3),
+    inOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    inQuart: (t) => t * t * t * t, outQuart: (t) => 1 - Math.pow(1 - t, 4),
+    inExpo: (t) => (t <= 0 ? 0 : Math.pow(2, 10 * t - 10)),
+    outExpo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+    inSine: (t) => 1 - Math.cos((t * Math.PI) / 2), outSine: (t) => Math.sin((t * Math.PI) / 2),
+    inOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    inBack: (t) => 2.70158 * t * t * t - 1.70158 * t * t,
+    outBack: (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2),
+    outElastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
+    outBounce: (t) => {
+      const n = 7.5625, d = 2.75;
+      if (t < 1 / d) return n * t * t;
+      if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+      if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+      return n * (t -= 2.625 / d) * t + 0.984375;
+    },
+  };
+  const _clamp = (t) => Math.max(0, Math.min(1, t || 0));
+  const _ez = (name, t) => (EASE[name] || EASE.linear)(_clamp(t));
+
+  function resetEl(el) {
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+    el.style.transformOrigin = 'center center';
+    el.style.clipPath = 'none';
+    el.style.filter = 'none';
+    el.style.backdropFilter = 'none';
+    el.style.borderRadius = '0';
+    el.style.overflow = 'hidden';
+  }
+
+  window.__rkBndReady = true;
+  window.__rkBndFrame = async (p, imgA, imgB, ctxJson) => {
+    const la = document.getElementById('rk-layerA');
+    const lb = document.getElementById('rk-layerB');
+    const ov = document.getElementById('rk-ov');
+    if (!la || !lb) return p;
+    const ia = la.querySelector('img'), ib = lb.querySelector('img');
+    if (imgA) { ia.src = imgA; try { await ia.decode(); } catch (e) {} }
+    if (imgB) { ib.src = imgB; try { await ib.decode(); } catch (e) {} }
+    let ctx = {};
+    try { ctx = JSON.parse(ctxJson || '{}'); } catch (e) { ctx = {}; }
+    ctx.p = p;
+    ctx.ease = _ez; ctx.EASE = EASE;
+    try { document.documentElement.style.setProperty('--rk-p', String(p)); } catch (e) {}
+    try { document.documentElement.style.setProperty('--rk-bp', ctx.from ? String(ctx.from.hue) : '200'); } catch (e) {}
+    // strict reset every frame: no state survives between boundary frames
+    resetEl(la); resetEl(lb);
+    ov.style.opacity = '1';
+    ov.style.transform = 'none';
+    ov.style.clipPath = 'none';
+    ov.style.filter = 'none';
+    if (typeof window.__rkBoundaryCustom === 'function') {
+      try { window.__rkBoundaryCustom(p, la, lb, ov, ctx); }
+      catch (e) {
+        console.error('boundary hook failed:', e);
+        la.style.opacity = String(1 - p); lb.style.opacity = String(p);
+      }
+    } else {
+      // safety net (not a look): a plain crossfade, both scenes stay alive
+      la.style.opacity = String(1 - p);
+      lb.style.opacity = String(p);
+    }
+    return p;
+  };
+})();
+"""
+
+BND_STAGE_HTML = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<title>boundary {from_id} &rarr; {to_id}</title>
+<style>
+html,body{{margin:0;padding:0;overflow:hidden;background:#000;width:{width}px;height:{height}px}}
+*{{box-sizing:border-box}}
+*,*::before,*::after{{animation-play-state:paused!important}}
+#rk-bnd{{position:absolute;inset:0;overflow:hidden}}
+.rk-layer{{position:absolute;inset:0;overflow:hidden;will-change:transform,opacity,clip-path,filter}}
+.rk-layer img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}}
+#rk-layerA{{z-index:10}}
+#rk-layerB{{z-index:20}}
+#rk-ov{{position:absolute;inset:0;pointer-events:none;z-index:30}}
+{css}
+</style>
+</head>
+<body style="width:{width}px;height:{height}px;background:#000">
+<div id="rk-bnd">
+  <div class="rk-layer" id="rk-layerA"><img alt=""></div>
+  <div class="rk-layer" id="rk-layerB"><img alt=""></div>
+  <div id="rk-ov">{html}</div>
+</div>
+<script>{bnd_js}</script>
+<script>{js}</script>
+</body>
+</html>
 """
 
 STAGE_HTML = """<!doctype html>
@@ -2055,6 +2315,73 @@ def build_stage(
     return index
 
 
+_HUE_RE = re.compile(r"--hue\s*:\s*(\d+)")
+
+
+def _scene_hue(scene: Scene) -> int:
+    """Best-effort --hue custom property from the scene's own css/html."""
+    blob = f"{scene.css or ''} {scene.html or ''}"
+    m = _HUE_RE.search(blob)
+    return int(m.group(1)) if m else 200
+
+
+def build_boundary_stage(
+    project: Project,
+    bundle: Path,
+    from_scene: Scene,
+    to_scene: Scene,
+    cfg: dict[str, Any],
+    stage_id: str,
+) -> Path:
+    """Write the two-scene composite stage for one live boundary.
+
+    The stage hosts the outgoing scene's live frames on ``#rk-layerA``, the
+    incoming scene's live frames on ``#rk-layerB`` and the agent's own
+    overlay on ``#rk-ov``. The engine screenshots both scene pages per
+    boundary frame, feeds the layers, then calls the agent's
+    ``__rkBoundaryCustom(p, layerA, layerB, ov, ctx)``.
+    """
+    from .transitions import boundary_stage_id as _bid
+
+    stage_dir = bundle / "stages" / stage_id
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    html_doc = BND_STAGE_HTML.format(
+        from_id=html.escape(from_scene.id),
+        to_id=html.escape(to_scene.id),
+        width=project.width,
+        height=project.height,
+        css=cfg.get("css") or "",
+        html=cfg.get("html") or "",
+        js=cfg.get("js") or "",
+        bnd_js=BND_JS,
+    )
+    index = stage_dir / "index.html"
+    index.write_text(html_doc, encoding="utf-8")
+    return index
+
+
+def boundary_ctx(
+    project: Project,
+    from_scene: Scene,
+    to_scene: Scene,
+    cfg: dict[str, Any],
+    fps: int,
+    t_global: float,
+) -> str:
+    """The JSON context handed to the boundary hook each frame (dict + fn
+    ease/EASE are attached by the runtime)."""
+    return json.dumps(
+        {
+            "from": {"id": from_scene.id, "hue": _scene_hue(from_scene)},
+            "to": {"id": to_scene.id, "hue": _scene_hue(to_scene)},
+            "duration": float(cfg.get("duration") or 0.5),
+            "fps": fps,
+            "t": t_global,
+            "data": cfg.get("data") or {},
+        }
+    )
+
+
 def scene_cues(
     cues: list[dict[str, Any]],
     timing: dict[str, Any],
@@ -2130,6 +2457,7 @@ def _init_script(
         + "\n" + RKFX_JS
         + "\n" + RKV_JS
         + "\n" + RKM_JS
+        + "\n" + RKA_JS
     )
 
 
@@ -2276,12 +2604,41 @@ def render_chunk(
     scene_transitions = resolve_scene_transitions(project)
     has_tr = bool(project.transition) or any(s.transition for s in project.scenes)
 
+    # v9.5 SEAMLESS: units (scene solos + live boundaries) drive the render.
+    units = chunk.get("units") or [
+        {"kind": "scene", "scene_index": i, "scene_id": scene_timings[i]["id"],
+         "from_frame": 0, "to_frame": int(scene_timings[i]["frames"]),
+         "frames": int(scene_timings[i]["frames"])}
+        for i in chunk["scene_indices"]
+    ]
+
     # Pre-build every stage for this chunk before launching the browser.
     scene_cues_map: dict[str, list[dict[str, Any]]] = {}
-    for idx in chunk["scene_indices"]:
-        scene = project.scenes[idx]
-        scene_cues_map[scene.id] = scene_cues(cues, scene_timings[idx], fps, project.captions.html)
-        build_stage(project, scene, scene_timings[idx], manifest, bundle, asset_manifest)
+    last_user: dict[str, int] = {}
+    for c in chunks:
+        for sid in c.get("needs_scenes") or c["scene_ids"]:
+            last_user[sid] = max(last_user.get(sid, -1), int(c["index"]))
+    from .transitions import boundary_stage_id as _bid, resolve_boundary_spec
+
+    for idx in sorted(set(u.get("scene_index") for u in units if u["kind"] == "scene")):
+        if idx is None:
+            continue
+        scene = project.scenes[int(idx)]
+        scene_cues_map[scene.id] = scene_cues(cues, scene_timings[int(idx)], fps, project.captions.html)
+        build_stage(project, scene, scene_timings[int(idx)], manifest, bundle, asset_manifest)
+    for u in units:
+        if u["kind"] != "boundary":
+            continue
+        cfg = resolve_boundary_spec(project, int(u["to_index"]))
+        if cfg is None:
+            raise RuntimeError(
+                f"boundary {u['from']}->{u['to']} has no authored __rkBoundaryCustom transition"
+            )
+        build_boundary_stage(
+            project, bundle,
+            project.scenes[int(u["from_index"])], project.scenes[int(u["to_index"])],
+            cfg, _bid(u["from"], u["to"]),
+        )
 
     server = _Server(bundle)
     encoder = VideoEncoder(
@@ -2295,6 +2652,67 @@ def render_chunk(
     )
     frames_written = 0
     render_error: BaseException | None = None
+    pages: dict[str, Any] = {}
+    css_settles: dict[str, bool] = {}
+    # the resolved transition cfg per boundary (agent html/css/js/data)
+    bnd_cfgs: dict[str, dict[str, Any]] = {}
+    for u in units:
+        if u["kind"] == "boundary":
+            bnd_cfgs[_bid(u["from"], u["to"])] = resolve_boundary_spec(project, int(u["to_index"])) or {}
+
+    def open_scene_page(context: Any, scene_id: str) -> Any:
+        """Open (or reuse) the live page of one scene for this chunk."""
+        if scene_id in pages:
+            return pages[scene_id]
+        idx_by_id = {t["id"]: i for i, t in enumerate(scene_timings)}
+        idx = idx_by_id[scene_id]
+        scene = project.scenes[idx]
+        timing = scene_timings[idx]
+        images = {n: e["path"] for n, e in manifest.get(scene.id, {}).items()}
+        tr_cfg = scene_transitions[idx] if idx < len(scene_transitions) else {"in": None, "out": None}
+        page = context.new_page()
+        page.add_init_script(
+            _init_script(
+                project, scene, timing, images,
+                scene_cues_map.get(scene.id),
+                tr_cfg["in"], tr_cfg["out"],
+                (emotions_all.get("scenes") or {}).get(scene.id) or {"available": False},
+            )
+        )
+        page.goto(f"http://127.0.0.1:{server.port}/stages/{scene.id}/index.html", wait_until="load")
+        deadline = time.time() + 60
+        ready = False
+        while time.time() < deadline:
+            err = page.evaluate("window.__rkError || null")
+            if err:
+                raise RuntimeError(f"scene '{scene.id}' JavaScript error:\n{err}")
+            if page.evaluate("window.__rkReady === true"):
+                ready = True
+                break
+            time.sleep(0.15)
+        if not ready:
+            raise RuntimeError(f"scene '{scene.id}' never became ready (image/font load timeout)")
+        css_settles[scene_id] = _needs_css_settle(project, scene)
+        pages[scene_id] = page
+        return page
+
+    def close_scene_page(scene_id: str) -> None:
+        page = pages.pop(scene_id, None)
+        if page is not None:
+            try:
+                page.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    # which scenes do LATER units still need? pages close as soon as done.
+    def still_needed(scene_id: str, from_unit: int) -> bool:
+        for u in units[from_unit + 1:]:
+            if u["kind"] == "scene" and u["scene_id"] == scene_id:
+                return True
+            if u["kind"] == "boundary" and scene_id in (u["from"], u["to"]):
+                return True
+        return False
+
     try:
         with sync_playwright() as p:
             LOG.debug("launching chromium")
@@ -2314,92 +2732,161 @@ def render_chunk(
                 device_scale_factor=1,
             )
             LOG.debug("context created")
-            for idx in chunk["scene_indices"]:
-                scene = project.scenes[idx]
-                timing = scene_timings[idx]
-                images = {n: e["path"] for n, e in manifest.get(scene.id, {}).items()}
-                tr_cfg = scene_transitions[idx] if idx < len(scene_transitions) else {"in": None, "out": None}
-                page = context.new_page()
-                page.add_init_script(
-                    _init_script(
-                        project, scene, timing, images,
-                        scene_cues_map.get(scene.id),
-                        tr_cfg["in"], tr_cfg["out"],
-                        (emotions_all.get("scenes") or {}).get(scene.id) or {"available": False},
-                    )
-                )
-                LOG.debug("page created for scene %s", scene.id)
-                page.goto(f"http://127.0.0.1:{server.port}/stages/{scene.id}/index.html", wait_until="load")
-                LOG.debug("page loaded scene %s", scene.id)
-                # Do NOT use wait_for_function here: its default polling uses rAF,
-                # which the virtual clock parks until the first seek. Poll via evaluate.
-                deadline = time.time() + 60
-                ready = False
-                while time.time() < deadline:
-                    err = page.evaluate("window.__rkError || null")
-                    if err:
-                        raise RuntimeError(f"scene '{scene.id}' JavaScript error:\n{err}")
-                    if page.evaluate("window.__rkReady === true"):
-                        ready = True
-                        break
-                    time.sleep(0.15)
-                if not ready:
-                    raise RuntimeError(f"scene '{scene.id}' never became ready (image/font load timeout)")
-
-                n_frames = int(timing["frames"])
-                css_settle = _needs_css_settle(project, scene)
-                scene_t0 = time.time()
-                # One combined evaluate per frame: seek + captions + beat sync
-                # + transition + audio CSS variables. This is the hot loop; a
-                # single CDP round trip per frame keeps the Python side cheap.
-                # Playwright passes the argument list as one parameter, so the
-                # destructuring form is required (as in the v5 transition call).
-                frame_js = "([t, tc, pin, pout]) => window.__rkFrame(t, tc, pin, pout)"
-                for f in range(n_frames):
-                    t = f / fps
-                    tc = caption_time(timing, t, fps)
-                    if has_tr:
-                        pin, pout = transition_params_resolved(
-                            tr_cfg["in"], tr_cfg["out"], n_frames, f, fps
+            unit_t0 = time.time()
+            # One combined evaluate per frame: seek + captions + beat sync
+            # + transition + audio CSS variables. Shared by scene solos and
+            # live boundaries (both seek the scene clocks).
+            frame_js = "([t, tc, pin, pout]) => window.__rkFrame(t, tc, pin, pout)"
+            for ui, unit in enumerate(units):
+                if unit["kind"] == "scene":
+                    idx = int(unit["scene_index"])
+                    scene = project.scenes[idx]
+                    timing = scene_timings[idx]
+                    from_frame = int(unit.get("from_frame") or 0)
+                    to_frame = int(unit.get("to_frame") if unit.get("to_frame") is not None else timing["frames"])
+                    n_frames = to_frame - from_frame
+                    live_in = int(timing.get("overlap_in") or 0) > 0
+                    live_out = int(timing.get("overlap_out") or 0) > 0
+                    page = open_scene_page(context, scene.id)
+                    css_settle = css_settles.get(scene.id, False)
+                    for f in range(from_frame, to_frame):
+                        t = f / fps
+                        tc = caption_time(timing, t, fps)
+                        if live_in:
+                            pin = 1.0
+                        elif has_tr:
+                            pin, _po = transition_params_resolved(
+                                scene_transitions[idx]["in"], None, int(timing["frames"]), f, fps
+                            )
+                        else:
+                            pin = 1.0
+                        if live_out:
+                            pout = 0.0
+                        elif has_tr:
+                            _pi, pout = transition_params_resolved(
+                                None, scene_transitions[idx]["out"], int(timing["frames"]), f, fps
+                            )
+                        else:
+                            pout = 0.0
+                        page.evaluate(frame_js, [t, tc, pin, pout])
+                        if css_settle or f == from_frame:
+                            page.wait_for_timeout(2)
+                        png = page.screenshot(
+                            type="jpeg" if fmt == "jpeg" else "png",
+                            quality=quality if fmt == "jpeg" else None,
+                            caret="hide",
+                            animations="allow",
                         )
+                        encoder.write(png)
+                        frames_written += 1
+                        if progress and ((f - from_frame) % 20 == 0 or f == to_frame - 1):
+                            elapsed = max(1e-6, time.time() - unit_t0)
+                            progress(
+                                {
+                                    "chunk": chunk_index,
+                                    "scene": scene.id,
+                                    "frame": f + 1 - from_frame,
+                                    "frames": n_frames,
+                                    "frames_total": frames_written,
+                                    "fps_render": round((f + 1 - from_frame) / elapsed, 2),
+                                    "elapsed_s": round(time.time() - started, 1),
+                                }
+                            )
+                    if not still_needed(scene.id, ui):
+                        close_scene_page(scene.id)
+                        if not keep_stage and last_user.get(scene.id) == chunk_index:
+                            shutil.rmtree(bundle / "stages" / scene.id, ignore_errors=True)
+                else:
+                    # ---- the live boundary: BOTH scenes render at once ----
+                    from_id, to_id = unit["from"], unit["to"]
+                    d = int(unit["frames"])
+                    fi, ti = int(unit["from_index"]), int(unit["to_index"])
+                    pageA = open_scene_page(context, from_id)
+                    pageB = open_scene_page(context, to_id)
+                    tA_timing = scene_timings[fi]
+                    tB_timing = scene_timings[ti]
+                    nA = int(tA_timing["frames"])
+                    sid_bnd = _bid(from_id, to_id)
+                    bnd_page = context.new_page()
+                    bnd_page.goto(
+                        f"http://127.0.0.1:{server.port}/stages/{sid_bnd}/index.html", wait_until="load"
+                    )
+                    deadline = time.time() + 30
+                    while time.time() < deadline:
+                        if bnd_page.evaluate("window.__rkBndReady === true"):
+                            break
+                        time.sleep(0.1)
                     else:
-                        pin, pout = 1.0, 0.0
-                    page.evaluate(frame_js, [t, tc, pin, pout])
-                    if css_settle or f == 0:
-                        # Give the compositor one real frame to commit the
-                        # seeked CSS animation state before capturing. Only
-                        # CSS-animation scenes pay this cost.
-                        page.wait_for_timeout(2)
-                    png = page.screenshot(
-                        type="jpeg" if fmt == "jpeg" else "png",
-                        quality=quality if fmt == "jpeg" else None,
-                        caret="hide",
-                        animations="allow",
-                    )
-                    encoder.write(png)
-                    frames_written += 1
-                    if progress and (f % 20 == 0 or f == n_frames - 1):
-                        elapsed = max(1e-6, time.time() - scene_t0)
-                        progress(
-                            {
-                                "chunk": chunk_index,
-                                "scene": scene.id,
-                                "frame": f + 1,
-                                "frames": n_frames,
-                                "frames_total": frames_written,
-                                "fps_render": round((f + 1) / elapsed, 2),
-                                "elapsed_s": round(time.time() - started, 1),
-                            }
+                        raise RuntimeError(f"boundary stage {sid_bnd} never became ready")
+                    bnd_js = "([p, ia, ib, cx]) => window.__rkBndFrame(p, ia, ib, cx)"
+                    settleA = css_settles.get(from_id, False)
+                    settleB = css_settles.get(to_id, False)
+                    from_scene = project.scenes[fi]
+                    to_scene = project.scenes[ti]
+                    for k in range(d):
+                        tA = (nA - d + k) / fps
+                        tcA = caption_time(tA_timing, tA, fps)
+                        tB = k / fps
+                        tcB = caption_time(tB_timing, tB, fps)
+                        pageA.evaluate(frame_js, [tA, tcA, 1.0, 0.0])
+                        pageB.evaluate(frame_js, [tB, tcB, 1.0, 0.0])
+                        if settleA or settleB or k == 0:
+                            pageA.wait_for_timeout(2)
+                            pageB.wait_for_timeout(2)
+                        shotA = pageA.screenshot(type="jpeg", quality=88, caret="hide", animations="allow")
+                        shotB = pageB.screenshot(type="jpeg", quality=88, caret="hide", animations="allow")
+                        prog = (k + 1) / d
+                        ctx_json = boundary_ctx(
+                            project, from_scene, to_scene,
+                            bnd_cfgs.get(sid_bnd) or {"duration": d / fps},
+                            fps, tA,
                         )
-                page.close()
-                if not keep_stage:
-                    shutil.rmtree(bundle / "stages" / scene.id, ignore_errors=True)
+                        bnd_page.evaluate(
+                            bnd_js,
+                            [
+                                prog,
+                                "data:image/jpeg;base64," + base64.b64encode(shotA).decode("ascii"),
+                                "data:image/jpeg;base64," + base64.b64encode(shotB).decode("ascii"),
+                                ctx_json,
+                            ],
+                        )
+                        png = bnd_page.screenshot(
+                            type="jpeg" if fmt == "jpeg" else "png",
+                            quality=quality if fmt == "jpeg" else None,
+                            caret="hide",
+                            animations="allow",
+                        )
+                        encoder.write(png)
+                        frames_written += 1
+                        if progress and (k % 10 == 0 or k == d - 1):
+                            progress(
+                                {
+                                    "chunk": chunk_index,
+                                    "scene": f"boundary {from_id}->{to_id}",
+                                    "frame": k + 1,
+                                    "frames": d,
+                                    "frames_total": frames_written,
+                                    "fps_render": round((k + 1) / max(1e-6, time.time() - unit_t0), 2),
+                                    "elapsed_s": round(time.time() - started, 1),
+                                }
+                            )
+                    bnd_page.close()
+                    # the outgoing scene is never needed after its boundary
+                    if not still_needed(from_id, ui):
+                        close_scene_page(from_id)
+                        if not keep_stage and last_user.get(from_id) == chunk_index:
+                            shutil.rmtree(bundle / "stages" / from_id, ignore_errors=True)
             context.close()
             browser.close()
     except BaseException as e:  # noqa: BLE001
         render_error = e
         raise
     finally:
+        for pg in pages.values():
+            try:
+                pg.close()
+            except Exception:  # noqa: BLE001
+                pass
         try:
             info = encoder.close()
         except Exception as e:  # noqa: BLE001
@@ -2410,4 +2897,8 @@ def render_chunk(
         server.close()
     info["frames"] = frames_written
     info["elapsed_s"] = round(time.time() - started, 2)
+    if int(chunk.get("frames") or 0) and frames_written != int(chunk["frames"]):
+        raise RuntimeError(
+            f"chunk {chunk_index} wrote {frames_written} frames, plan says {chunk['frames']}"
+        )
     return info
