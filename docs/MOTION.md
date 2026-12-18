@@ -1,4 +1,4 @@
-# MOTION — the v8.1 motion-design layer
+# MOTION — the v8.1 motion-design layer + the v9.5 ambient depth floor
 
 > A scene that does not move is a photo. v8.1 puts a motion director in the
 > engine: a parametric camera, element choreography, kinetic typography,
@@ -8,6 +8,25 @@
 >
 > This is the deep fix for "animations look cheap": it upgrades **all**
 > videos, not the ones where the agent happens to write good per-frame code.
+>
+> v9.5 adds the **ambient depth floor** (`scene.motion.depth`, default
+> `auto`): a mood-reactive key-light bloom, two parallax bokeh orbs, a
+> top-light wash, an edge vignette and fine film grain layered under and
+> over every scene — the deep fix for "the backgrounds are flat". The
+> lighting follows the 28-emotion layer (the frame cools when the script
+> turns tense, warms when it turns proud) and the audio envelope (the
+> bloom pulses with the voice). `depth: "off"` removes it entirely —
+> the agent always owns the frame.
+
+## The depth floor in one line
+
+```json
+"motion": {
+  "depth": "auto",     // auto (default) | subtle | rich | off — cinematic
+                       // lighting for every scene, mood-reactive, free
+  "camera": {...}, "elements": [...], ...
+}
+```
 
 ## The two ways to direct motion
 
