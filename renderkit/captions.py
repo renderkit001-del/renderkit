@@ -307,7 +307,12 @@ def build_scene_cues(
     """Cues for one scene in global video time. Returns (cues, mode)."""
     if not cfg.enabled or not scene.narration:
         return [], "disabled"
-    scene_start = timing.start_frame / fps
+    # v9.5: cues anchor to the AUDIO position (sequential), not the visual
+    # start - a live boundary moves the visuals earlier than the voice, and
+    # captions must stay glued to what is SPOKEN. scene_cues slices these
+    # global cues by the visual window, so the on-screen local time lands
+    # exactly on the spoken word even across boundaries.
+    scene_start = timing.audio_start / fps  # audio track position (v9.5)
     audio_offset = scene_start + timing.voice_offset
     if wav_path and wav_path.exists():
         try:
