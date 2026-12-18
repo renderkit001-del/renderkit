@@ -28,9 +28,12 @@ dependencies = [
   "playwright>=1.45",
   "faster-whisper>=1.0",
   "kokoro-onnx>=0.6",
-  # v8 model hosts (public repos, keyless): 28-emotion scorer + AI BGM composer
-  "emotion@ git+https://github.com/coreselfmastery/emotion.git",
-  "bgm@ git+https://github.com/coreselfmastery/bgm.git",
+  # v9.5: the 28-emotion scorer + AI BGM composer are vendored in the
+  # monorepo (vendor/emotion, vendor/bgm) - the old coreselfmastery host
+  # repos were suspended and broke installs. Weight files ship on this
+  # repo's model-host-v1 GitHub release (HF fallback), keyless.
+  "emotion",
+  "bgm",
 ]
 
 [project.optional-dependencies]
