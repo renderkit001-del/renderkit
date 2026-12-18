@@ -13,12 +13,19 @@ mcp>=1.2,<2
 pynacl>=1.5
 pytest>=8.0
 
-# v8 AI models - both host repos publish keyless (no API key, no HF token):
-#   coreselfmastery/emotion -> SamLowe/roberta-base-go_emotions ONNX int8 (28 emotions)
-#   coreselfmastery/bgm     -> SkyTNT/midi-model tv2o-medium ONNX (deterministic BGM)
-# Both download their weights on first use into ~/.cache/renderkit.
-emotion @ git+https://github.com/coreselfmastery/emotion.git
-bgm @ git+https://github.com/coreselfmastery/bgm.git
+# v8 AI models, vendored into the monorepo since v9.5 (the old
+# coreselfmastery host repos were suspended by GitHub and broke installs):
+#   vendor/emotion -> go_emotions 28-emotion classifier (DistilBERT ONNX int8,
+#                     67MB, keyless) - weights on this repo's model-host-v1
+#                     release, HF fallback
+#   vendor/bgm     -> SkyTNT midi-model tv2o-medium ONNX (Apache-2.0
+#                     inference adapted) - deterministic AI BGM
+# Install them from the repo root:
+#   pip install -e . -e vendor/emotion -e vendor/bgm
+# (listed here for `pip install -r` users; pip resolves the relative paths
+# against this file's directory)
+emotion @ file:./vendor/emotion
+bgm @ file:./vendor/bgm
 
 # AI SFX: Stable Audio 3 Small SFX runs on CPU through audio.cpp. The ~1.68GB
 # GGUF model (ungated, no HF token) and the ~80MB portable runtime download
