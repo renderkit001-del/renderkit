@@ -72,8 +72,7 @@ jobs:
         with:
           path: |
             ~/.cache/renderkit
-            ~/.cache/emotion-model
-            ~/.cache/bgm-model
+            ~/.cache/huggingface
           key: renderkit-models-v8-${{ runner.os }}-v1
           restore-keys: |
             renderkit-models-v8-
@@ -89,7 +88,7 @@ jobs:
         run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
-        run: pip install -e .
+        run: pip install -e . -e vendor/emotion -e vendor/bgm
 
       - name: Resolve project path
         id: project
@@ -174,7 +173,7 @@ jobs:
         run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
-        run: pip install -e .
+        run: pip install -e . -e vendor/emotion -e vendor/bgm
 
       - name: Install Chromium
         run: python -m playwright install chromium
@@ -214,7 +213,7 @@ jobs:
         run: sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth || (sudo apt-get update -y && sudo apt-get -o DPkg::Lock::Timeout=300 install -y ffmpeg fluidsynth)
 
       - name: Install engine
-        run: pip install -e .
+        run: pip install -e . -e vendor/emotion -e vendor/bgm
 
       - uses: actions/download-artifact@v4
         with:
