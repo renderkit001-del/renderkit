@@ -991,7 +991,7 @@ def transition_guide() -> dict[str, Any]:
     examples are deterministic functions of the phase progress.
     """
     return {
-        "version": "8",
+        "version": "9.5",
         "contract": {
             "spec_fields": (
                 "transition: {duration: seconds, html: overlay content, css: "
@@ -999,15 +999,34 @@ def transition_guide() -> dict[str, Any]:
             ),
             "where": (
                 "project.transition = default for every boundary; "
-                "scene.transition = this scene's entrance (and the previous "
-                "scene's exit). Different authored transitions per boundary "
-                "are the point. No transition set = hard cut."
+                "scene.transition = the boundary INTO that scene (its authored "
+                "entrance). Different authored transitions per boundary are the "
+                "point. No transition set = hard cut."
+            ),
+            "boundary_hook": (
+                "window.__rkBoundaryCustom = (p, layerA, layerB, ov, ctx) => {...} "
+                "- the v9.5 two-scene composite. p: 0..1 boundary progress; "
+                "layerA: the OUTGOING scene still rendering live (its last "
+                "frames); layerB: the INCOMING scene already rendering (its "
+                "first frames); ov: your overlay. The scenes OVERLAP for "
+                "duration frames and your code composes them - pushes, wipes, "
+                "zoom-throughs, whip pans, doors, glitch slices, 3D rolls, "
+                "parallax crosses. Both layers are strict-reset to identity "
+                "each frame before your hook; without the hook the engine "
+                "falls back to a live crossfade (never a blank plate). "
+                "ctx = {p, duration, fps, t, data, from: {id, hue}, "
+                "to: {id, hue}, ease(name, t), EASE}. Read "
+                "layerA.querySelector('img').src if your look needs frame "
+                "copies in the overlay."
             ),
             "hook": (
                 "window.__rkTransitionCustom = (pin, pout, sceneEl, overlayEl, ctx) => {...} "
-                "- pin: entrance progress 0..1 (1 = entrance complete); pout: exit "
-                "progress 0..1 (0 = exit not started); the hook is called on every "
-                "boundary frame and once more with (1, 0) for cleanup."
+                "- the v8 per-scene overlay model, still fully supported: pin: "
+                "entrance progress 0..1; pout: exit progress 0..1; called on every "
+                "boundary frame and once more with (1, 0) for cleanup. PREFER "
+                "__rkBoundaryCustom: it composes BOTH scenes in one seam (no dip "
+                "plates, no empty mid-transition frames); the overlay model styles "
+                "one scene at a time."
             ),
             "ctx": (
                 "ctx = {pin, pout, entering, scene, duration, data (the transition's "
@@ -1031,8 +1050,56 @@ def transition_guide() -> dict[str, Any]:
                 "cleared), so nothing leaks into the scene."
             ),
         },
-        "worked_examples": {
-            "luma_sweep": (
+        "worked_examples": [
+            {
+                "kind": "v9.5 boundary composite (two scenes live at once)",
+                "examples": [
+                    {
+                        "name": "push-up (the editorial standard)",
+                        "duration": 0.5,
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutCubic',p);lb.style.transform='translateY('+((1-e)*104)+'%)';la.style.transform='translateY('+(-e*6)+'%) scale('+(1+.03*e)+')';la.style.filter='brightness('+(1-.35*e)+') blur('+(e*1.5)+'px)';};",
+                        "why": "B slides up over a parallaxing, dimming A - both scenes alive through the seam.",
+                    },
+                    {
+                        "name": "zoom-through",
+                        "duration": 0.44,
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutCubic',p);la.style.transform='scale('+(1+.45*e)+')';la.style.filter='blur('+(e*13)+'px) brightness('+(1-.22*e)+')';lb.style.opacity=String(Math.min(1,p*1.7));lb.style.transform='scale('+(1.16-.16*e)+')';lb.style.filter='blur('+((1-e)*5)+'px)';};",
+                        "why": "A blows up and blurs while B resolves from its own zoom - reads as moving THROUGH the shot.",
+                    },
+                    {
+                        "name": "whip-pan",
+                        "duration": 0.36,
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutQuad',p);const dir=(ctx.data&&ctx.data.dir)||1;const b=Math.sin(Math.min(1,p)*Math.PI)*14;la.style.transform='translateX('+(-e*42*dir)+'%) scale(1.05)';la.style.filter='blur('+b+'px)';lb.style.transform='translateX('+((1-e)*42*dir)+'%) scale(1.05)';lb.style.filter='blur('+b+'px)';};",
+                        "why": "Both scenes translate with a motion-blur pulse - the classic fast-cut whip.",
+                    },
+                    {
+                        "name": "diagonal wipe + light bar",
+                        "duration": 0.55,
+                        "html": "<div class='bar'></div>",
+                        "css": ".bar{position:absolute;left:-35%;top:-20%;bottom:-20%;width:18%;background:linear-gradient(100deg,transparent,hsla(var(--rk-hue,45) 96% 70% / .9),transparent);filter:blur(2px)}",
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutQuad',p);const cut=e*140;lb.style.clipPath='polygon(0% 0%,'+cut+'% 0%,'+cut+'% 115%,0% 115%)';const bar=ov.querySelector('.bar');if(bar){bar.style.transform='translateX('+(p*260-60)+'%) skewX(-12deg)';bar.style.opacity=String(Math.sin(Math.min(1,p)*Math.PI)*.95);}};",
+                        "why": "B reveals along a diagonal with a travelling light edge.",
+                    },
+                    {
+                        "name": "iris bloom",
+                        "duration": 0.6,
+                        "html": "<div class='ring'></div>",
+                        "css": ".ring{position:absolute;left:50%;top:46%;width:130px;height:130px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid hsla(var(--rk-hue,45) 96% 74% / .9);box-shadow:0 0 60px hsla(var(--rk-hue,45) 96% 70% / .6)}",
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutQuad',p);lb.style.clipPath='circle('+(e*95)+'% at 50% 46%)';la.style.filter='brightness('+(1+.5*Math.sin(p*Math.PI))+')';const ring=ov.querySelector('.ring');if(ring){ring.style.transform='translate(-50%,-50%) scale('+(1+e*10)+')';ring.style.opacity=String(Math.max(0,1-p*1.35));}};",
+                        "why": "B opens inside a glowing circle; A flares as the iris passes.",
+                    },
+                    {
+                        "name": "3D roll deck",
+                        "duration": 0.6,
+                        "js": "window.__rkBoundaryCustom=(p,la,lb,ov,ctx)=>{const e=ctx.ease('inOutCubic',p);la.style.transformOrigin='50% 100%';la.style.transform='perspective(1300px) rotateX('+(-e*64)+'deg) translateY('+(-e*26)+'%)';la.style.opacity=String(Math.max(0,1-Math.max(0,(p-.3)*1.5)));lb.style.transformOrigin='50% 100%';lb.style.transform='perspective(1300px) rotateX('+((1-e)*55)+'deg) translateY('+((1-e)*16)+'%)';};",
+                        "why": "A rolls away on X while B rolls in from below - depth with one perspective.",
+                    },
+                ],
+            },
+            {
+                "kind": "v8 per-scene overlay",
+                "examples": {
+                    "luma_sweep": (
                 "// transition: {duration: .6, js: `window.__rkTransitionCustom = (pin, pout, el, ov, ctx) => {\n"
                 "//   const e = ctx.ease('inOutQuad', ctx.entering ? pin : pout);\n"
                 "//   const lead = e * 260;\n"
@@ -1110,7 +1177,9 @@ def transition_guide() -> dict[str, Any]:
                 "//     transform:translateX(calc((var(--rk-pin) + var(--rk-pout)) * 470%)) rotate(8deg);}`,\n"
                 "//   html: `<div class='wipewrap'></div>`}"
             ),
-        },
+                },
+            },
+        ],
         "recipes": [
             "Make the transition EMOTIONAL: read ctx.emotion.hue and colour the overlay hsl(ctx.emotion.hue 70% 55%)",
             "Chain two motions: overlay covers (p in), scene reveals under it (p out) - e.g. doors that close on pout and open on pin",
